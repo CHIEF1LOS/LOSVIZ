@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LIFEOS — Archetypes Module</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep: #0a0a0f;
+    --bg-card: rgba(15, 15, 25, 0.85);
+    --border-dim: rgba(255, 255, 255, 0.06);
+    --border-hover: rgba(255, 255, 255, 0.15);
+    --text-primary: #e8e8f0;
+    --text-secondary: rgba(255, 255, 255, 0.4);
+    --text-dim: rgba(255, 255, 255, 0.2);
+    --text-micro: rgba(255, 255, 255, 0.14);
+    --accent-core: #7b6ff0;
+    --accent-arc: #ffb86a;
+  }
+
+  /* ═══ LIFEOS NAV ═══ */
+  .lifeos-nav { position: fixed; top: 0; left: 0; right: 0; z-index: 150; display: flex; align-items: center; justify-content: space-between; padding: 14px 30px; background: linear-gradient(to bottom, rgba(10, 10, 15, 0.97) 0%, rgba(10, 10, 15, 0.9) 80%, transparent 100%); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border-dim); }
+  .lifeos-nav .nav-left { display: flex; align-items: center; gap: 18px; }
+  .lifeos-nav .nav-back { display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 6px; border: 1px solid var(--border-dim); color: var(--text-dim); text-decoration: none; transition: all 0.3s ease; }
+  .lifeos-nav .nav-back:hover { color: var(--text-primary); border-color: var(--border-hover); background: rgba(255, 255, 255, 0.04); }
+  .lifeos-nav .nav-back svg { width: 14px; height: 14px; }
+  .lifeos-nav .nav-brand { font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 11px; letter-spacing: 4px; color: var(--accent-core); text-transform: uppercase; }
+  .lifeos-nav .nav-separator { width: 1px; height: 16px; background: var(--border-dim); }
+  .lifeos-nav .nav-links { display: flex; gap: 4px; list-style: none; }
+  .lifeos-nav .nav-links li a { font-family: 'Rajdhani', sans-serif; font-weight: 500; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-dim); text-decoration: none; padding: 6px 10px; border-radius: 4px; transition: all 0.3s ease; position: relative; }
+  .lifeos-nav .nav-links li a:hover { color: var(--text-secondary); background: rgba(255, 255, 255, 0.03); }
+  .lifeos-nav .nav-links li a.active { color: var(--text-primary); background: rgba(255, 255, 255, 0.04); }
+  .lifeos-nav .nav-links li a.active::after { content: ''; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 16px; height: 1px; background: var(--accent-core); }
+  .lifeos-nav .nav-links li:not(:last-child)::after { content: '›'; color: var(--text-micro); font-size: 14px; margin-left: 4px; pointer-events: none; }
+  .lifeos-nav .nav-slide { font-family: 'Share Tech Mono', monospace; font-size: 11px; color: var(--text-dim); letter-spacing: 1px; }
+
+  /* ═══ BREADCRUMB ═══ */
+  .lifeos-breadcrumb { position: fixed; top: 52px; left: 30px; z-index: 150; display: flex; align-items: center; gap: 8px; padding: 10px 0; }
+  .lifeos-breadcrumb .breadcrumb-item { font-family: 'Share Tech Mono', monospace; font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-dim); padding: 4px 10px; border: 1px solid var(--border-dim); border-radius: 4px; text-decoration: none; transition: all 0.3s ease; cursor: pointer; background: rgba(10, 10, 15, 0.8); }
+  .lifeos-breadcrumb .breadcrumb-item:hover { color: var(--text-secondary); border-color: rgba(255, 255, 255, 0.12); }
+  .lifeos-breadcrumb .breadcrumb-chevron { color: var(--text-micro); font-size: 10px; }
+
+  /* ═══ INFO PANEL ═══ */
+  .info-panel { position: fixed; top: 88px; left: 30px; z-index: 140; width: 340px; background: rgba(12, 12, 18, 0.92); backdrop-filter: blur(16px); border: 1px solid var(--border-dim); border-radius: 12px; overflow: hidden; transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+  .info-panel.collapsed .info-body { max-height: 0; padding: 0 24px; }
+  .info-panel.collapsed .info-toggle svg { transform: rotate(180deg); }
+  .info-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 24px; border-bottom: 1px solid var(--border-dim); cursor: pointer; }
+  .info-header:hover { background: rgba(255, 255, 255, 0.02); }
+  .info-header-left { display: flex; align-items: center; gap: 12px; }
+  .info-tag { font-family: 'Orbitron', sans-serif; font-size: 10px; letter-spacing: 2px; color: var(--accent-arc); padding: 3px 8px; border: 1px solid rgba(255, 184, 106, 0.2); border-radius: 4px; }
+  .info-title { font-family: 'Orbitron', sans-serif; font-size: 14px; letter-spacing: 3px; color: var(--text-primary); }
+  .info-toggle { color: var(--text-dim); background: none; border: none; cursor: pointer; padding: 4px; transition: all 0.3s ease; }
+  .info-toggle:hover { color: var(--text-primary); }
+  .info-toggle svg { width: 16px; height: 16px; transition: transform 0.3s ease; }
+  .info-body { padding: 20px 24px; max-height: 500px; overflow-y: auto; transition: all 0.4s ease; }
+  .info-section { margin-bottom: 18px; }
+  .info-section:last-child { margin-bottom: 0; }
+  .info-section-label { font-family: 'Share Tech Mono', monospace; font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: rgba(255, 184, 106, 0.4); margin-bottom: 6px; }
+  .info-section p { font-family: 'Rajdhani', sans-serif; font-weight: 400; font-size: 13px; line-height: 1.7; color: rgba(255, 255, 255, 0.45); }
+  .info-connections { display: flex; flex-direction: column; gap: 6px; }
+  .info-connection { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 6px; background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-dim); }
+  .info-connection .conn-arrow { font-family: 'Share Tech Mono', monospace; font-size: 10px; color: var(--accent-arc); }
+  .info-connection .conn-target { font-family: 'Rajdhani', sans-serif; font-size: 12px; font-weight: 500; color: var(--text-secondary); }
+  .info-connection .conn-desc { font-family: 'Rajdhani', sans-serif; font-size: 11px; color: var(--text-dim); margin-left: auto; }
+
+  /* ═══ POLARITY TOGGLE — RADIAL PILL ═══ */
+  .polarity-toggle-pill {
+    position: fixed !important; top: 58px !important; right: 30px !important;
+    left: auto !important; transform: none !important; flex-direction: row !important;
+    z-index: 150 !important;
+    display: flex; align-items: center;
+    background: rgba(12, 12, 18, 0.92); backdrop-filter: blur(16px);
+    border: 1px solid var(--border-dim); border-radius: 30px;
+    padding: 3px; width: 210px; height: 36px;
+  }
+  .polarity-toggle-track { position: relative; width: 100%; height: 100%; display: flex; align-items: center; }
+  .polarity-toggle-ball {
+    position: absolute; left: 2px; width: 100px; height: 28px;
+    border-radius: 24px; transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    pointer-events: none;
+  }
+  .polarity-toggle-ball.mature-active {
+    left: 2px;
+    background: rgba(251, 191, 36, 0.12); border: 1px solid rgba(251, 191, 36, 0.3);
+    box-shadow: 0 0 16px rgba(251, 191, 36, 0.1), inset 0 0 10px rgba(251, 191, 36, 0.05);
+  }
+  .polarity-toggle-ball.shadow-active {
+    left: calc(100% - 102px);
+    background: rgba(139, 92, 246, 0.12); border: 1px solid rgba(139, 92, 246, 0.3);
+    box-shadow: 0 0 16px rgba(139, 92, 246, 0.1), inset 0 0 10px rgba(139, 92, 246, 0.05);
+  }
+  .polarity-toggle-label {
+    flex: 1; text-align: center;
+    font-family: 'Orbitron', sans-serif; font-size: 10px; font-weight: 600;
+    letter-spacing: 2px; z-index: 1; transition: color 0.35s ease;
+    user-select: none; cursor: pointer; padding: 6px 0;
+  }
+  .polarity-toggle-label.mature-label { color: rgba(251, 191, 36, 0.3); }
+  .polarity-toggle-label.shadow-label { color: rgba(139, 92, 246, 0.3); }
+  .polarity-toggle-label.mature-label.active { color: #fbbf24; }
+  .polarity-toggle-label.shadow-label.active { color: #a855f7; }
+
+  /* ═══ OVERRIDES ═══ */
+  .polarity-toggle { display: none !important; }
+  .header { top: 52px !important; padding-top: 40px !important; }
+  .help-text { bottom: 25px !important; }
+  .zoom-controls { bottom: 25px !important; right: 25px !important; }
+  .canvas { padding: 110px 150px 80px 150px !important; min-width: max-content !important; display: flex !important; flex-direction: column !important; align-items: center !important; }
+  .tree-wrapper { display: flex !important; justify-content: center !important; min-width: max-content !important; }
+
+  /* ═══ ORIGINAL STYLES ═══ */
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body { font-family: 'Cormorant Garamond', Georgia, serif; background: #0a0a0f; min-height: 100vh; color: #e0e0e0; overflow: hidden; }
+        .header { position: fixed; top: 0; left: 0; right: 0; z-index: 100; background: linear-gradient(to bottom, #0a0a0f 0%, #0a0a0f 70%, transparent 100%); padding: 18px 20px 30px; pointer-events: none; }
+        .header > * { pointer-events: auto; }
+        h1 { font-family: 'Cinzel', serif; text-align: center; font-size: 1.8rem; font-weight: 600; letter-spacing: 0.25em; margin-bottom: 6px; background: linear-gradient(90deg, #fbbf24, #e0e0e0, #8b5cf6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .subtitle { text-align: center; font-style: italic; color: #888; font-size: 0.95rem; letter-spacing: 0.1em; }
+
+        /* Polarity Toggle */
+        .polarity-toggle { position: fixed; left: 20px; top: 50%; transform: translateY(-50%); z-index: 100; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+        .toggle-label { font-family: 'Cinzel', serif; font-size: 0.6rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: #666; }
+        .toggle-switch { width: 50px; height: 90px; background: linear-gradient(180deg, #1a1a25 0%, #0f0f18 100%); border: 2px solid rgba(255,255,255,0.1); border-radius: 30px; cursor: pointer; position: relative; transition: all 0.4s ease; overflow: hidden; }
+        .toggle-switch::before { content: ''; position: absolute; inset: 2px; border-radius: 28px; background: linear-gradient(180deg, rgba(251, 191, 36, 0.1) 0%, rgba(234, 179, 8, 0.05) 100%); transition: all 0.4s ease; }
+        .toggle-switch.polarity-b::before { background: linear-gradient(180deg, rgba(139, 92, 246, 0.1) 0%, rgba(168, 85, 247, 0.05) 100%); }
+        .toggle-knob { position: absolute; left: 50%; transform: translateX(-50%); top: 6px; width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #fbbf24, #f59e0b); box-shadow: 0 3px 15px rgba(251, 191, 36, 0.4); transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55); display: flex; align-items: center; justify-content: center; }
+        .toggle-switch.polarity-b .toggle-knob { top: calc(100% - 42px); background: linear-gradient(135deg, #8b5cf6, #a855f7); box-shadow: 0 3px 15px rgba(139, 92, 246, 0.4); }
+        .toggle-knob span { font-family: 'Cinzel', serif; font-size: 0.7rem; font-weight: 700; color: #fff; }
+        .polarity-name { font-family: 'Cinzel', serif; font-size: 0.68rem; font-weight: 600; letter-spacing: 0.1em; transition: all 0.3s ease; text-align: center; line-height: 1.3; }
+        .polarity-name.active-a { color: #fbbf24; }
+        .polarity-name.active-b { color: #a855f7; }
+
+        /* Zoom Controls */
+        .zoom-controls { position: fixed; bottom: 20px; right: 20px; z-index: 100; display: flex; flex-direction: column; gap: 6px; background: rgba(20, 20, 28, 0.9); padding: 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1); }
+        .zoom-btn { width: 36px; height: 36px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.05); color: #e0e0e0; font-size: 1.2rem; border-radius: 8px; cursor: pointer; transition: all 0.2s ease; font-family: 'Cinzel', serif; }
+        .zoom-btn:hover { background: rgba(255,255,255,0.15); border-color: rgba(255,255,255,0.3); }
+        .zoom-level { text-align: center; font-size: 0.7rem; color: #888; padding: 3px 0; }
+        .zoom-reset { font-size: 0.65rem; padding: 5px; height: auto; }
+
+        /* Viewport */
+        .viewport { width: 100vw; height: 100vh; overflow: auto; cursor: grab; }
+        .viewport:active { cursor: grabbing; }
+        .canvas { transform-origin: 0 0; transition: transform 0.1s ease-out; padding: 110px 80px 80px; min-width: max-content; display: flex; flex-direction: column; align-items: center; }
+        .tree-wrapper { position: relative; min-width: max-content; }
+        .tree-container { position: relative; display: inline-block; opacity: 1; transition: opacity 0.4s ease; }
+        .tree-container.hidden { opacity: 0; pointer-events: none; position: absolute; top: 0; left: 0; }
+        .tree-svg { position: absolute; top: 0; left: 0; pointer-events: none; z-index: 1; }
+        .tree-nodes { position: relative; z-index: 2; }
+
+        /* Nodes */
+        .node { position: absolute; display: flex; flex-direction: column; align-items: center; cursor: pointer; transition: transform 0.3s ease; }
+        .node:hover { transform: scale(1.12); z-index: 100; }
+        .circle { border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 3px; position: relative; box-shadow: 0 4px 20px rgba(0,0,0,0.5); transition: all 0.3s ease; overflow: visible; }
+        .node:hover .circle { box-shadow: 0 8px 40px rgba(0,0,0,0.7); }
+        .value-name { font-family: 'Cinzel', serif; font-weight: 600; line-height: 1.05; color: #fff; padding: 0 2px; text-shadow: 0 1px 4px rgba(0,0,0,0.9), 0 0 8px rgba(0,0,0,0.7); }
+
+        /* MATURE (A) Levels - Gold/Amber */
+        .polarity-a.level-0 .circle { background: linear-gradient(135deg, #451a03 0%, #78350f 100%); border: 3px solid #fbbf24; width: 110px; height: 110px; }
+        .polarity-a.level-0 .circle::before { content: ''; position: absolute; inset: -5px; border-radius: 50%; background: linear-gradient(135deg, #fbbf24, #f59e0b); z-index: -1; opacity: 0.5; }
+        .polarity-a.level-0 .value-name { font-size: 0.85rem; }
+        .polarity-a.level-1 .circle { background: linear-gradient(135deg, #78350f 0%, #92400e 100%); border: 2px solid #f59e0b; width: 90px; height: 90px; }
+        .polarity-a.level-1 .circle::before { content: ''; position: absolute; inset: -4px; border-radius: 50%; background: linear-gradient(135deg, #f59e0b, #d97706); z-index: -1; opacity: 0.45; }
+        .polarity-a.level-1 .value-name { font-size: 0.72rem; }
+        .polarity-a.level-2 .circle { background: linear-gradient(135deg, #92400e 0%, #a16207 100%); border: 2px solid #d97706; width: 72px; height: 72px; }
+        .polarity-a.level-2 .circle::before { content: ''; position: absolute; inset: -3px; border-radius: 50%; background: linear-gradient(135deg, #d97706, #ca8a04); z-index: -1; opacity: 0.4; }
+        .polarity-a.level-2 .value-name { font-size: 0.6rem; }
+        .polarity-a.level-3 .circle { background: linear-gradient(135deg, #a16207 0%, #854d0e 100%); border: 1px solid #ca8a04; width: 42px; height: 42px; }
+        .polarity-a.level-3 .circle::before { content: ''; position: absolute; inset: -2px; border-radius: 50%; background: linear-gradient(135deg, #ca8a04, #eab308); z-index: -1; opacity: 0.3; }
+        .polarity-a.level-3 .value-name { font-size: 0.42rem; line-height: 1.05; white-space: nowrap; }
+
+        /* SHADOW (B) Levels - Purple/Violet */
+        .polarity-b.level-0 .circle { background: linear-gradient(135deg, #2e1065 0%, #4c1d95 100%); border: 3px solid #8b5cf6; width: 110px; height: 110px; }
+        .polarity-b.level-0 .circle::before { content: ''; position: absolute; inset: -5px; border-radius: 50%; background: linear-gradient(135deg, #8b5cf6, #a855f7); z-index: -1; opacity: 0.5; }
+        .polarity-b.level-0 .value-name { font-size: 0.85rem; }
+        .polarity-b.level-1 .circle { background: linear-gradient(135deg, #4c1d95 0%, #5b21b6 100%); border: 2px solid #a855f7; width: 90px; height: 90px; }
+        .polarity-b.level-1 .circle::before { content: ''; position: absolute; inset: -4px; border-radius: 50%; background: linear-gradient(135deg, #a855f7, #c084fc); z-index: -1; opacity: 0.45; }
+        .polarity-b.level-1 .value-name { font-size: 0.72rem; }
+        .polarity-b.level-2 .circle { background: linear-gradient(135deg, #5b21b6 0%, #6d28d9 100%); border: 2px solid #c084fc; width: 72px; height: 72px; }
+        .polarity-b.level-2 .circle::before { content: ''; position: absolute; inset: -3px; border-radius: 50%; background: linear-gradient(135deg, #c084fc, #d8b4fe); z-index: -1; opacity: 0.4; }
+        .polarity-b.level-2 .value-name { font-size: 0.6rem; }
+        .polarity-b.level-3 .circle { background: linear-gradient(135deg, #6d28d9 0%, #7c3aed 100%); border: 1px solid #d8b4fe; width: 42px; height: 42px; }
+        .polarity-b.level-3 .circle::before { content: ''; position: absolute; inset: -2px; border-radius: 50%; background: linear-gradient(135deg, #d8b4fe, #e9d5ff); z-index: -1; opacity: 0.3; }
+        .polarity-b.level-3 .value-name { font-size: 0.42rem; line-height: 1.05; white-space: nowrap; }
+
+        .value-name { font-family: 'Cinzel', serif; font-weight: 600; line-height: 1.05; color: #fff; padding: 0 2px; }
+        .connection-line { fill: none; stroke-width: 1.5; opacity: 0.35; }
+        .tree-a .connection-line { stroke: #f59e0b; }
+        .tree-b .connection-line { stroke: #a855f7; }
+
+        /* Modal */
+        .overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(5, 5, 10, 0.88); backdrop-filter: blur(10px); z-index: 200; display: flex; align-items: center; justify-content: center; opacity: 0; visibility: hidden; transition: all 0.3s ease; }
+        .overlay.visible { opacity: 1; visibility: visible; }
+        .modal { background: linear-gradient(135deg, #12121a 0%, #0a0a12 100%); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 0; max-width: 650px; width: 95%; max-height: 88vh; overflow: hidden; transform: scale(0.9) translateY(20px); transition: transform 0.3s ease; box-shadow: 0 25px 70px rgba(0,0,0,0.6); }
+        .overlay.visible .modal { transform: scale(1) translateY(0); }
+        .modal-header { padding: 18px 22px 14px; border-bottom: 1px solid rgba(255,255,255,0.08); position: relative; }
+        .modal-header.polarity-a { background: linear-gradient(135deg, rgba(251, 191, 36, 0.15), rgba(245, 158, 11, 0.1)); }
+        .modal-header.polarity-b { background: linear-gradient(135deg, rgba(139, 92, 246, 0.15), rgba(168, 85, 247, 0.1)); }
+        .modal-close { position: absolute; top: 10px; right: 10px; width: 28px; height: 28px; border: 1px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.05); color: #888; font-size: 1rem; border-radius: 50%; cursor: pointer; transition: all 0.2s ease; display: flex; align-items: center; justify-content: center; }
+        .modal-close:hover { background: rgba(255,255,255,0.15); color: #fff; }
+        .modal-title { font-family: 'Cinzel', serif; font-size: 1.25rem; font-weight: 600; margin-bottom: 4px; }
+        .modal-header.polarity-a .modal-title { color: #fbbf24; }
+        .modal-header.polarity-b .modal-title { color: #c084fc; }
+        .modal-meta { display: flex; gap: 8px; flex-wrap: wrap; }
+        .modal-tag { font-size: 0.6rem; padding: 2px 7px; border-radius: 15px; background: rgba(255,255,255,0.08); color: #999; text-transform: uppercase; letter-spacing: 0.08em; }
+        .modal-definition { padding: 14px 22px; border-bottom: 1px solid rgba(255,255,255,0.06); background: rgba(0,0,0,0.15); }
+        .modal-section-title { font-family: 'Cinzel', serif; font-size: 0.62rem; font-weight: 600; color: #555; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 5px; }
+        .modal-definition-text { font-size: 0.92rem; line-height: 1.45; color: #ddd; }
+        .modal-body { display: flex; max-height: calc(88vh - 160px); }
+        .modal-content { flex: 1; padding: 14px 18px 18px 22px; border-right: 1px solid rgba(255,255,255,0.06); overflow-y: auto; }
+        .modal-content-text { font-size: 0.85rem; line-height: 1.55; color: #bbb; }
+        .modal-content-text p { margin-bottom: 10px; }
+        .modal-links { width: 200px; padding: 14px 16px; overflow-y: auto; background: rgba(0,0,0,0.1); }
+        .modal-links-group { margin-bottom: 14px; }
+        .modal-links-label { font-family: 'Cinzel', serif; font-size: 0.55rem; font-weight: 600; color: #555; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 5px; display: flex; align-items: center; gap: 5px; }
+        .nav-link { display: flex; align-items: center; gap: 5px; padding: 4px 6px; margin: 2px 0; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 5px; cursor: pointer; transition: all 0.2s ease; font-size: 0.7rem; color: #999; }
+        .nav-link:hover { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.15); color: #fff; }
+        .nav-link .arrow { font-size: 0.6rem; opacity: 0.5; }
+        .modal-header.polarity-a ~ .modal-body .nav-link:hover { border-color: rgba(251, 191, 36, 0.3); color: #fbbf24; }
+        .modal-header.polarity-b ~ .modal-body .nav-link:hover { border-color: rgba(168, 85, 247, 0.3); color: #c084fc; }
+        .nav-link.opposite-link { border-color: rgba(168, 85, 247, 0.2); }
+        .nav-link.opposite-link:hover { border-color: rgba(168, 85, 247, 0.4); color: #a855f7; }
+        .nav-link.parent-link .arrow { color: #22c55e; }
+        .nav-link.child-link .arrow { color: #3b82f6; }
+        .nav-link.sibling-link .arrow { color: #eab308; }
+        .no-links { font-size: 0.68rem; color: #444; font-style: italic; padding: 3px 0; }
+        .siblings-container, .children-container { max-height: 100px; overflow-y: auto; }
+        .help-text { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 100; font-size: 0.65rem; color: #555; background: rgba(15,15,20,0.9); padding: 7px 14px; border-radius: 18px; border: 1px solid rgba(255,255,255,0.08); }
+    
+</style>
+</head>
+<body>
+
+  <nav class="lifeos-nav">
+    <div class="nav-left">
+      <a href="slide5.html" class="nav-back" title="Back">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      </a>
+      <div class="nav-brand">LIFEOS</div>
+      <div class="nav-separator"></div>
+      <ul class="nav-links">
+        <li><a href="slide1.html">Overview</a></li>
+        <li><a href="slide2.html">Functions</a></li>
+        <li><a href="slide3.html">Group</a></li>
+        <li><a href="slide4.html">System</a></li>
+        <li><a href="slide5.html">Subsystem</a></li>
+        <li><a href="#" class="active">Module</a></li>
+        <li><a href="#">Submodule</a></li>
+      </ul>
+    </div>
+    <div class="nav-slide">08 / —</div>
+  </nav>
+
+  <div class="lifeos-breadcrumb">
+    <a class="breadcrumb-item" href="slide1.html">LIFEOS</a><span class="breadcrumb-chevron">›</span>
+    <a class="breadcrumb-item" href="slide2.html">FOB</a><span class="breadcrumb-chevron">›</span>
+    <a class="breadcrumb-item" href="slide3.html">FG</a><span class="breadcrumb-chevron">›</span>
+    <a class="breadcrumb-item" href="slide4.html">FGB</a><span class="breadcrumb-chevron">›</span>
+    <a class="breadcrumb-item" href="slide5.html">FGB-CHR</a><span class="breadcrumb-chevron">›</span>
+    <a class="breadcrumb-item" href="#">ARC</a>
+  </div>
+
+  <div class="info-panel" id="info-panel">
+    <div class="info-header" onclick="toggleInfo()">
+      <div class="info-header-left">
+        <span class="info-tag">MODULE</span>
+        <span class="info-title">ARCHETYPES</span>
+      </div>
+      <button class="info-toggle">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 15l-6-6-6 6"/></svg>
+      </button>
+    </div>
+    <div class="info-body">
+      <div class="info-section">
+        <div class="info-section-label">Definition</div>
+        <p>The deep psychological patterns you embody and develop — King, Warrior, Magician, Lover — each with mature expressions to cultivate and bipolar shadow forms (active/passive) to integrate through conscious work.</p>
+      </div>
+      <div class="info-section">
+        <div class="info-section-label">How It Works</div>
+        <p>Four primary archetypes branch into mature forms and shadow polarities. Each shadow has an active pole (inflation) and passive pole (deflation). Development means accessing mature energy while integrating shadow material rather than repressing it.</p>
+      </div>
+      <div class="info-section">
+        <div class="info-section-label">Cross-Module Influence</div>
+        <div class="info-connections">
+          <div class="info-connection">
+            <span class="conn-arrow">→</span>
+            <span class="conn-target">Personality</span>
+            <span class="conn-desc">Patterns map to traits</span>
+          </div>
+          <div class="info-connection">
+            <span class="conn-arrow">→</span>
+            <span class="conn-target">Values</span>
+            <span class="conn-desc">Guides what resonates</span>
+          </div>
+          <div class="info-connection">
+            <span class="conn-arrow">→</span>
+            <span class="conn-target">Identity</span>
+            <span class="conn-desc">Shapes self-concept</span>
+          </div>
+          <div class="info-connection">
+            <span class="conn-arrow">→</span>
+            <span class="conn-target">Attributes</span>
+            <span class="conn-desc">Domain expression</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="polarity-toggle-pill" id="polarity-toggle-pill">
+    <div class="polarity-toggle-track">
+      <div class="polarity-toggle-ball mature-active" id="toggle-ball"></div>
+      <div class="polarity-toggle-label mature-label active" id="label-mature" onclick="togglePolarity()">☀ MATURE</div>
+      <div class="polarity-toggle-label shadow-label" id="label-shadow" onclick="togglePolarity()">☾ SHADOW</div>
+    </div>
+  </div>
+
+  <!-- Original KWML content -->
+  <div class="header"><h1>ARCHETYPES</h1><p class="subtitle">Jungian · Moore & Gillette · FGB-CHR</p></div>
+  <div class="zoom-controls"><button class="zoom-btn" onclick="zoomIn()">+</button><div class="zoom-level" id="zoom-level">100%</div><button class="zoom-btn" onclick="zoomOut()">−</button><button class="zoom-btn zoom-reset" onclick="resetZoom()">Reset</button></div>
+  <div class="viewport" id="viewport"><div class="canvas" id="canvas"><div class="tree-wrapper"><div class="tree-container tree-a" id="tree-a"></div><div class="tree-container tree-b hidden" id="tree-b"></div></div></div></div>
+  <div class="help-text">Ctrl+Scroll to zoom · Drag to pan · Click archetypes for details</div>
+  <div class="overlay" id="overlay"><div class="modal"><div class="modal-header" id="modal-header"><button class="modal-close" onclick="closeModal()">×</button><div class="modal-title" id="modal-title">Archetype</div><div class="modal-meta" id="modal-meta"></div></div><div class="modal-definition"><div class="modal-section-title">Definition</div><div class="modal-definition-text" id="modal-definition-text"></div></div><div class="modal-body"><div class="modal-content"><div class="modal-section-title">Content</div><div class="modal-content-text" id="modal-content-text"></div></div><div class="modal-links" id="modal-links"><div class="modal-section-title">Links</div></div></div></div></div>
+
+  <script>
+    function toggleInfo() {
+      document.getElementById('info-panel').classList.toggle('collapsed');
+    }
+
+
+const archetypeData = [
+// ROOT (L0) - Mature
+{code:"000",polarity:"A",name:"Archetypes",opposite:"Shadow Archetypes",oppositeCode:"000B",type:"root",parent:null,definition:"Universal patterns of the mature masculine psyche - King, Warrior, Magician, Lover."},
+{code:"000",polarity:"B",name:"Shadow Archetypes",opposite:"Archetypes",oppositeCode:"000A",type:"root",parent:null,definition:"Bipolar shadow systems that emerge when archetypes are undeveloped or wounded."},
+
+// PRIMARY ARCHETYPES (L1) - Mature
+{code:"100",polarity:"A",name:"King",opposite:"King Shadow",oppositeCode:"100B",type:"archetype",parent:"000A",definition:"The archetype of order, blessing, and generative authority. The centered, calm ruler who creates abundance."},
+{code:"100",polarity:"B",name:"King Shadow",opposite:"King",oppositeCode:"100A",type:"archetype",parent:"000B",definition:"The bipolar shadow of the King: Tyrant (active) and Weakling (passive)."},
+{code:"200",polarity:"A",name:"Warrior",opposite:"Warrior Shadow",oppositeCode:"200B",type:"archetype",parent:"000A",definition:"The archetype of disciplined action, courage, and protective aggression in service of a transpersonal goal."},
+{code:"200",polarity:"B",name:"Warrior Shadow",opposite:"Warrior",oppositeCode:"200A",type:"archetype",parent:"000B",definition:"The bipolar shadow of the Warrior: Sadist (active) and Masochist (passive)."},
+{code:"300",polarity:"A",name:"Magician",opposite:"Magician Shadow",oppositeCode:"300B",type:"archetype",parent:"000A",definition:"The archetype of knowledge, insight, and transformation. The master of technology and hidden wisdom."},
+{code:"300",polarity:"B",name:"Magician Shadow",opposite:"Magician",oppositeCode:"300A",type:"archetype",parent:"000B",definition:"The bipolar shadow of the Magician: Manipulator (active) and Denying Innocent (passive)."},
+{code:"400",polarity:"A",name:"Lover",opposite:"Lover Shadow",oppositeCode:"400B",type:"archetype",parent:"000A",definition:"The archetype of connection, embodiment, and vitality. Passion for life and deep relatedness."},
+{code:"400",polarity:"B",name:"Lover Shadow",opposite:"Lover",oppositeCode:"400A",type:"archetype",parent:"000B",definition:"The bipolar shadow of the Lover: Addicted Lover (active) and Impotent Lover (passive)."},
+
+// MATURE FORMS (L2) - A Polarity
+{code:"110",polarity:"A",name:"Mature King",opposite:"Tyrant",oppositeCode:"110B",type:"mature",parent:"100A",definition:"Ordering, Blessing, Generativity, Sovereignty - the fully realized King energy."},
+{code:"210",polarity:"A",name:"Mature Warrior",opposite:"Sadist",oppositeCode:"210B",type:"mature",parent:"200A",definition:"Discipline, Courage, Skill, Boundaries - the fully realized Warrior energy."},
+{code:"310",polarity:"A",name:"Mature Magician",opposite:"Manipulator",oppositeCode:"310B",type:"mature",parent:"300A",definition:"Knowledge, Insight, Transformation, Systems - the fully realized Magician energy."},
+{code:"410",polarity:"A",name:"Mature Lover",opposite:"Addicted Lover",oppositeCode:"410B",type:"mature",parent:"400A",definition:"Connection, Embodiment, Vitality, Authenticity - the fully realized Lover energy."},
+
+// SHADOW FORMS (L2) - B Polarity - Active Pole
+{code:"110",polarity:"B",name:"Tyrant",opposite:"Mature King",oppositeCode:"110A",type:"shadow-active",parent:"100B",definition:"The active shadow pole of the King - Domination, Grandiosity, Cruelty, exploitative control."},
+{code:"210",polarity:"B",name:"Sadist",opposite:"Mature Warrior",oppositeCode:"210A",type:"shadow-active",parent:"200B",definition:"The active shadow pole of the Warrior - Cruelty, Brutality, Domination for its own sake."},
+{code:"310",polarity:"B",name:"Manipulator",opposite:"Mature Magician",oppositeCode:"310A",type:"shadow-active",parent:"300B",definition:"The active shadow pole of the Magician - Deception, Withholding, Superiority."},
+{code:"410",polarity:"B",name:"Addicted Lover",opposite:"Mature Lover",oppositeCode:"410A",type:"shadow-active",parent:"400B",definition:"The active shadow pole of the Lover - Obsession, Boundary Loss, Compulsion."},
+
+// SHADOW FORMS (L2) - B Polarity - Passive Pole
+{code:"120",polarity:"B",name:"Weakling",opposite:"Mature King",oppositeCode:"110A",type:"shadow-passive",parent:"100B",definition:"The passive shadow pole of the King - Abdication, Passivity, Victimhood."},
+{code:"220",polarity:"B",name:"Masochist",opposite:"Mature Warrior",oppositeCode:"210A",type:"shadow-passive",parent:"200B",definition:"The passive shadow pole of the Warrior - Self-Punishment, Martyrdom, Servitude."},
+{code:"320",polarity:"B",name:"Denying Innocent",opposite:"Mature Magician",oppositeCode:"310A",type:"shadow-passive",parent:"300B",definition:"The passive shadow pole of the Magician - Willful Ignorance, Naivety, Powerlessness."},
+{code:"420",polarity:"B",name:"Impotent Lover",opposite:"Mature Lover",oppositeCode:"410A",type:"shadow-passive",parent:"400B",definition:"The passive shadow pole of the Lover - Numbness, Isolation, Joylessness."},
+
+// FACETS - Mature King (L3)
+{code:"110.01",polarity:"A",name:"Ordering",opposite:"Domination",oppositeCode:"110.01B",type:"facet",parent:"110A",definition:"Creating structure and harmony in one's realm."},
+{code:"110.02",polarity:"A",name:"Blessing",opposite:"Cruelty",oppositeCode:"110.02B",type:"facet",parent:"110A",definition:"Affirming and empowering others."},
+{code:"110.03",polarity:"A",name:"Sovereignty",opposite:"Grandiosity",oppositeCode:"110.03B",type:"facet",parent:"110A",definition:"Self-rule and centered authority."},
+{code:"110.04",polarity:"A",name:"Centeredness",opposite:"Rigidity",oppositeCode:"110.04B",type:"facet",parent:"110A",definition:"Calm stability amidst chaos."},
+{code:"110.05",polarity:"A",name:"Abundance Creation",opposite:"Exploitation",oppositeCode:"110.05B",type:"facet",parent:"110A",definition:"Generating prosperity for all."},
+{code:"110.06",polarity:"A",name:"Recognition",opposite:"Paranoia",oppositeCode:"110.06B",type:"facet",parent:"110A",definition:"Seeing and acknowledging others' worth."},
+{code:"110.07",polarity:"A",name:"Permission Giving",opposite:"Withholding",oppositeCode:"110.07B",type:"facet",parent:"110A",definition:"Empowering others to act."},
+{code:"110.08",polarity:"A",name:"Decisive",opposite:"Abdication",oppositeCode:"110.08B",type:"facet",parent:"110A",definition:"Making clear choices for the realm."},
+{code:"110.09",polarity:"A",name:"Mirroring",opposite:"Cowardice",oppositeCode:"110.09B",type:"facet",parent:"110A",definition:"Reflecting others' potential back to them."},
+{code:"110.10",polarity:"A",name:"Anchor",opposite:"Passivity",oppositeCode:"110.10B",type:"facet",parent:"110A",definition:"Providing stability and groundedness."},
+
+// FACETS - Tyrant (L3)
+{code:"110.01",polarity:"B",name:"Domination",opposite:"Ordering",oppositeCode:"110.01A",type:"facet",parent:"110B",definition:"Controlling others through force."},
+{code:"110.02",polarity:"B",name:"Cruelty",opposite:"Blessing",oppositeCode:"110.02A",type:"facet",parent:"110B",definition:"Deliberate infliction of suffering."},
+{code:"110.03",polarity:"B",name:"Grandiosity",opposite:"Sovereignty",oppositeCode:"110.03A",type:"facet",parent:"110B",definition:"Inflated sense of importance."},
+{code:"110.04",polarity:"B",name:"Rigidity",opposite:"Centeredness",oppositeCode:"110.04A",type:"facet",parent:"110B",definition:"Inflexible authoritarianism."},
+{code:"110.05",polarity:"B",name:"Exploitation",opposite:"Abundance Creation",oppositeCode:"110.05A",type:"facet",parent:"110B",definition:"Using others for personal gain."},
+{code:"110.06",polarity:"B",name:"Paranoia",opposite:"Recognition",oppositeCode:"110.06A",type:"facet",parent:"110B",definition:"Suspicion and distrust of others."},
+
+// FACETS - Weakling (L3)
+{code:"120.01",polarity:"B",name:"Abdication",opposite:"Decisive",oppositeCode:"110.08A",type:"facet",parent:"120B",definition:"Abandoning responsibility."},
+{code:"120.02",polarity:"B",name:"Passivity",opposite:"Anchor",oppositeCode:"110.10A",type:"facet",parent:"120B",definition:"Refusing to take action."},
+{code:"120.03",polarity:"B",name:"Victimhood",opposite:"Sovereignty",oppositeCode:"110.03A",type:"facet",parent:"120B",definition:"Identifying as powerless."},
+{code:"120.04",polarity:"B",name:"Cowardice",opposite:"Mirroring",oppositeCode:"110.09A",type:"facet",parent:"120B",definition:"Shrinking from necessary action."},
+{code:"120.05",polarity:"B",name:"Worthlessness",opposite:"Recognition",oppositeCode:"110.06A",type:"facet",parent:"120B",definition:"Feeling fundamentally inadequate."},
+{code:"120.06",polarity:"B",name:"Envy",opposite:"Blessing",oppositeCode:"110.02A",type:"facet",parent:"120B",definition:"Resentment of others' success."},
+
+// FACETS - Mature Warrior (L3)
+{code:"210.01",polarity:"A",name:"Discipline",opposite:"Brutality",oppositeCode:"210.01B",type:"facet",parent:"210A",definition:"Self-mastery and training."},
+{code:"210.02",polarity:"A",name:"Courage",opposite:"Cruelty",oppositeCode:"210.02B",type:"facet",parent:"210A",definition:"Acting despite fear."},
+{code:"210.03",polarity:"A",name:"Skill",opposite:"Destructiveness",oppositeCode:"210.03B",type:"facet",parent:"210A",definition:"Technical mastery of craft."},
+{code:"210.04",polarity:"A",name:"Boundaries",opposite:"Domination",oppositeCode:"210.04B",type:"facet",parent:"210A",definition:"Clear limits and protection."},
+{code:"210.05",polarity:"A",name:"Loyalty",opposite:"Mercilessness",oppositeCode:"210.05B",type:"facet",parent:"210A",definition:"Faithful commitment to cause."},
+{code:"210.06",polarity:"A",name:"Mission Focus",opposite:"Self-Punishment",oppositeCode:"210.06B",type:"facet",parent:"210A",definition:"Clarity of purpose."},
+{code:"210.07",polarity:"A",name:"Protection",opposite:"Martyrdom",oppositeCode:"210.07B",type:"facet",parent:"210A",definition:"Defending the vulnerable."},
+{code:"210.08",polarity:"A",name:"Persistence",opposite:"Servitude",oppositeCode:"210.08B",type:"facet",parent:"210A",definition:"Continuing despite obstacles."},
+{code:"210.09",polarity:"A",name:"Emotional Detachment",opposite:"Submission",oppositeCode:"210.09B",type:"facet",parent:"210A",definition:"Clarity uncluttered by emotion."},
+{code:"210.10",polarity:"A",name:"Refusal",opposite:"Passivity",oppositeCode:"210.10B",type:"facet",parent:"210A",definition:"Saying no to what violates."},
+{code:"210.11",polarity:"A",name:"Standard Enforcement",opposite:"Self-Destruction",oppositeCode:"210.11B",type:"facet",parent:"210A",definition:"Upholding principles."},
+{code:"210.12",polarity:"A",name:"Time Protection",opposite:"Masochism",oppositeCode:"210.12B",type:"facet",parent:"210A",definition:"Guarding attention and energy."},
+
+// FACETS - Sadist (L3)
+{code:"210.01",polarity:"B",name:"Brutality",opposite:"Discipline",oppositeCode:"210.01A",type:"facet",parent:"210B",definition:"Excessive violence."},
+{code:"210.02",polarity:"B",name:"Cruelty",opposite:"Courage",oppositeCode:"210.02A",type:"facet",parent:"210B",definition:"Enjoyment of others' pain."},
+{code:"210.03",polarity:"B",name:"Destructiveness",opposite:"Skill",oppositeCode:"210.03A",type:"facet",parent:"210B",definition:"Destruction without purpose."},
+{code:"210.04",polarity:"B",name:"Domination",opposite:"Boundaries",oppositeCode:"210.04A",type:"facet",parent:"210B",definition:"Subjugation of others."},
+{code:"210.05",polarity:"B",name:"Mercilessness",opposite:"Loyalty",oppositeCode:"210.05A",type:"facet",parent:"210B",definition:"Absence of compassion."},
+
+// FACETS - Masochist (L3)
+{code:"220.01",polarity:"B",name:"Self-Punishment",opposite:"Mission Focus",oppositeCode:"210.06A",type:"facet",parent:"220B",definition:"Turning aggression inward."},
+{code:"220.02",polarity:"B",name:"Martyrdom",opposite:"Protection",oppositeCode:"210.07A",type:"facet",parent:"220B",definition:"Suffering as identity."},
+{code:"220.03",polarity:"B",name:"Servitude",opposite:"Persistence",oppositeCode:"210.08A",type:"facet",parent:"220B",definition:"Slavery to others' needs."},
+{code:"220.04",polarity:"B",name:"Submission",opposite:"Emotional Detachment",oppositeCode:"210.09A",type:"facet",parent:"220B",definition:"Complete surrender of will."},
+{code:"220.05",polarity:"B",name:"Passivity",opposite:"Refusal",oppositeCode:"210.10A",type:"facet",parent:"220B",definition:"Allowing violation."},
+
+// FACETS - Mature Magician (L3)
+{code:"310.01",polarity:"A",name:"Knowledge",opposite:"Deception",oppositeCode:"310.01B",type:"facet",parent:"310A",definition:"Deep understanding of reality."},
+{code:"310.02",polarity:"A",name:"Insight",opposite:"Exploitation",oppositeCode:"310.02B",type:"facet",parent:"310A",definition:"Seeing hidden patterns."},
+{code:"310.03",polarity:"A",name:"Transformation",opposite:"Scheming",oppositeCode:"310.03B",type:"facet",parent:"310A",definition:"Catalyzing change."},
+{code:"310.04",polarity:"A",name:"Systems Thinking",opposite:"Withholding",oppositeCode:"310.04B",type:"facet",parent:"310A",definition:"Understanding interconnections."},
+{code:"310.05",polarity:"A",name:"Initiation",opposite:"Superiority",oppositeCode:"310.05B",type:"facet",parent:"310A",definition:"Guiding others' transformation."},
+{code:"310.06",polarity:"A",name:"Hidden Knowledge",opposite:"Ignorance",oppositeCode:"310.06B",type:"facet",parent:"310A",definition:"Access to esoteric wisdom."},
+{code:"310.07",polarity:"A",name:"Detachment",opposite:"Naivety",oppositeCode:"310.07B",type:"facet",parent:"310A",definition:"Objective observation."},
+{code:"310.08",polarity:"A",name:"Holistic Vision",opposite:"Powerlessness",oppositeCode:"310.08B",type:"facet",parent:"310A",definition:"Seeing the whole picture."},
+{code:"310.09",polarity:"A",name:"Innovation",opposite:"Regression",oppositeCode:"310.09B",type:"facet",parent:"310A",definition:"Creating new possibilities."},
+{code:"310.10",polarity:"A",name:"Breakthrough",opposite:"Anti-Intellectual",oppositeCode:"310.10B",type:"facet",parent:"310A",definition:"Penetrating to new understanding."},
+{code:"310.11",polarity:"A",name:"Synthesis",opposite:"Willful Ignorance",oppositeCode:"310.11B",type:"facet",parent:"310A",definition:"Integrating disparate elements."},
+{code:"310.12",polarity:"A",name:"Mapping",opposite:"Confusion",oppositeCode:"310.12B",type:"facet",parent:"310A",definition:"Charting unknown territory."},
+
+// FACETS - Manipulator (L3)
+{code:"310.01",polarity:"B",name:"Deception",opposite:"Knowledge",oppositeCode:"310.01A",type:"facet",parent:"310B",definition:"Using knowledge to mislead."},
+{code:"310.02",polarity:"B",name:"Exploitation",opposite:"Insight",oppositeCode:"310.02A",type:"facet",parent:"310B",definition:"Using insight for selfish ends."},
+{code:"310.03",polarity:"B",name:"Scheming",opposite:"Transformation",oppositeCode:"310.03A",type:"facet",parent:"310B",definition:"Plotting for advantage."},
+{code:"310.04",polarity:"B",name:"Withholding",opposite:"Systems Thinking",oppositeCode:"310.04A",type:"facet",parent:"310B",definition:"Hoarding knowledge for power."},
+{code:"310.05",polarity:"B",name:"Superiority",opposite:"Initiation",oppositeCode:"310.05A",type:"facet",parent:"310B",definition:"Arrogant elitism."},
+
+// FACETS - Denying Innocent (L3)
+{code:"320.01",polarity:"B",name:"Willful Ignorance",opposite:"Synthesis",oppositeCode:"310.11A",type:"facet",parent:"320B",definition:"Choosing not to know."},
+{code:"320.02",polarity:"B",name:"Naivety",opposite:"Detachment",oppositeCode:"310.07A",type:"facet",parent:"320B",definition:"False innocence."},
+{code:"320.03",polarity:"B",name:"Powerlessness",opposite:"Holistic Vision",oppositeCode:"310.08A",type:"facet",parent:"320B",definition:"Claiming inability."},
+{code:"320.04",polarity:"B",name:"Regression",opposite:"Innovation",oppositeCode:"310.09A",type:"facet",parent:"320B",definition:"Retreating to childishness."},
+{code:"320.05",polarity:"B",name:"Anti-Intellectual",opposite:"Breakthrough",oppositeCode:"310.10A",type:"facet",parent:"320B",definition:"Hostility to knowledge."},
+
+// FACETS - Mature Lover (L3)
+{code:"410.01",polarity:"A",name:"Connection",opposite:"Obsession",oppositeCode:"410.01B",type:"facet",parent:"410A",definition:"Deep relatedness to others."},
+{code:"410.02",polarity:"A",name:"Embodiment",opposite:"Boundary Loss",oppositeCode:"410.02B",type:"facet",parent:"410A",definition:"Full presence in the body."},
+{code:"410.03",polarity:"A",name:"Vitality",opposite:"Compulsion",oppositeCode:"410.03B",type:"facet",parent:"410A",definition:"Life force and energy."},
+{code:"410.04",polarity:"A",name:"Authenticity",opposite:"Hedonism",oppositeCode:"410.04B",type:"facet",parent:"410A",definition:"Genuine self-expression."},
+{code:"410.05",polarity:"A",name:"Passion",opposite:"Jealousy",oppositeCode:"410.05B",type:"facet",parent:"410A",definition:"Intense engagement with life."},
+{code:"410.06",polarity:"A",name:"Joy",opposite:"Lost in Feeling",oppositeCode:"410.06B",type:"facet",parent:"410A",definition:"Deep happiness and delight."},
+{code:"410.07",polarity:"A",name:"Aesthetics",opposite:"Numbness",oppositeCode:"410.07B",type:"facet",parent:"410A",definition:"Appreciation of beauty."},
+{code:"410.08",polarity:"A",name:"Sensuality",opposite:"Isolation",oppositeCode:"410.08B",type:"facet",parent:"410A",definition:"Engagement through senses."},
+{code:"410.09",polarity:"A",name:"Intimacy",opposite:"Joylessness",oppositeCode:"410.09B",type:"facet",parent:"410A",definition:"Deep closeness with others."},
+{code:"410.10",polarity:"A",name:"Play",opposite:"Coldness",oppositeCode:"410.10B",type:"facet",parent:"410A",definition:"Lighthearted engagement."},
+{code:"410.11",polarity:"A",name:"Presence",opposite:"Cynicism",oppositeCode:"410.11B",type:"facet",parent:"410A",definition:"Full attention to the moment."},
+{code:"410.12",polarity:"A",name:"Devotion",opposite:"Depression",oppositeCode:"410.12B",type:"facet",parent:"410A",definition:"Wholehearted commitment."},
+{code:"410.13",polarity:"A",name:"Engagement",opposite:"Withdrawal",oppositeCode:"410.13B",type:"facet",parent:"410A",definition:"Active participation in life."},
+{code:"410.14",polarity:"A",name:"Enjoyment",opposite:"Anhedonia",oppositeCode:"410.14B",type:"facet",parent:"410A",definition:"Taking pleasure in experience."},
+{code:"410.15",polarity:"A",name:"Physicality",opposite:"Dissociation",oppositeCode:"410.15B",type:"facet",parent:"410A",definition:"Physical aliveness."},
+{code:"410.16",polarity:"A",name:"Elegance",opposite:"Gracelessness",oppositeCode:"410.16B",type:"facet",parent:"410A",definition:"Beauty in movement and being."},
+
+// FACETS - Addicted Lover (L3)
+{code:"410.01",polarity:"B",name:"Obsession",opposite:"Connection",oppositeCode:"410.01A",type:"facet",parent:"410B",definition:"Fixation and compulsive attachment."},
+{code:"410.02",polarity:"B",name:"Boundary Loss",opposite:"Embodiment",oppositeCode:"410.02A",type:"facet",parent:"410B",definition:"Losing self in other."},
+{code:"410.03",polarity:"B",name:"Compulsion",opposite:"Vitality",oppositeCode:"410.03A",type:"facet",parent:"410B",definition:"Driven by urges."},
+{code:"410.04",polarity:"B",name:"Hedonism",opposite:"Authenticity",oppositeCode:"410.04A",type:"facet",parent:"410B",definition:"Pleasure-seeking without limit."},
+{code:"410.05",polarity:"B",name:"Jealousy",opposite:"Passion",oppositeCode:"410.05A",type:"facet",parent:"410B",definition:"Possessive envy."},
+{code:"410.06",polarity:"B",name:"Lost in Feeling",opposite:"Joy",oppositeCode:"410.06A",type:"facet",parent:"410B",definition:"Overwhelmed by emotion."},
+
+// FACETS - Impotent Lover (L3)
+{code:"420.01",polarity:"B",name:"Numbness",opposite:"Aesthetics",oppositeCode:"410.07A",type:"facet",parent:"420B",definition:"Inability to feel."},
+{code:"420.02",polarity:"B",name:"Isolation",opposite:"Sensuality",oppositeCode:"410.08A",type:"facet",parent:"420B",definition:"Cut off from others."},
+{code:"420.03",polarity:"B",name:"Joylessness",opposite:"Intimacy",oppositeCode:"410.09A",type:"facet",parent:"420B",definition:"Absence of happiness."},
+{code:"420.04",polarity:"B",name:"Coldness",opposite:"Play",oppositeCode:"410.10A",type:"facet",parent:"420B",definition:"Emotional unavailability."},
+{code:"420.05",polarity:"B",name:"Cynicism",opposite:"Presence",oppositeCode:"410.11A",type:"facet",parent:"420B",definition:"Bitter distrust."},
+{code:"420.06",polarity:"B",name:"Depression",opposite:"Devotion",oppositeCode:"410.12A",type:"facet",parent:"420B",definition:"Persistent low mood."},
+];
+
+const dataMap={};archetypeData.forEach(v=>{dataMap[v.code+v.polarity]=v;});
+let currentPolarity='A';
+
+function getContentDescription(item){
+    const level = getLevel(item);
+    if(level === 0) {
+        if(item.polarity === 'A') {
+            return `<p><strong>What it means:</strong> The Archetypes represent universal patterns of mature masculine energy that exist across all cultures and throughout history. They are not stereotypes but deep psychological structures that, when accessed in their fullness, enable men to live with power, purpose, and generativity.</p>
+<p><strong>The Four Archetypes:</strong> King (ordering, blessing, generativity), Warrior (discipline, courage, protection), Magician (knowledge, transformation, insight), and Lover (connection, vitality, passion).</p>
+<p><strong>In practice:</strong> Mature masculinity requires accessing all four archetypes in balance. Over-identification with one creates imbalance; neglect of any leaves a gap in the psyche that the Shadow will fill.</p>`;
+        } else {
+            return `<p><strong>What it means:</strong> Shadow Archetypes emerge when the mature forms are not properly developed or are wounded. Each archetype has a bipolar shadow system with an Active pole (inflated, grandiose) and a Passive pole (deflated, collapsed).</p>
+<p><strong>The Shadow Structure:</strong> The shadow is not evil but immature—energy that hasn't been properly initiated into its mature form. Both poles are equally problematic and often flip between each other.</p>
+<p><strong>Warning signs:</strong> Shadow possession manifests as compulsive behavior, inability to access other archetypes, and harm to self and others. Recognition is the first step toward integration.</p>`;
+        }
+    }
+    if(level === 1) {
+        if(item.code === '100' && item.polarity === 'A') {
+            return `<p><strong>What it means:</strong> The King archetype represents the energy of ordered, generative authority. The King creates and maintains order in his realm, blesses and affirms those under his care, and generates abundance for all.</p>
+<p><strong>Core functions:</strong> Ordering (creating structure), Blessing (affirming others), Generativity (creating abundance), and Sovereignty (centered self-rule).</p>
+<p><strong>In practice:</strong> King energy is accessed when you take responsibility for your domain, make decisions that serve the whole, and use your position to elevate others rather than exploit them.</p>`;
+        }
+        if(item.code === '100' && item.polarity === 'B') {
+            return `<p><strong>What it means:</strong> The King Shadow manifests in two poles: the Tyrant (active) who dominates, exploits, and controls through fear; and the Weakling (passive) who abdicates responsibility, plays victim, and refuses to take his throne.</p>
+<p><strong>The oscillation:</strong> These poles often flip—the Tyrant secretly feels like a Weakling and overcompensates; the Weakling harbors tyrannical fantasies and passive-aggressive control.</p>
+<p><strong>Warning signs:</strong> Inability to make decisions OR compulsive need to control everything. Exploiting those under your care OR abandoning responsibility entirely.</p>`;
+        }
+        if(item.code === '200' && item.polarity === 'A') {
+            return `<p><strong>What it means:</strong> The Warrior archetype represents disciplined, aggressive action in service of a transpersonal goal. The Warrior is not violent for its own sake but channels aggression toward protection, achievement, and the enforcement of boundaries.</p>
+<p><strong>Core functions:</strong> Discipline (self-mastery), Courage (acting despite fear), Skill (technical excellence), and Boundaries (protection and limits).</p>
+<p><strong>In practice:</strong> Warrior energy enables you to endure hardship, maintain focus, say no to what violates your values, and take decisive action when required.</p>`;
+        }
+        if(item.code === '200' && item.polarity === 'B') {
+            return `<p><strong>What it means:</strong> The Warrior Shadow manifests as the Sadist (active) who enjoys cruelty and domination for its own sake, and the Masochist (passive) who turns aggression inward through self-punishment and martyrdom.</p>
+<p><strong>The oscillation:</strong> The Sadist often secretly feels powerless; the Masochist harbors rage that occasionally erupts. Both avoid the Warrior's true function: service to a higher cause.</p>
+<p><strong>Warning signs:</strong> Enjoying others' pain OR constant self-sabotage. Bullying OR inability to stand up for yourself. Violence without purpose OR complete inability to fight.</p>`;
+        }
+        if(item.code === '300' && item.polarity === 'A') {
+            return `<p><strong>What it means:</strong> The Magician archetype represents knowledge, insight, and the power of transformation. The Magician understands hidden patterns, masters technology and technique, and guides others through initiatory processes.</p>
+<p><strong>Core functions:</strong> Knowledge (deep understanding), Insight (seeing patterns), Transformation (catalyzing change), and Systems Thinking (understanding interconnections).</p>
+<p><strong>In practice:</strong> Magician energy enables strategic thinking, learning and teaching, seeing beneath surface appearances, and navigating complex systems.</p>`;
+        }
+        if(item.code === '300' && item.polarity === 'B') {
+            return `<p><strong>What it means:</strong> The Magician Shadow manifests as the Manipulator (active) who uses knowledge to deceive and exploit, and the Denying Innocent (passive) who refuses knowledge and claims false innocence.</p>
+<p><strong>The oscillation:</strong> The Manipulator often feels secretly ignorant; the Denying Innocent often knows more than they admit. Both avoid the Magician's true function: wisdom in service of transformation.</p>
+<p><strong>Warning signs:</strong> Using knowledge to control OR willful ignorance. Deception and scheming OR naive victimhood. Withholding information OR refusing to learn.</p>`;
+        }
+        if(item.code === '400' && item.polarity === 'A') {
+            return `<p><strong>What it means:</strong> The Lover archetype represents connection, embodiment, and passion for life. The Lover experiences the world through the senses, forms deep bonds, and brings vitality and aesthetic sensitivity to everything.</p>
+<p><strong>Core functions:</strong> Connection (deep relatedness), Embodiment (physical presence), Vitality (life energy), and Authenticity (genuine expression).</p>
+<p><strong>In practice:</strong> Lover energy enables appreciation of beauty, deep intimacy, passionate engagement with work and life, and the capacity for joy and play.</p>`;
+        }
+        if(item.code === '400' && item.polarity === 'B') {
+            return `<p><strong>What it means:</strong> The Lover Shadow manifests as the Addicted Lover (active) who is lost in sensation, obsession, and boundary-less merging, and the Impotent Lover (passive) who is numb, isolated, and cut off from feeling.</p>
+<p><strong>The oscillation:</strong> The Addicted Lover often crashes into numbness; the Impotent Lover may suddenly act out compulsively. Both avoid the Lover's true function: vital connection without losing self.</p>
+<p><strong>Warning signs:</strong> Addiction and obsession OR emotional deadness. Boundary-less merging OR complete isolation. Compulsive pleasure-seeking OR inability to feel joy.</p>`;
+        }
+    }
+    if(level === 2) {
+        if(item.code === '110' && item.polarity === 'A') {
+            return `<p><strong>What it means:</strong> The Mature King represents the fullness of ordering, generative authority. He creates structure that serves all, blesses and affirms others' worth, and generates abundance through wise stewardship.</p>
+<p><strong>Key qualities:</strong> Centered calm amidst chaos, decisiveness without tyranny, recognition of others' gifts, and the ability to create prosperity for the whole realm.</p>
+<p><strong>In practice:</strong> Taking full responsibility for your domain, making decisions that elevate others, maintaining stability through personal centeredness, and using authority to serve rather than exploit.</p>`;
+        }
+    }
+    return `<p><strong>What it means:</strong> ${item.definition}</p>`;
+}
+function getSiblings(item){if(!item.parent)return [];return archetypeData.filter(v=>v.parent===item.parent&&(v.code+v.polarity)!==(item.code+item.polarity));}
+function getChildren(item){return archetypeData.filter(v=>v.parent===(item.code+item.polarity));}
+function getParent(item){return item.parent?dataMap[item.parent]:null;}
+function getLevel(item){if(item.type==='root')return 0;if(item.type==='archetype')return 1;if(item.type.startsWith('mature')||item.type.startsWith('shadow'))return 2;return 3;}
+
+function buildTree(polarity){const items=archetypeData.filter(v=>v.polarity===polarity);const roots=items.filter(v=>!v.parent);const map={};items.forEach(v=>{map[v.code+v.polarity]={...v,children:[]};});items.forEach(v=>{if(v.parent&&map[v.parent])map[v.parent].children.push(map[v.code+v.polarity]);});return roots.map(r=>map[r.code+r.polarity]);}
+
+const nodeSizes=[110,90,72,42];const hGaps=[60,45,30];const vGaps=[130,110,90];const facetHGap=56;const facetVGap=52;const facetCols=3;
+
+function calcWidth(node,level){const nodeSize=nodeSizes[Math.min(level,3)];const gap=hGaps[Math.min(level,2)];if(!node.children||node.children.length===0)return nodeSize+15;if(level===2){const cols=Math.min(facetCols,node.children.length);return Math.max(nodeSize+20,cols*facetHGap+20);}let total=0;node.children.forEach(c=>{total+=calcWidth(c,level+1);});return Math.max(nodeSize+15,total+(node.children.length-1)*gap);}
+
+function positionNodes(node,level,x,y,positions,parentPos){const vGap=vGaps[Math.min(level,2)];const hGap=hGaps[Math.min(level,2)];positions.push({node,x,y,level,parentPos});if(node.children&&node.children.length>0){if(level===2){const numChildren=node.children.length;const cols=Math.min(facetCols,numChildren);const rows=Math.ceil(numChildren/cols);const gridWidth=(cols-1)*facetHGap;const startX=x-gridWidth/2;node.children.forEach((child,i)=>{const col=i%cols;const row=Math.floor(i/cols);const fx=startX+col*facetHGap;const fy=y+vGap+row*facetVGap;positions.push({node:child,x:fx,y:fy,level:3,parentPos:{x,y,level}});});}else{const childWidths=node.children.map(c=>calcWidth(c,level+1));const totalWidth=childWidths.reduce((a,b)=>a+b,0)+(node.children.length-1)*hGap;let currentX=x-totalWidth/2;node.children.forEach((child,i)=>{const childX=currentX+childWidths[i]/2;positionNodes(child,level+1,childX,y+vGap,positions,{x,y,level});currentX+=childWidths[i]+hGap;});}}}
+
+function renderTree(polarity){const containerId=`tree-${polarity.toLowerCase()}`;const container=document.getElementById(containerId);container.innerHTML='';const roots=buildTree(polarity);if(!roots.length)return;const positions=[];const root=roots[0];positionNodes(root,0,700,70,positions,null);let minX=Infinity,maxX=-Infinity,maxY=0;positions.forEach(p=>{const r=nodeSizes[Math.min(p.level,3)]/2;const textWidth=p.level===3?60:0;minX=Math.min(minX,p.x-r-textWidth-10);maxX=Math.max(maxX,p.x+r+textWidth+10);maxY=Math.max(maxY,p.y+r+25);});const width=maxX-minX+50;const height=maxY+50;const offsetX=-minX+25;const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','tree-svg');svg.setAttribute('width',width);svg.setAttribute('height',height);const nodesDiv=document.createElement('div');nodesDiv.className='tree-nodes';nodesDiv.style.cssText=`width:${width}px;height:${height}px;position:relative;`;positions.forEach(p=>{const px=p.x+offsetX;const nodeSize=nodeSizes[Math.min(p.level,3)];if(p.parentPos){const parentX=p.parentPos.x+offsetX;const parentSize=nodeSizes[Math.min(p.parentPos.level,3)];const line=document.createElementNS('http://www.w3.org/2000/svg','path');const startY=p.parentPos.y+parentSize/2;const endY=p.y-nodeSize/2;const midY=(startY+endY)/2;line.setAttribute('d',`M ${parentX} ${startY} C ${parentX} ${midY}, ${px} ${midY}, ${px} ${endY}`);line.setAttribute('class','connection-line');svg.appendChild(line);}const nodeEl=document.createElement('div');nodeEl.className=`node polarity-${polarity.toLowerCase()} level-${p.level}`;nodeEl.style.left=(px-nodeSize/2)+'px';nodeEl.style.top=(p.y-nodeSize/2)+'px';nodeEl.dataset.code=p.node.code+p.node.polarity;const displayName=p.node.name;nodeEl.innerHTML=`<div class="circle"><span class="value-name">${displayName}</span></div>`;nodesDiv.appendChild(nodeEl);});container.style.cssText=`width:${width}px;height:${height}px;`;container.appendChild(svg);container.appendChild(nodesDiv);}
+
+function togglePolarity(){
+    const viewport = document.getElementById('viewport');
+    const oldPolarity = currentPolarity;
+    const newPolarity = oldPolarity === 'A' ? 'B' : 'A';
+    
+    // Get viewport center in document coordinates
+    const viewportCenterX = viewport.scrollLeft + viewport.clientWidth / 2;
+    const viewportCenterY = viewport.scrollTop + viewport.clientHeight / 2;
+    
+    // Find the node closest to viewport center in current tree
+    const oldContainer = document.getElementById(`tree-${oldPolarity.toLowerCase()}`);
+    const oldNodes = oldContainer.querySelectorAll('.node');
+    let closestNode = null;
+    let closestDist = Infinity;
+    let closestCode = null;
+    
+    oldNodes.forEach(node => {
+        const rect = node.getBoundingClientRect();
+        const nodeX = viewport.scrollLeft + rect.left + rect.width / 2;
+        const nodeY = viewport.scrollTop + rect.top + rect.height / 2;
+        const dist = Math.sqrt(Math.pow(nodeX - viewportCenterX, 2) + Math.pow(nodeY - viewportCenterY, 2));
+        if (dist < closestDist) {
+            closestDist = dist;
+            closestNode = node;
+            closestCode = node.dataset.code;
+        }
+    });
+    
+    // Get the opposite code
+    let oppositeCode = null;
+    if (closestCode) {
+        const item = dataMap[closestCode];
+        if (item && item.oppositeCode) {
+            oppositeCode = item.oppositeCode;
+        }
+    }
+    
+    // Calculate offset from closest node center to viewport center
+    let offsetX = 0, offsetY = 0;
+    if (closestNode) {
+        const rect = closestNode.getBoundingClientRect();
+        const nodeX = viewport.scrollLeft + rect.left + rect.width / 2;
+        const nodeY = viewport.scrollTop + rect.top + rect.height / 2;
+        offsetX = viewportCenterX - nodeX;
+        offsetY = viewportCenterY - nodeY;
+    }
+    
+    // Switch polarity
+    currentPolarity = newPolarity;
+    const ball = document.getElementById('toggle-ball');
+    const labelMat = document.getElementById('label-mature');
+    const labelShd = document.getElementById('label-shadow');
+    if (currentPolarity === 'B') {
+        ball.className = 'polarity-toggle-ball shadow-active';
+        labelMat.classList.remove('active');
+        labelShd.classList.add('active');
+    } else {
+        ball.className = 'polarity-toggle-ball mature-active';
+        labelMat.classList.add('active');
+        labelShd.classList.remove('active');
+    }
+    document.getElementById('tree-a').classList.toggle('hidden', currentPolarity !== 'A');
+    document.getElementById('tree-b').classList.toggle('hidden', currentPolarity !== 'B');
+    
+    // Find opposite node and scroll to maintain relative position
+    requestAnimationFrame(() => {
+        if (oppositeCode) {
+            const newContainer = document.getElementById(`tree-${newPolarity.toLowerCase()}`);
+            const oppositeNode = newContainer.querySelector(`[data-code="${oppositeCode}"]`);
+            if (oppositeNode) {
+                const rect = oppositeNode.getBoundingClientRect();
+                const nodeX = viewport.scrollLeft + rect.left + rect.width / 2;
+                const nodeY = viewport.scrollTop + rect.top + rect.height / 2;
+                
+                // Scroll so opposite node is at same relative position
+                viewport.scrollLeft = nodeX + offsetX - viewport.clientWidth / 2;
+                viewport.scrollTop = nodeY + offsetY - viewport.clientHeight / 2;
+            }
+        }
+    });
+}
+
+let currentZoom=1;const canvas=document.getElementById('canvas');const viewport=document.getElementById('viewport');
+function updateZoom(){canvas.style.transform=`scale(${currentZoom})`;document.getElementById('zoom-level').textContent=Math.round(currentZoom*100)+'%';}
+function zoomIn(){currentZoom=Math.min(2.5,currentZoom+0.15);updateZoom();}
+function zoomOut(){currentZoom=Math.max(0.2,currentZoom-0.15);updateZoom();}
+function resetZoom(){currentZoom=1;updateZoom();}
+viewport.addEventListener('wheel',(e)=>{if(e.ctrlKey||e.metaKey){e.preventDefault();e.deltaY<0?zoomIn():zoomOut();}},{passive:false});
+
+let isDragging=false,startX,startY,scrollLeft,scrollTop;
+viewport.addEventListener('mousedown',(e)=>{if(e.target.closest('.node'))return;isDragging=true;startX=e.pageX;startY=e.pageY;scrollLeft=viewport.scrollLeft;scrollTop=viewport.scrollTop;});
+viewport.addEventListener('mouseleave',()=>isDragging=false);
+viewport.addEventListener('mouseup',()=>isDragging=false);
+viewport.addEventListener('mousemove',(e)=>{if(!isDragging)return;e.preventDefault();viewport.scrollLeft=scrollLeft-(e.pageX-startX);viewport.scrollTop=scrollTop-(e.pageY-startY);});
+
+const overlay=document.getElementById('overlay');
+function openModal(code){const item=dataMap[code];if(!item)return;const pol=item.polarity.toLowerCase();document.getElementById('modal-header').className=`modal-header polarity-${pol}`;document.getElementById('modal-title').textContent=item.name;document.getElementById('modal-meta').innerHTML=`<span class="modal-tag">${item.type}</span><span class="modal-tag">L${getLevel(item)}</span><span class="modal-tag">${item.code}${item.polarity}</span>`;document.getElementById('modal-definition-text').textContent=item.definition;document.getElementById('modal-content-text').innerHTML=getContentDescription(item);const parent=getParent(item),children=getChildren(item),siblings=getSiblings(item);let linksHtml=`<div class="modal-links-group"><div class="modal-links-label"><span class="icon">↑</span> Parent</div>`;linksHtml+=parent?`<div class="nav-link parent-link" onclick="openModal('${parent.code}${parent.polarity}')"><span class="arrow">↑</span><span>${parent.name.substring(0,12)}</span></div>`:`<div class="no-links">Root</div>`;linksHtml+=`</div><div class="modal-links-group"><div class="modal-links-label"><span class="icon">↓</span> Children</div><div class="children-container">`;if(children.length)children.slice(0,6).forEach(c=>{linksHtml+=`<div class="nav-link child-link" onclick="openModal('${c.code}${c.polarity}')"><span class="arrow">↓</span><span>${c.name.substring(0,10)}</span></div>`;});else linksHtml+=`<div class="no-links">Leaf</div>`;if(children.length>6)linksHtml+=`<div class="no-links">+${children.length-6} more</div>`;linksHtml+=`</div></div><div class="modal-links-group"><div class="modal-links-label"><span class="icon">↔</span> Siblings</div><div class="siblings-container">`;if(siblings.length)siblings.slice(0,4).forEach(s=>{linksHtml+=`<div class="nav-link sibling-link" onclick="openModal('${s.code}${s.polarity}')"><span class="arrow">↔</span><span>${s.name.substring(0,10)}</span></div>`;});else linksHtml+=`<div class="no-links">Only child</div>`;linksHtml+=`</div></div><div class="modal-links-group"><div class="modal-links-label"><span class="icon">⟷</span> Opposite</div>`;if(item.oppositeCode)linksHtml+=`<div class="nav-link opposite-link" onclick="switchToOpposite('${item.oppositeCode}')"><span class="arrow">⟷</span><span>${item.opposite}</span></div>`;linksHtml+=`</div>`;document.getElementById('modal-links').innerHTML=`<div class="modal-section-title">Links</div>`+linksHtml;overlay.classList.add('visible');}
+function switchToOpposite(code){const item=dataMap[code];if(!item)return;if(item.polarity!==currentPolarity)togglePolarity();openModal(code);}
+function closeModal(){overlay.classList.remove('visible');}
+overlay.addEventListener('click',(e)=>{if(e.target===overlay)closeModal();});
+document.addEventListener('keydown',(e)=>{if(e.key==='Escape')closeModal();});
+document.addEventListener('click',(e)=>{const node=e.target.closest('.node');if(node)openModal(node.dataset.code);});
+
+renderTree('A');
+renderTree('B');
+    
+
+    setTimeout(() => {
+      const vp = document.getElementById('viewport');
+      const cv = document.getElementById('canvas');
+      const scrollX = (cv.scrollWidth - vp.clientWidth) / 2;
+      if (scrollX > 0) vp.scrollLeft = scrollX;
+    }, 100);
+  </script>
+</body>
+</html>

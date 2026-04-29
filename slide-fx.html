@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LIFEOS — FX Execution Group</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep: #0a0a0f;
+    --bg-card: rgba(15, 15, 25, 0.6);
+    --border-dim: rgba(255, 255, 255, 0.06);
+    --border-hover: rgba(255, 255, 255, 0.15);
+    --text-primary: #e8e8f0;
+    --text-secondary: rgba(255, 255, 255, 0.35);
+    --text-dim: rgba(255, 255, 255, 0.2);
+    --text-micro: rgba(255, 255, 255, 0.14);
+    --accent-core: #7b6ff0;
+    --accent-fx: #6ae0ff;
+    --accent-fxp: #6ae0ff;
+    --accent-fxt: #4ac8f0;
+    --accent-fxc: #3aafdb;
+    --glow-fxp: rgba(106, 224, 255, 0.12);
+    --glow-fxt: rgba(74, 200, 240, 0.12);
+    --glow-fxc: rgba(58, 175, 219, 0.12);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--bg-deep); color: var(--text-primary); font-family: 'Rajdhani', sans-serif; min-height: 100vh; display: flex; flex-direction: column; }
+  body::before { content: ''; position: fixed; inset: 0; background-image: linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px); background-size: 60px 60px; pointer-events: none; z-index: 0; }
+
+  /* ═══ NAV ═══ */
+  .lifeos-nav { position: fixed; top: 0; left: 0; right: 0; z-index: 150; display: flex; align-items: center; justify-content: space-between; padding: 14px 30px; background: rgba(10,10,15,0.97); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border-dim); }
+  .nav-left { display: flex; align-items: center; gap: 18px; }
+  .nav-back { display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 6px; border: 1px solid var(--border-dim); color: var(--text-dim); text-decoration: none; transition: all 0.3s; }
+  .nav-back:hover { color: var(--text-primary); border-color: var(--border-hover); background: rgba(255,255,255,0.04); }
+  .nav-back svg { width: 14px; height: 14px; }
+  .nav-brand { font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 11px; letter-spacing: 4px; color: var(--accent-core); }
+  .nav-sep { width: 1px; height: 16px; background: var(--border-dim); }
+  .nav-links { display: flex; gap: 4px; list-style: none; }
+  .nav-links li a { font-family: 'Rajdhani', sans-serif; font-weight: 500; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-dim); text-decoration: none; padding: 6px 10px; border-radius: 4px; transition: all 0.3s; position: relative; }
+  .nav-links li a:hover { color: var(--text-secondary); background: rgba(255,255,255,0.03); }
+  .nav-links li a.active { color: var(--text-primary); background: rgba(255,255,255,0.04); }
+  .nav-links li a.active::after { content: ''; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 16px; height: 1px; background: var(--accent-core); }
+  .nav-links li:not(:last-child)::after { content: '›'; color: var(--text-micro); font-size: 14px; margin-left: 4px; pointer-events: none; }
+  .nav-slide { font-family: 'Share Tech Mono', monospace; font-size: 11px; color: var(--text-dim); letter-spacing: 1px; }
+
+  .breadcrumb { position: fixed; top: 52px; left: 30px; z-index: 150; display: flex; align-items: center; gap: 8px; padding: 10px 0; }
+  .breadcrumb-item { font-family: 'Share Tech Mono', monospace; font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-dim); padding: 4px 10px; border: 1px solid var(--border-dim); border-radius: 4px; text-decoration: none; background: rgba(10,10,15,0.8); }
+  .breadcrumb-chevron { color: var(--text-micro); font-size: 10px; }
+
+  /* ═══ MAIN ═══ */
+  main { margin-top: 100px; flex: 1; display: flex; align-items: center; justify-content: center; padding: 40px; position: relative; z-index: 1; }
+
+  .card-row { display: flex; gap: 24px; max-width: 1100px; width: 100%; justify-content: center; }
+
+  /* ═══ CARDS ═══ */
+  .card { background: var(--bg-card); border: 1px solid var(--border-dim); border-radius: 16px; padding: 32px 28px; flex: 1; max-width: 340px; min-height: 380px; cursor: pointer; transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94); backdrop-filter: blur(16px); display: flex; flex-direction: column; position: relative; overflow: hidden; opacity: 0; }
+
+  .card::after { content: ''; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 40px; height: 2px; border-radius: 1px; opacity: 0; transition: all 0.4s ease; }
+
+  .card:hover { transform: translateY(-4px); border-color: var(--border-hover); }
+  .card:hover::after { opacity: 1; width: 60px; }
+
+  .card-fxp { animation: cardReveal 0.7s ease forwards 0.3s; }
+  .card-fxt { animation: cardReveal 0.7s ease forwards 0.45s; }
+  .card-fxc { animation: cardReveal 0.7s ease forwards 0.6s; }
+
+  .card-fxp:hover { box-shadow: 0 0 40px var(--glow-fxp), inset 0 0 30px rgba(106,224,255,0.02); }
+  .card-fxp:hover .card-abbr { color: var(--accent-fxp); }
+  .card-fxp:hover .card-technical { color: rgba(106,224,255,0.6); }
+  .card-fxp:hover .card-definition { color: rgba(106,224,255,0.35); border-top-color: rgba(106,224,255,0.12); }
+  .card-fxp:hover .card-action span { color: var(--accent-fxp); }
+  .card-fxp:hover .card-action svg { stroke: var(--accent-fxp); }
+  .card-fxp::after { background: var(--accent-fxp); }
+  .card-fxp:hover::after { box-shadow: 0 0 10px var(--glow-fxp); }
+
+  .card-fxt:hover { box-shadow: 0 0 40px var(--glow-fxt), inset 0 0 30px rgba(74,200,240,0.02); }
+  .card-fxt:hover .card-abbr { color: var(--accent-fxt); }
+  .card-fxt:hover .card-technical { color: rgba(74,200,240,0.6); }
+  .card-fxt:hover .card-definition { color: rgba(74,200,240,0.35); border-top-color: rgba(74,200,240,0.12); }
+  .card-fxt:hover .card-action span { color: var(--accent-fxt); }
+  .card-fxt:hover .card-action svg { stroke: var(--accent-fxt); }
+  .card-fxt::after { background: var(--accent-fxt); }
+  .card-fxt:hover::after { box-shadow: 0 0 10px var(--glow-fxt); }
+
+  .card-fxc:hover { box-shadow: 0 0 40px var(--glow-fxc), inset 0 0 30px rgba(58,175,219,0.02); }
+  .card-fxc:hover .card-abbr { color: var(--accent-fxc); }
+  .card-fxc:hover .card-technical { color: rgba(58,175,219,0.6); }
+  .card-fxc:hover .card-definition { color: rgba(58,175,219,0.35); border-top-color: rgba(58,175,219,0.12); }
+  .card-fxc:hover .card-action span { color: var(--accent-fxc); }
+  .card-fxc:hover .card-action svg { stroke: var(--accent-fxc); }
+  .card-fxc::after { background: var(--accent-fxc); }
+  .card-fxc:hover::after { box-shadow: 0 0 10px var(--glow-fxc); }
+
+  .card-abbr { font-family: 'Orbitron', sans-serif; font-weight: 800; font-size: 28px; letter-spacing: 5px; color: var(--text-dim); transition: color 0.4s; margin-bottom: 4px; }
+  .card-technical { font-family: 'Share Tech Mono', monospace; font-size: 11px; letter-spacing: 1.5px; color: var(--text-micro); transition: color 0.4s; margin-bottom: 2px; }
+  .card-poetic { font-family: 'Rajdhani', sans-serif; font-size: 14px; font-weight: 600; font-style: italic; color: rgba(255,255,255,0.12); margin-bottom: 14px; }
+  .card-definition { font-size: 13px; line-height: 1.6; color: var(--text-dim); border-top: 1px solid var(--border-dim); padding-top: 14px; margin-bottom: 16px; flex: 1; transition: all 0.4s; }
+
+  .card-subs { margin-bottom: 16px; }
+  .card-subs-title { font-family: 'Share Tech Mono', monospace; font-size: 9px; letter-spacing: 2px; color: var(--text-micro); margin-bottom: 8px; }
+  .card-sub-item { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,0.02); }
+  .card-sub-item:last-child { border-bottom: none; }
+  .sub-code { font-family: 'Share Tech Mono', monospace; font-size: 9px; color: var(--text-micro); min-width: 48px; }
+  .sub-name { font-size: 12px; color: var(--text-dim); }
+  .sub-count { font-family: 'Share Tech Mono', monospace; font-size: 8px; color: var(--text-micro); margin-left: auto; }
+
+  .card-action { display: flex; align-items: center; gap: 6px; margin-top: auto; }
+  .card-action span { font-family: 'Rajdhani', sans-serif; font-size: 12px; font-weight: 500; letter-spacing: 1px; color: var(--text-micro); transition: color 0.4s; }
+  .card-action svg { width: 14px; height: 14px; stroke: var(--text-micro); transition: stroke 0.4s; }
+
+  @keyframes cardReveal { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+
+  <nav class="lifeos-nav">
+    <div class="nav-left">
+      <a href="slide2.html" class="nav-back" title="Back to FOB Overview">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      </a>
+      <div class="nav-brand">LIFEOS</div>
+      <div class="nav-sep"></div>
+      <ul class="nav-links">
+        <li><a href="slide1.html">Overview</a></li>
+        <li><a href="slide2.html">Functions</a></li>
+        <li><a href="#" class="active">Group</a></li>
+      </ul>
+    </div>
+    <div class="nav-slide">FX · EXECUTION</div>
+  </nav>
+
+  <div class="breadcrumb">
+    <a class="breadcrumb-item" href="slide1.html">LIFEOS</a>
+    <span class="breadcrumb-chevron">›</span>
+    <a class="breadcrumb-item" href="slide2.html">FOB</a>
+    <span class="breadcrumb-chevron">›</span>
+    <a class="breadcrumb-item" href="#">FX</a>
+  </div>
+
+  <main>
+    <div class="card-row">
+
+      <!-- FXP Card -->
+      <div class="card card-system card-fxp" onclick="navigate('fxp')">
+        <div class="card-abbr">FXP</div>
+        <div class="card-technical">Project & Goal Management</div>
+        <div class="card-poetic">The Architect</div>
+        <div class="card-definition">Complete lifecycle management for any initiative — from inception to completion. Transforms desired outcomes into structured pathways with milestones, resource allocation, and progress tracking across all time horizons.</div>
+        <div class="card-subs">
+          <div class="card-subs-title">SUBSYSTEMS</div>
+          <div class="card-sub-item"><span class="sub-code">FXP-DEF</span><span class="sub-name">Definition</span><span class="sub-count">5 modules</span></div>
+          <div class="card-sub-item"><span class="sub-code">FXP-PLN</span><span class="sub-name">Planning</span><span class="sub-count">6 modules</span></div>
+          <div class="card-sub-item"><span class="sub-code">FXP-EXE</span><span class="sub-name">Execution</span><span class="sub-count">5 modules</span></div>
+          <div class="card-sub-item"><span class="sub-code">FXP-REV</span><span class="sub-name">Review</span><span class="sub-count">4 modules</span></div>
+        </div>
+        <div class="card-action">
+          <span>Explore</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </div>
+      </div>
+
+      <!-- FXT Card -->
+      <div class="card card-system card-fxt" onclick="navigate('fxt')">
+        <div class="card-abbr">FXT</div>
+        <div class="card-technical">Task, Habit & Routine Management</div>
+        <div class="card-poetic">The Engine</div>
+        <div class="card-definition">Manages every unit of work from capture to completion — atomic tasks, recurring tasks, habits, routines, and project-bound actions. The tactical execution layer where goals become daily reality.</div>
+        <div class="card-subs">
+          <div class="card-subs-title">SUBSYSTEMS</div>
+          <div class="card-sub-item"><span class="sub-code">FXT-CAP</span><span class="sub-name">Capture & Intake</span><span class="sub-count">8 modules</span></div>
+          <div class="card-sub-item"><span class="sub-code">FXT-ORG</span><span class="sub-name">Organization & Classification</span><span class="sub-count">10 modules</span></div>
+          <div class="card-sub-item"><span class="sub-code">FXT-SCH</span><span class="sub-name">Scheduling & Sequencing</span><span class="sub-count">11 modules</span></div>
+          <div class="card-sub-item"><span class="sub-code">FXT-EXE</span><span class="sub-name">Execution & Completion</span><span class="sub-count">11 modules</span></div>
+          <div class="card-sub-item"><span class="sub-code">FXT-REV</span><span class="sub-name">Review & Optimization</span><span class="sub-count">8 modules</span></div>
+        </div>
+        <div class="card-action">
+          <span>Explore</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </div>
+      </div>
+
+      <!-- FXC Card -->
+      <div class="card card-system card-fxc" onclick="navigate('fxc')">
+        <div class="card-abbr">FXC</div>
+        <div class="card-technical">Processes & Operations</div>
+        <div class="card-poetic">The Operator</div>
+        <div class="card-definition">The operational infrastructure — SOPs, workflows, automation, and cross-system orchestration. FRI stores the knowledge; FXC executes and enforces it. The engine that makes LIFEOS work as an integrated system rather than disconnected modules.</div>
+        <div class="card-subs">
+          <div class="card-subs-title">SUBSYSTEMS</div>
+          <div class="card-sub-item"><span class="sub-code">FXC-WFL</span><span class="sub-name">Workflows & Automation</span><span class="sub-count">—</span></div>
+          <div class="card-sub-item"><span class="sub-code">FXC-INT</span><span class="sub-name">Integration & Orchestration</span><span class="sub-count">—</span></div>
+          <div class="card-sub-item"><span class="sub-code">FXC-MON</span><span class="sub-name">Monitoring & Optimization</span><span class="sub-count">—</span></div>
+        </div>
+        <div class="card-action">
+          <span>Explore</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    function navigate(target) {
+      // Future: drill-down slides for each FX system
+      console.log(`Navigate to: ${target}`);
+    }
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LIFEOS — Beliefs Module</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep: #0a0a0f;
+    --bg-card: rgba(15, 15, 25, 0.85);
+    --border-dim: rgba(255, 255, 255, 0.06);
+    --border-hover: rgba(255, 255, 255, 0.15);
+    --text-primary: #e8e8f0;
+    --text-secondary: rgba(255, 255, 255, 0.4);
+    --text-dim: rgba(255, 255, 255, 0.2);
+    --text-micro: rgba(255, 255, 255, 0.14);
+    --text-definition: rgba(255, 255, 255, 0.32);
+    --accent-core: #7b6ff0;
+    --accent-bel: #6ae0ff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg-deep);
+    color: var(--text-primary);
+    font-family: 'Rajdhani', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ═══ NAV ═══ */
+  .lifeos-nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 150;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 30px;
+    background: rgba(10, 10, 15, 0.97);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border-dim);
+  }
+  .nav-left { display: flex; align-items: center; gap: 18px; }
+  .nav-back {
+    display: flex; align-items: center; justify-content: center;
+    width: 28px; height: 28px; border-radius: 6px;
+    border: 1px solid var(--border-dim); color: var(--text-dim);
+    text-decoration: none; transition: all 0.3s ease;
+  }
+  .nav-back:hover { color: var(--text-primary); border-color: var(--border-hover); background: rgba(255,255,255,0.04); }
+  .nav-back svg { width: 14px; height: 14px; }
+  .nav-brand { font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 11px; letter-spacing: 4px; color: var(--accent-core); text-transform: uppercase; }
+  .nav-sep { width: 1px; height: 16px; background: var(--border-dim); }
+  .nav-links { display: flex; gap: 4px; list-style: none; }
+  .nav-links li a { font-family: 'Rajdhani', sans-serif; font-weight: 500; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-dim); text-decoration: none; padding: 6px 10px; border-radius: 4px; transition: all 0.3s ease; position: relative; }
+  .nav-links li a:hover { color: var(--text-secondary); background: rgba(255,255,255,0.03); }
+  .nav-links li a.active { color: var(--text-primary); background: rgba(255,255,255,0.04); }
+  .nav-links li a.active::after { content: ''; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 16px; height: 1px; background: var(--accent-core); }
+  .nav-links li:not(:last-child)::after { content: '›'; color: var(--text-micro); font-size: 14px; margin-left: 4px; pointer-events: none; }
+  .nav-slide { font-family: 'Share Tech Mono', monospace; font-size: 11px; color: var(--text-dim); letter-spacing: 1px; }
+
+  /* ═══ BREADCRUMB ═══ */
+  .breadcrumb-bar { position: fixed; top: 52px; left: 30px; z-index: 150; display: flex; align-items: center; gap: 8px; padding: 10px 0; }
+  .bc-item { font-family: 'Share Tech Mono', monospace; font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-dim); padding: 4px 10px; border: 1px solid var(--border-dim); border-radius: 4px; text-decoration: none; background: rgba(10,10,15,0.8); transition: all 0.3s ease; }
+  .bc-item:hover { color: var(--text-secondary); border-color: rgba(255,255,255,0.12); }
+  .bc-chev { color: var(--text-micro); font-size: 10px; }
+
+  /* ═══ MAIN ═══ */
+  main {
+    margin-top: 90px;
+    padding: 20px 60px 80px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ═══ MODULE HEADER ═══ */
+  .module-header {
+    text-align: center;
+    margin-bottom: 40px;
+    opacity: 0;
+    animation: fadeIn 0.6s ease forwards 0.2s;
+  }
+  .module-header h1 {
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 700;
+    font-size: 24px;
+    letter-spacing: 6px;
+    color: var(--accent-bel);
+    margin-bottom: 8px;
+  }
+  .module-header p {
+    font-size: 14px;
+    color: var(--text-dim);
+    max-width: 600px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  /* ═══ DOMAINS GRID ═══ */
+  .domains-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+    gap: 24px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  /* ═══ DOMAIN CARD ═══ */
+  .domain-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-dim);
+    border-radius: 12px;
+    overflow: hidden;
+    backdrop-filter: blur(20px);
+    opacity: 0;
+    transition: all 0.35s ease;
+  }
+  .domain-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 12px;
+    padding: 1px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.06) 0%, transparent 50%, rgba(255,255,255,0.02) 100%);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude;
+    pointer-events: none;
+    position: absolute;
+  }
+
+  .domain-card:hover {
+    border-color: rgba(106, 224, 255, 0.15);
+    box-shadow: 0 0 30px rgba(106, 224, 255, 0.05);
+  }
+
+  .domain-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border-dim);
+    cursor: pointer;
+    transition: background 0.3s ease;
+  }
+  .domain-header:hover { background: rgba(106, 224, 255, 0.02); }
+
+  .domain-code {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    color: var(--accent-bel);
+    padding: 4px 10px;
+    border: 1px solid rgba(106, 224, 255, 0.2);
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+
+  .domain-name {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    color: var(--text-primary);
+    flex: 1;
+  }
+
+  .domain-count {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--text-dim);
+    padding: 3px 8px;
+    border: 1px solid var(--border-dim);
+    border-radius: 10px;
+  }
+
+  .domain-toggle {
+    color: var(--text-dim);
+    font-size: 12px;
+    transition: transform 0.3s ease;
+  }
+
+  .domain-card.expanded .domain-toggle { transform: rotate(180deg); }
+
+  .domain-desc {
+    padding: 12px 20px;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--text-definition);
+    border-bottom: 1px solid var(--border-dim);
+  }
+
+  /* ═══ SUBDOMAINS ═══ */
+  .subdomains {
+    padding: 12px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    border-bottom: 1px solid var(--border-dim);
+  }
+
+  .subdomain-tag {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: rgba(106, 224, 255, 0.5);
+    padding: 4px 10px;
+    border: 1px solid rgba(106, 224, 255, 0.1);
+    border-radius: 4px;
+    transition: all 0.3s ease;
+    cursor: default;
+  }
+
+  .subdomain-tag:hover {
+    color: var(--accent-bel);
+    border-color: rgba(106, 224, 255, 0.3);
+    background: rgba(106, 224, 255, 0.04);
+  }
+
+  /* ═══ BELIEF DOCUMENTS ═══ */
+  .beliefs-list {
+    padding: 12px 20px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease, padding 0.4s ease;
+  }
+
+  .domain-card.expanded .beliefs-list {
+    max-height: 500px;
+    padding: 12px 20px 16px;
+  }
+
+  .belief-doc {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    background: rgba(255, 255, 255, 0.015);
+    border: 1px solid var(--border-dim);
+    border-radius: 6px;
+    transition: all 0.3s ease;
+    cursor: pointer;
+  }
+
+  .belief-doc:hover {
+    background: rgba(106, 224, 255, 0.03);
+    border-color: rgba(106, 224, 255, 0.12);
+  }
+
+  .belief-doc .doc-icon {
+    font-size: 12px;
+    color: rgba(106, 224, 255, 0.3);
+    flex-shrink: 0;
+  }
+
+  .belief-doc .doc-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    flex: 1;
+  }
+
+  .belief-doc .doc-sub {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    color: var(--text-dim);
+    padding: 2px 6px;
+    border: 1px solid var(--border-dim);
+    border-radius: 3px;
+  }
+
+  .belief-doc .doc-cert {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1px;
+    padding: 2px 6px;
+    border-radius: 3px;
+  }
+
+  .cert-high { color: rgba(74, 223, 139, 0.6); border: 1px solid rgba(74, 223, 139, 0.15); }
+  .cert-med { color: rgba(255, 184, 106, 0.6); border: 1px solid rgba(255, 184, 106, 0.15); }
+  .cert-low { color: rgba(239, 68, 68, 0.5); border: 1px solid rgba(239, 68, 68, 0.15); }
+  .cert-hyp { color: rgba(139, 92, 246, 0.5); border: 1px solid rgba(139, 92, 246, 0.15); }
+
+  /* ═══ CROSS-MODULE ═══ */
+  .cross-module {
+    max-width: 1200px;
+    margin: 40px auto 0;
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+    opacity: 0;
+    animation: fadeIn 0.6s ease forwards 1.2s;
+  }
+
+  .cross-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 8px;
+    background: rgba(255,255,255, 0.015);
+    border: 1px solid var(--border-dim);
+  }
+
+  .cross-item .ci-arrow { font-family: 'Share Tech Mono', monospace; font-size: 10px; color: var(--accent-bel); }
+  .cross-item .ci-target { font-family: 'Rajdhani', sans-serif; font-size: 12px; font-weight: 500; color: var(--text-secondary); }
+  .cross-item .ci-desc { font-family: 'Rajdhani', sans-serif; font-size: 11px; color: var(--text-dim); margin-left: 4px; }
+
+  /* ═══ ANIMATIONS ═══ */
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes cardReveal { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+
+  <nav class="lifeos-nav">
+    <div class="nav-left">
+      <a href="slide5.html" class="nav-back" title="Back">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      </a>
+      <div class="nav-brand">LIFEOS</div>
+      <div class="nav-sep"></div>
+      <ul class="nav-links">
+        <li><a href="slide1.html">Overview</a></li>
+        <li><a href="slide2.html">Functions</a></li>
+        <li><a href="slide3.html">Group</a></li>
+        <li><a href="slide4.html">System</a></li>
+        <li><a href="slide5.html">Subsystem</a></li>
+        <li><a href="#" class="active">Module</a></li>
+        <li><a href="#">Submodule</a></li>
+      </ul>
+    </div>
+    <div class="nav-slide">09 / —</div>
+  </nav>
+
+  <div class="breadcrumb-bar">
+    <a class="bc-item" href="slide1.html">LIFEOS</a><span class="bc-chev">›</span>
+    <a class="bc-item" href="slide2.html">FOB</a><span class="bc-chev">›</span>
+    <a class="bc-item" href="slide3.html">FG</a><span class="bc-chev">›</span>
+    <a class="bc-item" href="slide4.html">FGB</a><span class="bc-chev">›</span>
+    <a class="bc-item" href="slide5.html">FGB-CHR</a><span class="bc-chev">›</span>
+    <a class="bc-item" href="#">BEL</a>
+  </div>
+
+  <main>
+    <div class="module-header">
+      <h1>BELIEFS</h1>
+      <p>Mental models and worldviews through which you interpret reality — categorized propositions about what you hold to be true, each grounded in evidence and subject to revision</p>
+    </div>
+
+    <div class="domains-grid" id="domains-grid"></div>
+
+    <div class="cross-module">
+      <div class="cross-item"><span class="ci-arrow">→</span><span class="ci-target">Values</span><span class="ci-desc">Grounds what matters</span></div>
+      <div class="cross-item"><span class="ci-arrow">→</span><span class="ci-target">Identity</span><span class="ci-desc">Shapes self-concept</span></div>
+      <div class="cross-item"><span class="ci-arrow">→</span><span class="ci-target">Standards</span><span class="ci-desc">Informs commitments</span></div>
+      <div class="cross-item"><span class="ci-arrow">→</span><span class="ci-target">Attributes</span><span class="ci-desc">Guides GOB behavior</span></div>
+      <div class="cross-item"><span class="ci-arrow">→</span><span class="ci-target">Priorities</span><span class="ci-desc">Weights decisions</span></div>
+    </div>
+  </main>
+
+  <script>
+    const domains = [
+      {
+        code: "01", name: "METAPHYSICAL", 
+        desc: "Beliefs about what exists, divine nature, the cosmos, and the nature of consciousness and subjective experience.",
+        subs: [
+          { code: "011", name: "Ontological" },
+          { code: "012", name: "Theological" },
+          { code: "013", name: "Cosmological" },
+          { code: "014", name: "Consciousness" }
+        ],
+        beliefs: [
+          { title: "God as Ultimate Ground of Being", sub: "012", cert: "high" },
+          { title: "Consciousness Is Irreducible to Matter", sub: "014", cert: "high" },
+          { title: "Reality Has Hierarchical Structure", sub: "011", cert: "high" },
+          { title: "Logos Orders Chaos Into Cosmos", sub: "012", cert: "high" },
+          { title: "Free Will Operates Within Constraints", sub: "014", cert: "med" }
+        ]
+      },
+      {
+        code: "02", name: "EPISTEMOLOGICAL",
+        desc: "Beliefs about how we know what we know — sources of knowledge, the nature of truth, limits of understanding, and methods of inquiry.",
+        subs: [
+          { code: "021", name: "Sources of Knowledge" },
+          { code: "022", name: "Nature of Truth" },
+          { code: "023", name: "Limits of Knowledge" },
+          { code: "024", name: "Methods of Inquiry" }
+        ],
+        beliefs: [
+          { title: "Truth Exists Independent of Perception", sub: "022", cert: "high" },
+          { title: "Direct Experience Outweighs Abstract Theory", sub: "021", cert: "med" },
+          { title: "All Models Are Incomplete But Some Are Useful", sub: "023", cert: "high" },
+          { title: "First Principles Reasoning Beats Analogy", sub: "024", cert: "med" }
+        ]
+      },
+      {
+        code: "03", name: "ANTHROPOLOGICAL",
+        desc: "Beliefs about human nature, psychological mechanisms, potential, and behavioral patterns — what humans are and how they work.",
+        subs: [
+          { code: "031", name: "Human Nature" },
+          { code: "032", name: "Psychological Mechanisms" },
+          { code: "033", name: "Human Potential" },
+          { code: "034", name: "Behavioral Patterns" }
+        ],
+        beliefs: [
+          { title: "Humans Are Fundamentally Meaning-Seeking", sub: "031", cert: "high" },
+          { title: "Genius Is a Process, Not a Person", sub: "033", cert: "high" },
+          { title: "Environment Shapes Behavior More Than Willpower", sub: "032", cert: "high" },
+          { title: "Shadow Integration Enables Growth", sub: "032", cert: "med" },
+          { title: "Consistent Effort Compounds Over Time", sub: "034", cert: "high" }
+        ]
+      },
+      {
+        code: "04", name: "SELF-BELIEFS",
+        desc: "Beliefs about your own capabilities, potential, characteristics, and agency — first-person perspective on what you can do and become.",
+        subs: [
+          { code: "041", name: "Personal Capabilities" },
+          { code: "042", name: "Personal Potential" },
+          { code: "043", name: "Personal Characteristics" },
+          { code: "044", name: "Personal Agency" }
+        ],
+        beliefs: [
+          { title: "I Can Learn Anything With Sufficient System", sub: "041", cert: "high" },
+          { title: "My Capacity for Sustained Focus Is Trainable", sub: "041", cert: "med" },
+          { title: "I Am Capable of Building Something Generational", sub: "042", cert: "med" },
+          { title: "My Personality Traits Are Partially Malleable", sub: "043", cert: "med" }
+        ]
+      },
+      {
+        code: "05", name: "ETHICAL",
+        desc: "Beliefs about right and wrong, moral frameworks, virtue and character, applied ethics, and practical wisdom for living well.",
+        subs: [
+          { code: "051", name: "Moral Framework" },
+          { code: "052", name: "Virtue & Character" },
+          { code: "053", name: "Applied Ethics" },
+          { code: "054", name: "Practical Wisdom" }
+        ],
+        beliefs: [
+          { title: "Virtue Ethics Over Consequentialism", sub: "051", cert: "high" },
+          { title: "Character Is Built Through Deliberate Practice", sub: "052", cert: "high" },
+          { title: "Truth-Telling Is Non-Negotiable Even When Costly", sub: "053", cert: "high" },
+          { title: "Responsibility Precedes Rights", sub: "054", cert: "med" }
+        ]
+      },
+      {
+        code: "06", name: "SOCIAL",
+        desc: "Beliefs about how humans organize collectively — individual relations, group dynamics, institutions, systems, and cultural patterns.",
+        subs: [
+          { code: "061", name: "Individual Relations" },
+          { code: "062", name: "Group Dynamics" },
+          { code: "063", name: "Institutions & Systems" },
+          { code: "064", name: "Cultural Patterns" }
+        ],
+        beliefs: [
+          { title: "Deep Relationships Require Vulnerability", sub: "061", cert: "high" },
+          { title: "Small Groups Outperform Large Organizations", sub: "062", cert: "med" },
+          { title: "Algorithms Know Users Better Than They Know Themselves", sub: "063", cert: "high" },
+          { title: "Data Sovereignty Is a Fundamental Right", sub: "063", cert: "high" }
+        ]
+      },
+      {
+        code: "07", name: "CAUSAL-MECHANISTIC",
+        desc: "Beliefs about how specific domains work at the cause-effect level — mechanisms that produce outcomes in health, wealth, learning, relationships, and work.",
+        subs: [
+          { code: "071", name: "Health Mechanisms" },
+          { code: "072", name: "Wealth Mechanisms" },
+          { code: "073", name: "Learning Mechanisms" },
+          { code: "074", name: "Relationship Mechanisms" },
+          { code: "075", name: "Work Mechanisms" }
+        ],
+        beliefs: [
+          { title: "Sleep Is the Foundation of All Performance", sub: "071", cert: "high" },
+          { title: "Deep Work Produces Breakthrough Insights", sub: "075", cert: "high" },
+          { title: "Spaced Repetition Beats Mass Practice", sub: "073", cert: "high" },
+          { title: "Systems Thinking Solves Complex Problems", sub: "075", cert: "high" },
+          { title: "Public Commitment Increases Follow-Through", sub: "074", cert: "med" },
+          { title: "Constraint Forces Creativity", sub: "075", cert: "hyp" }
+        ]
+      }
+    ];
+
+    const grid = document.getElementById('domains-grid');
+
+    domains.forEach((d, i) => {
+      const card = document.createElement('div');
+      card.className = 'domain-card';
+      card.style.animation = `cardReveal 0.5s ease forwards ${0.3 + i * 0.1}s`;
+
+      const subsHtml = d.subs.map(s => 
+        `<span class="subdomain-tag">${s.code} ${s.name}</span>`
+      ).join('');
+
+      const beliefsHtml = d.beliefs.map(b => 
+        `<div class="belief-doc">
+          <span class="doc-icon">📄</span>
+          <span class="doc-title">${b.title}</span>
+          <span class="doc-sub">${b.sub}</span>
+          <span class="doc-cert cert-${b.cert}">${b.cert.toUpperCase()}</span>
+        </div>`
+      ).join('');
+
+      card.innerHTML = `
+        <div class="domain-header" onclick="toggleDomain(this)">
+          <span class="domain-code">${d.code}</span>
+          <span class="domain-name">${d.name}</span>
+          <span class="domain-count">${d.beliefs.length} beliefs</span>
+          <span class="domain-toggle">▾</span>
+        </div>
+        <div class="domain-desc">${d.desc}</div>
+        <div class="subdomains">${subsHtml}</div>
+        <div class="beliefs-list">${beliefsHtml}</div>
+      `;
+
+      grid.appendChild(card);
+    });
+
+    function toggleDomain(header) {
+      header.closest('.domain-card').classList.toggle('expanded');
+    }
+  </script>
+
+</body>
+</html>

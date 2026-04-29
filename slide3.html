@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LIFEOS — Governance Systems</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep: #0a0a0f;
+    --bg-card: rgba(15, 15, 25, 0.85);
+    --border-dim: rgba(255, 255, 255, 0.06);
+    --border-hover: rgba(255, 255, 255, 0.15);
+    --text-primary: #e8e8f0;
+    --text-secondary: rgba(255, 255, 255, 0.4);
+    --text-dim: rgba(255, 255, 255, 0.2);
+    --text-micro: rgba(255, 255, 255, 0.14);
+    --accent-core: #7b6ff0;
+    --accent-fgb: #e06aff;
+    --accent-fgl: #6ae0ff;
+    --accent-fga: #ffb86a;
+    --glow-fgb: rgba(224, 106, 255, 0.12);
+    --glow-fgl: rgba(106, 224, 255, 0.12);
+    --glow-fga: rgba(255, 184, 106, 0.12);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg-deep);
+    color: var(--text-primary);
+    font-family: 'Rajdhani', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    top: 20%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 700px;
+    height: 400px;
+    background: radial-gradient(ellipse, rgba(224, 106, 255, 0.03) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ═══════════════ NAV ═══════════════ */
+  nav {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 40px;
+    border-bottom: 1px solid var(--border-dim);
+  }
+
+  .nav-left {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .nav-back {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    border: 1px solid var(--border-dim);
+    color: var(--text-dim);
+    text-decoration: none;
+    transition: all 0.3s ease;
+    opacity: 0;
+    animation: fadeIn 0.6s ease forwards 0.15s;
+  }
+
+  .nav-back:hover {
+    color: var(--text-primary);
+    border-color: var(--border-hover);
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .nav-back svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .nav-brand {
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: var(--accent-core);
+    text-transform: uppercase;
+    opacity: 0;
+    animation: fadeIn 0.6s ease forwards 0.2s;
+  }
+
+  .nav-separator {
+    width: 1px;
+    height: 16px;
+    background: var(--border-dim);
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 4px;
+    list-style: none;
+  }
+
+  .nav-links li a {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 500;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    text-decoration: none;
+    padding: 6px 10px;
+    border-radius: 4px;
+    transition: all 0.3s ease;
+    position: relative;
+  }
+
+  .nav-links li a:hover {
+    color: var(--text-secondary);
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  .nav-links li a.active {
+    color: var(--text-primary);
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .nav-links li a.active::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 16px;
+    height: 1px;
+    background: var(--accent-core);
+  }
+
+  .nav-links li:not(:last-child)::after {
+    content: '›';
+    color: var(--text-micro);
+    font-size: 14px;
+    margin-left: 4px;
+    pointer-events: none;
+  }
+
+  .nav-slide {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+    opacity: 0;
+    animation: fadeIn 0.6s ease forwards 0.4s;
+  }
+
+  /* ═══════════════ BREADCRUMB ═══════════════ */
+  .breadcrumb {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 16px 40px 0;
+    opacity: 0;
+    animation: fadeIn 0.5s ease forwards 0.3s;
+  }
+
+  .breadcrumb-item {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    padding: 4px 10px;
+    border: 1px solid var(--border-dim);
+    border-radius: 4px;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    cursor: pointer;
+  }
+
+  .breadcrumb-item:hover {
+    color: var(--text-secondary);
+    border-color: rgba(255, 255, 255, 0.12);
+  }
+
+  .breadcrumb-chevron {
+    color: var(--text-micro);
+    font-size: 10px;
+  }
+
+  /* ═══════════════ MAIN ═══════════════ */
+  main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+    position: relative;
+    z-index: 1;
+    gap: 24px;
+  }
+
+  /* ═══════════════ CARD BASE ═══════════════ */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-dim);
+    border-radius: 12px;
+    position: relative;
+    overflow: hidden;
+    backdrop-filter: blur(20px);
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 12px;
+    padding: 1px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.06) 0%, transparent 50%, rgba(255,255,255,0.02) 100%);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  /* ═══════════════ CARD ROW ═══════════════ */
+  .card-row {
+    display: flex;
+    gap: 20px;
+    width: 820px;
+  }
+
+  /* ═══════════════ SYSTEM CARDS ═══════════════ */
+  .card-system {
+    flex: 1;
+    padding: 32px 28px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    opacity: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .card-system .card-abbr {
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 700;
+    font-size: 26px;
+    letter-spacing: 6px;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+    transition: all 0.35s ease;
+  }
+
+  .card-system .card-technical {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 400;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    margin-bottom: 4px;
+    transition: all 0.35s ease;
+  }
+
+  .card-system .card-poetic {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 300;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    font-style: italic;
+    margin-bottom: 16px;
+    transition: all 0.35s ease;
+  }
+
+  .card-definition {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 300;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--text-dim);
+    max-width: 200px;
+    transition: all 0.35s ease;
+    border-top: 1px solid var(--border-dim);
+    padding-top: 14px;
+  }
+
+  .card-system .card-action {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 16px;
+    opacity: 0;
+    transform: translateY(4px);
+    transition: all 0.35s ease;
+  }
+
+  .card-action span {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .card-action svg {
+    width: 12px;
+    height: 12px;
+    transition: transform 0.3s ease;
+  }
+
+  .card-system:hover .card-action {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .card-system:hover .card-action svg {
+    transform: translateX(3px);
+  }
+
+  .card-system:active {
+    transform: scale(0.98);
+  }
+
+  /* ═══════════════ STAGGERED ENTRANCE ═══════════════ */
+  .card-fgb { animation: cardReveal 0.7s ease forwards 0.4s; }
+  .card-fgl { animation: cardReveal 0.7s ease forwards 0.55s; }
+  .card-fga { animation: cardReveal 0.7s ease forwards 0.7s; }
+
+  /* ═══════════════ FGB HOVER ═══════════════ */
+  .card-fgb:hover {
+    border-color: rgba(224, 106, 255, 0.2);
+    background: rgba(224, 106, 255, 0.04);
+    box-shadow: 0 0 40px var(--glow-fgb), inset 0 0 30px rgba(224, 106, 255, 0.02);
+  }
+  .card-fgb:hover .card-abbr { color: var(--accent-fgb); }
+  .card-fgb:hover .card-technical { color: rgba(224, 106, 255, 0.6); }
+  .card-fgb:hover .card-definition { color: rgba(224, 106, 255, 0.35); border-top-color: rgba(224, 106, 255, 0.12); }
+  .card-fgb:hover .card-action span { color: var(--accent-fgb); }
+  .card-fgb:hover .card-action svg { stroke: var(--accent-fgb); }
+
+  .card-fgb::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%) scaleX(0);
+    width: 30px;
+    height: 2px;
+    background: var(--accent-fgb);
+    border-radius: 2px 2px 0 0;
+    transition: transform 0.35s ease;
+  }
+  .card-fgb:hover::after {
+    transform: translateX(-50%) scaleX(1);
+    box-shadow: 0 0 10px var(--glow-fgb);
+  }
+
+  /* ═══════════════ FGL HOVER ═══════════════ */
+  .card-fgl:hover {
+    border-color: rgba(106, 224, 255, 0.2);
+    background: rgba(106, 224, 255, 0.04);
+    box-shadow: 0 0 40px var(--glow-fgl), inset 0 0 30px rgba(106, 224, 255, 0.02);
+  }
+  .card-fgl:hover .card-abbr { color: var(--accent-fgl); }
+  .card-fgl:hover .card-technical { color: rgba(106, 224, 255, 0.6); }
+  .card-fgl:hover .card-definition { color: rgba(106, 224, 255, 0.35); border-top-color: rgba(106, 224, 255, 0.12); }
+  .card-fgl:hover .card-action span { color: var(--accent-fgl); }
+  .card-fgl:hover .card-action svg { stroke: var(--accent-fgl); }
+
+  .card-fgl::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%) scaleX(0);
+    width: 30px;
+    height: 2px;
+    background: var(--accent-fgl);
+    border-radius: 2px 2px 0 0;
+    transition: transform 0.35s ease;
+  }
+  .card-fgl:hover::after {
+    transform: translateX(-50%) scaleX(1);
+    box-shadow: 0 0 10px var(--glow-fgl);
+  }
+
+  /* ═══════════════ FGA HOVER ═══════════════ */
+  .card-fga:hover {
+    border-color: rgba(255, 184, 106, 0.2);
+    background: rgba(255, 184, 106, 0.04);
+    box-shadow: 0 0 40px var(--glow-fga), inset 0 0 30px rgba(255, 184, 106, 0.02);
+  }
+  .card-fga:hover .card-abbr { color: var(--accent-fga); }
+  .card-fga:hover .card-technical { color: rgba(255, 184, 106, 0.6); }
+  .card-fga:hover .card-definition { color: rgba(255, 184, 106, 0.35); border-top-color: rgba(255, 184, 106, 0.12); }
+  .card-fga:hover .card-action span { color: var(--accent-fga); }
+  .card-fga:hover .card-action svg { stroke: var(--accent-fga); }
+
+  .card-fga::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%) scaleX(0);
+    width: 30px;
+    height: 2px;
+    background: var(--accent-fga);
+    border-radius: 2px 2px 0 0;
+    transition: transform 0.35s ease;
+  }
+  .card-fga:hover::after {
+    transform: translateX(-50%) scaleX(1);
+    box-shadow: 0 0 10px var(--glow-fga);
+  }
+
+  /* ═══════════════ ANIMATIONS ═══════════════ */
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes cardReveal {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+</style>
+</head>
+<body>
+
+  <!-- ═══ NAVIGATION ═══ -->
+  <nav>
+    <div class="nav-left">
+      <a href="slide2.html" class="nav-back" title="Back">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M19 12H5M12 19l-7-7 7-7"/>
+        </svg>
+      </a>
+      <div class="nav-brand">LIFEOS</div>
+      <div class="nav-separator"></div>
+      <ul class="nav-links">
+        <li><a href="slide1.html">Overview</a></li>
+        <li><a href="slide2.html">Functions</a></li>
+        <li><a href="#" class="active">Group</a></li>
+        <li><a href="#">System</a></li>
+        <li><a href="#">Subsystem</a></li>
+        <li><a href="#">Module</a></li>
+        <li><a href="#">Submodule</a></li>
+      </ul>
+    </div>
+    <div class="nav-slide">03 / 06</div>
+  </nav>
+
+  <!-- ═══ BREADCRUMB ═══ -->
+  <div class="breadcrumb">
+    <a class="breadcrumb-item" href="slide1.html">LIFEOS</a>
+    <span class="breadcrumb-chevron">›</span>
+    <a class="breadcrumb-item" href="slide2.html">FOB</a>
+    <span class="breadcrumb-chevron">›</span>
+    <a class="breadcrumb-item" href="#">FG</a>
+  </div>
+
+  <!-- ═══ MAIN CONTENT ═══ -->
+  <main>
+
+    <div class="card-row">
+
+      <!-- FGB Card -->
+      <div class="card card-system card-fgb" onclick="window.location.href='slide4.html'">
+        <div class="card-abbr">FGB</div>
+        <div class="card-technical">Behavioral Governance System</div>
+        <div class="card-poetic">The Compass</div>
+        <div class="card-definition">Values, character, story, priorities, and attributes — the internal direction system that defines who you are and who you're becoming</div>
+        <div class="card-action">
+          <span>Explore</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M5 12h14M12 5l7 7-7 7"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- FGL Card -->
+      <div class="card card-system card-fgl" onclick="window.location.href='slide-fgl.html'">>
+        <div class="card-abbr">FGL</div>
+        <div class="card-technical">Life Ontology System</div>
+        <div class="card-poetic">The Map</div>
+        <div class="card-definition">Universal life domains, system architecture, and the GOB × FOB matrix — the structural blueprint of how life is organized</div>
+        <div class="card-action">
+          <span>Explore</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M5 12h14M12 5l7 7-7 7"/>
+          </svg>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <script>
+    function navigate(target) {
+      console.log(`Navigate to: ${target}`);
+      // Future: FGB → Slide 4 (FGB subsystems drill-down)
+    }
+  </script>
+
+</body>
+</html>

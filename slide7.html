@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LIFEOS — Personality Module</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  /* ═══════════════ LIFEOS NAV SYSTEM ═══════════════ */
+  :root {
+    --bg-deep: #0a0a0f;
+    --bg-card: rgba(15, 15, 25, 0.85);
+    --border-dim: rgba(255, 255, 255, 0.06);
+    --border-hover: rgba(255, 255, 255, 0.15);
+    --text-primary: #e8e8f0;
+    --text-secondary: rgba(255, 255, 255, 0.4);
+    --text-dim: rgba(255, 255, 255, 0.2);
+    --text-micro: rgba(255, 255, 255, 0.14);
+    --accent-core: #7b6ff0;
+    --accent-per: #4adf8b;
+  }
+
+  .lifeos-nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 150;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 30px;
+    background: linear-gradient(to bottom, rgba(10, 10, 15, 0.97) 0%, rgba(10, 10, 15, 0.9) 80%, transparent 100%);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border-dim);
+  }
+  .lifeos-nav .nav-left { display: flex; align-items: center; gap: 18px; }
+  .lifeos-nav .nav-back {
+    display: flex; align-items: center; justify-content: center;
+    width: 28px; height: 28px; border-radius: 6px;
+    border: 1px solid var(--border-dim); color: var(--text-dim);
+    text-decoration: none; transition: all 0.3s ease;
+  }
+  .lifeos-nav .nav-back:hover { color: var(--text-primary); border-color: var(--border-hover); background: rgba(255, 255, 255, 0.04); }
+  .lifeos-nav .nav-back svg { width: 14px; height: 14px; }
+  .lifeos-nav .nav-brand { font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 11px; letter-spacing: 4px; color: var(--accent-core); text-transform: uppercase; }
+  .lifeos-nav .nav-separator { width: 1px; height: 16px; background: var(--border-dim); }
+  .lifeos-nav .nav-links { display: flex; gap: 4px; list-style: none; }
+  .lifeos-nav .nav-links li a {
+    font-family: 'Rajdhani', sans-serif; font-weight: 500; font-size: 11px;
+    letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-dim);
+    text-decoration: none; padding: 6px 10px; border-radius: 4px;
+    transition: all 0.3s ease; position: relative;
+  }
+  .lifeos-nav .nav-links li a:hover { color: var(--text-secondary); background: rgba(255, 255, 255, 0.03); }
+  .lifeos-nav .nav-links li a.active { color: var(--text-primary); background: rgba(255, 255, 255, 0.04); }
+  .lifeos-nav .nav-links li a.active::after { content: ''; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 16px; height: 1px; background: var(--accent-core); }
+  .lifeos-nav .nav-links li:not(:last-child)::after { content: '›'; color: var(--text-micro); font-size: 14px; margin-left: 4px; pointer-events: none; }
+  .lifeos-nav .nav-slide { font-family: 'Share Tech Mono', monospace; font-size: 11px; color: var(--text-dim); letter-spacing: 1px; }
+
+  .lifeos-breadcrumb {
+    position: fixed; top: 52px; left: 30px; z-index: 150;
+    display: flex; align-items: center; gap: 8px; padding: 10px 0;
+  }
+  .lifeos-breadcrumb .breadcrumb-item {
+    font-family: 'Share Tech Mono', monospace; font-size: 10px;
+    letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-dim);
+    padding: 4px 10px; border: 1px solid var(--border-dim); border-radius: 4px;
+    text-decoration: none; transition: all 0.3s ease; cursor: pointer;
+    background: rgba(10, 10, 15, 0.8);
+  }
+  .lifeos-breadcrumb .breadcrumb-item:hover { color: var(--text-secondary); border-color: rgba(255, 255, 255, 0.12); }
+  .lifeos-breadcrumb .breadcrumb-chevron { color: var(--text-micro); font-size: 10px; }
+
+  /* ═══════════════ INFO PANEL ═══════════════ */
+  .info-panel {
+    position: fixed; top: 88px; left: 30px; z-index: 140; width: 340px;
+    background: rgba(12, 12, 18, 0.92); backdrop-filter: blur(16px);
+    border: 1px solid var(--border-dim); border-radius: 12px;
+    overflow: hidden; transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+  .info-panel.collapsed .info-body { max-height: 0; padding: 0 24px; }
+  .info-panel.collapsed .info-toggle svg { transform: rotate(180deg); }
+  .info-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 24px; border-bottom: 1px solid var(--border-dim); cursor: pointer;
+  }
+  .info-header:hover { background: rgba(255, 255, 255, 0.02); }
+  .info-header-left { display: flex; align-items: center; gap: 12px; }
+  .info-tag {
+    font-family: 'Orbitron', sans-serif; font-size: 10px; letter-spacing: 2px;
+    color: var(--accent-per); padding: 3px 8px;
+    border: 1px solid rgba(74, 223, 139, 0.2); border-radius: 4px;
+  }
+  .info-title { font-family: 'Orbitron', sans-serif; font-size: 14px; letter-spacing: 3px; color: var(--text-primary); }
+  .info-toggle { color: var(--text-dim); background: none; border: none; cursor: pointer; padding: 4px; transition: all 0.3s ease; }
+  .info-toggle:hover { color: var(--text-primary); }
+  .info-toggle svg { width: 16px; height: 16px; transition: transform 0.3s ease; }
+  .info-body { padding: 20px 24px; max-height: 500px; overflow-y: auto; transition: all 0.4s ease; }
+  .info-section { margin-bottom: 18px; }
+  .info-section:last-child { margin-bottom: 0; }
+  .info-section-label { font-family: 'Share Tech Mono', monospace; font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: rgba(74, 223, 139, 0.4); margin-bottom: 6px; }
+  .info-section p { font-family: 'Rajdhani', sans-serif; font-weight: 400; font-size: 13px; line-height: 1.7; color: rgba(255, 255, 255, 0.45); }
+  .info-connections { display: flex; flex-direction: column; gap: 6px; }
+  .info-connection { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 6px; background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-dim); }
+  .info-connection .conn-arrow { font-family: 'Share Tech Mono', monospace; font-size: 10px; color: var(--accent-per); }
+  .info-connection .conn-target { font-family: 'Rajdhani', sans-serif; font-size: 12px; font-weight: 500; color: var(--text-secondary); }
+  .info-connection .conn-desc { font-family: 'Rajdhani', sans-serif; font-size: 11px; color: var(--text-dim); margin-left: auto; }
+
+  /* ═══════════════ POLARITY TOGGLE — RADIAL PILL ═══════════════ */
+  .polarity-toggle {
+    position: fixed; top: 14px; right: 100px; z-index: 150;
+    display: flex; align-items: center;
+    background: rgba(12, 12, 18, 0.92); backdrop-filter: blur(16px);
+    border: 1px solid var(--border-dim); border-radius: 30px;
+    padding: 3px; width: 210px; height: 36px;
+  }
+  .polarity-toggle-track { position: relative; width: 100%; height: 100%; display: flex; align-items: center; }
+  .polarity-toggle-ball {
+    position: absolute; left: 2px; width: 100px; height: 28px;
+    border-radius: 24px; transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    pointer-events: none;
+  }
+  .polarity-toggle-ball.positive-active {
+    left: 2px;
+    background: rgba(99, 102, 241, 0.12); border: 1px solid rgba(99, 102, 241, 0.3);
+    box-shadow: 0 0 16px rgba(99, 102, 241, 0.1), inset 0 0 10px rgba(99, 102, 241, 0.05);
+  }
+  .polarity-toggle-ball.negative-active {
+    left: calc(100% - 102px);
+    background: rgba(249, 115, 22, 0.12); border: 1px solid rgba(249, 115, 22, 0.3);
+    box-shadow: 0 0 16px rgba(249, 115, 22, 0.1), inset 0 0 10px rgba(249, 115, 22, 0.05);
+  }
+  .polarity-toggle-label {
+    flex: 1; text-align: center;
+    font-family: 'Orbitron', sans-serif; font-size: 10px; font-weight: 600;
+    letter-spacing: 2px; z-index: 1; transition: color 0.35s ease;
+    user-select: none; cursor: pointer; padding: 6px 0;
+  }
+  .polarity-toggle-label.positive-label { color: rgba(99, 102, 241, 0.3); }
+  .polarity-toggle-label.negative-label { color: rgba(249, 115, 22, 0.3); }
+  .polarity-toggle-label.positive-label.active { color: #818cf8; }
+  .polarity-toggle-label.negative-label.active { color: #f97316; }
+
+  /* ═══════════════ HIDE ORIGINAL ELEMENTS ═══════════════ */
+  .polarity-toggle-original { display: none !important; }
+  .header { top: 52px !important; padding-top: 40px !important; }
+  .help-text { bottom: 25px !important; }
+  .zoom-controls { bottom: 25px !important; right: 25px !important; }
+
+  /* Override original polarity-toggle position */
+  #polarity-toggle-pill {
+    position: fixed !important;
+    top: 58px !important;
+    right: 30px !important;
+    left: auto !important;
+    transform: none !important;
+    flex-direction: row !important;
+    z-index: 150 !important;
+  }
+
+  /* ═══════════════ FIX CENTERING ═══════════════ */
+  .canvas { padding: 110px 150px 80px 150px !important; min-width: max-content !important; display: flex !important; flex-direction: column !important; align-items: center !important; }
+  .tree-wrapper { display: flex !important; justify-content: center !important; min-width: max-content !important; }
+
+  /* ═══════════════ ORIGINAL STYLES ═══════════════ */
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body { font-family: 'Cormorant Garamond', Georgia, serif; background: #0a0a0f; min-height: 100vh; color: #e0e0e0; overflow: hidden; }
+        .header { position: fixed; top: 0; left: 0; right: 0; z-index: 100; background: linear-gradient(to bottom, #0a0a0f 0%, #0a0a0f 70%, transparent 100%); padding: 18px 20px 30px; pointer-events: none; }
+        .header > * { pointer-events: auto; }
+        h1 { font-family: 'Cinzel', serif; text-align: center; font-size: 1.8rem; font-weight: 600; letter-spacing: 0.25em; margin-bottom: 6px; background: linear-gradient(90deg, #a78bfa, #e0e0e0, #f97316); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .subtitle { text-align: center; font-style: italic; color: #888; font-size: 0.95rem; letter-spacing: 0.1em; }
+
+        /* Polarity Toggle */
+        .polarity-toggle { position: fixed; left: 20px; top: 50%; transform: translateY(-50%); z-index: 100; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+        .toggle-label { font-family: 'Cinzel', serif; font-size: 0.6rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: #666; }
+        .toggle-switch { width: 50px; height: 90px; background: linear-gradient(180deg, #1a1a25 0%, #0f0f18 100%); border: 2px solid rgba(255,255,255,0.1); border-radius: 30px; cursor: pointer; position: relative; transition: all 0.4s ease; overflow: hidden; }
+        .toggle-switch::before { content: ''; position: absolute; inset: 2px; border-radius: 28px; background: linear-gradient(180deg, rgba(167, 139, 250, 0.1) 0%, rgba(96, 165, 250, 0.05) 100%); transition: all 0.4s ease; }
+        .toggle-switch.polarity-b::before { background: linear-gradient(180deg, rgba(249, 115, 22, 0.1) 0%, rgba(239, 68, 68, 0.05) 100%); }
+        .toggle-knob { position: absolute; left: 50%; transform: translateX(-50%); top: 6px; width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #6366f1, #3b82f6); box-shadow: 0 3px 15px rgba(99, 102, 241, 0.4); transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55); display: flex; align-items: center; justify-content: center; }
+        .toggle-switch.polarity-b .toggle-knob { top: calc(100% - 42px); background: linear-gradient(135deg, #f97316, #ef4444); box-shadow: 0 3px 15px rgba(249, 115, 22, 0.4); }
+        .toggle-knob span { font-family: 'Cinzel', serif; font-size: 0.85rem; font-weight: 700; color: #fff; }
+        .polarity-name { font-family: 'Cinzel', serif; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.12em; transition: all 0.3s ease; }
+        .polarity-name.active-a { color: #a78bfa; }
+        .polarity-name.active-b { color: #f97316; }
+
+        /* Zoom Controls */
+        .zoom-controls { position: fixed; bottom: 20px; right: 20px; z-index: 100; display: flex; flex-direction: column; gap: 6px; background: rgba(20, 20, 28, 0.9); padding: 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1); }
+        .zoom-btn { width: 36px; height: 36px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.05); color: #e0e0e0; font-size: 1.2rem; border-radius: 8px; cursor: pointer; transition: all 0.2s ease; font-family: 'Cinzel', serif; }
+        .zoom-btn:hover { background: rgba(255,255,255,0.15); border-color: rgba(255,255,255,0.3); }
+        .zoom-level { text-align: center; font-size: 0.7rem; color: #888; padding: 3px 0; }
+        .zoom-reset { font-size: 0.65rem; padding: 5px; height: auto; }
+
+        /* Viewport */
+        .viewport { width: 100vw; height: 100vh; overflow: auto; cursor: grab; }
+        .viewport:active { cursor: grabbing; }
+        .canvas { transform-origin: 0 0; transition: transform 0.1s ease-out; padding: 110px 100px 80px; min-width: max-content; display: flex; flex-direction: column; align-items: center; }
+        .tree-wrapper { position: relative; min-width: max-content; }
+        .tree-container { position: relative; display: inline-block; opacity: 1; transition: opacity 0.4s ease; }
+        .tree-container.hidden { opacity: 0; pointer-events: none; position: absolute; top: 0; left: 0; }
+        .tree-svg { position: absolute; top: 0; left: 0; pointer-events: none; z-index: 1; }
+        .tree-nodes { position: relative; z-index: 2; }
+
+        /* Nodes */
+        .node { position: absolute; display: flex; flex-direction: column; align-items: center; cursor: pointer; transition: transform 0.3s ease; }
+        .node:hover { transform: scale(1.12); z-index: 100; }
+        .circle { border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 3px; position: relative; box-shadow: 0 4px 20px rgba(0,0,0,0.5); transition: all 0.3s ease; overflow: visible; }
+        .node:hover .circle { box-shadow: 0 8px 40px rgba(0,0,0,0.7); }
+        .value-name { font-family: 'Cinzel', serif; font-weight: 600; line-height: 1.05; color: #fff; padding: 0 2px; text-shadow: 0 1px 4px rgba(0,0,0,0.9), 0 0 8px rgba(0,0,0,0.7); }
+
+        /* POSITIVE (A) Levels - Purple/Blue/Teal */
+        .polarity-a.level-0 .circle { background: linear-gradient(135deg, #1e1b4b 0%, #172554 100%); border: 3px solid #6366f1; width: 100px; height: 100px; }
+        .polarity-a.level-0 .circle::before { content: ''; position: absolute; inset: -5px; border-radius: 50%; background: linear-gradient(135deg, #6366f1, #3b82f6); z-index: -1; opacity: 0.45; }
+        .polarity-a.level-0 .value-name { font-size: 0.78rem; }
+        .polarity-a.level-1 .circle { background: linear-gradient(135deg, #1e3a5f 0%, #1e3a8a 100%); border: 2px solid #3b82f6; width: 80px; height: 80px; }
+        .polarity-a.level-1 .circle::before { content: ''; position: absolute; inset: -4px; border-radius: 50%; background: linear-gradient(135deg, #3b82f6, #0ea5e9); z-index: -1; opacity: 0.4; }
+        .polarity-a.level-1 .value-name { font-size: 0.68rem; }
+        .polarity-a.level-2 .circle { background: linear-gradient(135deg, #134e4a 0%, #0f766e 100%); border: 2px solid #14b8a6; width: 65px; height: 65px; }
+        .polarity-a.level-2 .circle::before { content: ''; position: absolute; inset: -3px; border-radius: 50%; background: linear-gradient(135deg, #14b8a6, #22c55e); z-index: -1; opacity: 0.35; }
+        .polarity-a.level-2 .value-name { font-size: 0.58rem; }
+        .polarity-a.level-3 .circle { background: linear-gradient(135deg, #064e3b 0%, #065f46 100%); border: 1px solid #10b981; width: 42px; height: 42px; }
+        .polarity-a.level-3 .circle::before { content: ''; position: absolute; inset: -2px; border-radius: 50%; background: linear-gradient(135deg, #10b981, #34d399); z-index: -1; opacity: 0.25; }
+        .polarity-a.level-3 .value-name { font-size: 0.42rem; line-height: 1.05; white-space: nowrap; }
+
+        /* NEGATIVE (B) Levels - Orange/Red/Pink */
+        .polarity-b.level-0 .circle { background: linear-gradient(135deg, #451a03 0%, #7c2d12 100%); border: 3px solid #f97316; width: 100px; height: 100px; }
+        .polarity-b.level-0 .circle::before { content: ''; position: absolute; inset: -5px; border-radius: 50%; background: linear-gradient(135deg, #f97316, #ef4444); z-index: -1; opacity: 0.45; }
+        .polarity-b.level-0 .value-name { font-size: 0.78rem; }
+        .polarity-b.level-1 .circle { background: linear-gradient(135deg, #7f1d1d 0%, #991b1b 100%); border: 2px solid #ef4444; width: 80px; height: 80px; }
+        .polarity-b.level-1 .circle::before { content: ''; position: absolute; inset: -4px; border-radius: 50%; background: linear-gradient(135deg, #ef4444, #dc2626); z-index: -1; opacity: 0.4; }
+        .polarity-b.level-1 .value-name { font-size: 0.68rem; }
+        .polarity-b.level-2 .circle { background: linear-gradient(135deg, #831843 0%, #9d174d 100%); border: 2px solid #ec4899; width: 65px; height: 65px; }
+        .polarity-b.level-2 .circle::before { content: ''; position: absolute; inset: -3px; border-radius: 50%; background: linear-gradient(135deg, #ec4899, #f472b6); z-index: -1; opacity: 0.35; }
+        .polarity-b.level-2 .value-name { font-size: 0.58rem; }
+        .polarity-b.level-3 .circle { background: linear-gradient(135deg, #701a75 0%, #86198f 100%); border: 1px solid #d946ef; width: 42px; height: 42px; }
+        .polarity-b.level-3 .circle::before { content: ''; position: absolute; inset: -2px; border-radius: 50%; background: linear-gradient(135deg, #d946ef, #e879f9); z-index: -1; opacity: 0.25; }
+        .polarity-b.level-3 .value-name { font-size: 0.42rem; line-height: 1.05; white-space: nowrap; }
+
+        .connection-line { fill: none; stroke-width: 1.5; opacity: 0.35; }
+        .tree-a .connection-line { stroke: #3b82f6; }
+        .tree-b .connection-line { stroke: #f97316; }
+
+        /* Modal */
+        .overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(5, 5, 10, 0.88); backdrop-filter: blur(10px); z-index: 200; display: flex; align-items: center; justify-content: center; opacity: 0; visibility: hidden; transition: all 0.3s ease; }
+        .overlay.visible { opacity: 1; visibility: visible; }
+        .modal { background: linear-gradient(135deg, #12121a 0%, #0a0a12 100%); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 0; max-width: 650px; width: 95%; max-height: 88vh; overflow: hidden; transform: scale(0.9) translateY(20px); transition: transform 0.3s ease; box-shadow: 0 25px 70px rgba(0,0,0,0.6); }
+        .overlay.visible .modal { transform: scale(1) translateY(0); }
+        .modal-header { padding: 18px 22px 14px; border-bottom: 1px solid rgba(255,255,255,0.08); position: relative; }
+        .modal-header.polarity-a { background: linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(59, 130, 246, 0.1)); }
+        .modal-header.polarity-b { background: linear-gradient(135deg, rgba(249, 115, 22, 0.15), rgba(239, 68, 68, 0.1)); }
+        .modal-close { position: absolute; top: 10px; right: 10px; width: 28px; height: 28px; border: 1px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.05); color: #888; font-size: 1rem; border-radius: 50%; cursor: pointer; transition: all 0.2s ease; display: flex; align-items: center; justify-content: center; }
+        .modal-close:hover { background: rgba(255,255,255,0.15); color: #fff; }
+        .modal-title { font-family: 'Cinzel', serif; font-size: 1.25rem; font-weight: 600; margin-bottom: 4px; }
+        .modal-header.polarity-a .modal-title { color: #60a5fa; }
+        .modal-header.polarity-b .modal-title { color: #f97316; }
+        .modal-meta { display: flex; gap: 8px; flex-wrap: wrap; }
+        .modal-tag { font-size: 0.6rem; padding: 2px 7px; border-radius: 15px; background: rgba(255,255,255,0.08); color: #999; text-transform: uppercase; letter-spacing: 0.08em; }
+        .modal-definition { padding: 14px 22px; border-bottom: 1px solid rgba(255,255,255,0.06); background: rgba(0,0,0,0.15); }
+        .modal-section-title { font-family: 'Cinzel', serif; font-size: 0.62rem; font-weight: 600; color: #555; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 5px; }
+        .modal-definition-text { font-size: 0.92rem; line-height: 1.45; color: #ddd; }
+        .modal-body { display: flex; max-height: calc(88vh - 160px); }
+        .modal-content { flex: 1; padding: 14px 18px 18px 22px; border-right: 1px solid rgba(255,255,255,0.06); overflow-y: auto; }
+        .modal-content-text { font-size: 0.85rem; line-height: 1.55; color: #bbb; }
+        .modal-content-text p { margin-bottom: 10px; }
+        .modal-links { width: 200px; padding: 14px 16px; overflow-y: auto; background: rgba(0,0,0,0.1); }
+        .modal-links-group { margin-bottom: 14px; }
+        .modal-links-label { font-family: 'Cinzel', serif; font-size: 0.55rem; font-weight: 600; color: #555; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 5px; display: flex; align-items: center; gap: 5px; }
+        .nav-link { display: flex; align-items: center; gap: 5px; padding: 4px 6px; margin: 2px 0; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 5px; cursor: pointer; transition: all 0.2s ease; font-size: 0.7rem; color: #999; }
+        .nav-link:hover { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.15); color: #fff; }
+        .nav-link .arrow { font-size: 0.6rem; opacity: 0.5; }
+        .modal-header.polarity-a ~ .modal-body .nav-link:hover { border-color: rgba(96, 165, 250, 0.3); color: #60a5fa; }
+        .modal-header.polarity-b ~ .modal-body .nav-link:hover { border-color: rgba(249, 115, 22, 0.3); color: #f97316; }
+        .nav-link.opposite-link { border-color: rgba(168, 85, 247, 0.2); }
+        .nav-link.opposite-link:hover { border-color: rgba(168, 85, 247, 0.4); color: #a855f7; }
+        .nav-link.parent-link .arrow { color: #22c55e; }
+        .nav-link.child-link .arrow { color: #3b82f6; }
+        .nav-link.sibling-link .arrow { color: #eab308; }
+        .no-links { font-size: 0.68rem; color: #444; font-style: italic; padding: 3px 0; }
+        .siblings-container, .children-container { max-height: 100px; overflow-y: auto; }
+        .help-text { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 100; font-size: 0.65rem; color: #555; background: rgba(15,15,20,0.9); padding: 7px 14px; border-radius: 18px; border: 1px solid rgba(255,255,255,0.08); }
+    
+</style>
+</head>
+<body>
+
+  <nav class="lifeos-nav">
+    <div class="nav-left">
+      <a href="slide5.html" class="nav-back" title="Back">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      </a>
+      <div class="nav-brand">LIFEOS</div>
+      <div class="nav-separator"></div>
+      <ul class="nav-links">
+        <li><a href="slide1.html">Overview</a></li>
+        <li><a href="slide2.html">Functions</a></li>
+        <li><a href="slide3.html">Group</a></li>
+        <li><a href="slide4.html">System</a></li>
+        <li><a href="slide5.html">Subsystem</a></li>
+        <li><a href="#" class="active">Module</a></li>
+        <li><a href="#">Submodule</a></li>
+      </ul>
+    </div>
+    <div class="nav-slide">07 / —</div>
+  </nav>
+
+  <div class="lifeos-breadcrumb">
+    <a class="breadcrumb-item" href="slide1.html">LIFEOS</a>
+    <span class="breadcrumb-chevron">›</span>
+    <a class="breadcrumb-item" href="slide2.html">FOB</a>
+    <span class="breadcrumb-chevron">›</span>
+    <a class="breadcrumb-item" href="slide3.html">FG</a>
+    <span class="breadcrumb-chevron">›</span>
+    <a class="breadcrumb-item" href="slide4.html">FGB</a>
+    <span class="breadcrumb-chevron">›</span>
+    <a class="breadcrumb-item" href="slide5.html">FGB-CHR</a>
+    <span class="breadcrumb-chevron">›</span>
+    <a class="breadcrumb-item" href="#">CB5T</a>
+  </div>
+
+  <div class="info-panel" id="info-panel">
+    <div class="info-header" onclick="toggleInfo()">
+      <div class="info-header-left">
+        <span class="info-tag">MODULE</span>
+        <span class="info-title">PERSONALITY</span>
+      </div>
+      <button class="info-toggle">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 15l-6-6-6 6"/></svg>
+      </button>
+    </div>
+    <div class="info-body">
+      <div class="info-section">
+        <div class="info-section-label">Definition</div>
+        <p>Your innate psychological landscape mapped through the Cybernetic Big Five — the natural tendencies that shape how you perceive, engage, and respond to life. Two meta-traits (Plasticity and Stability) branch into five domains, ten aspects, and dozens of facets.</p>
+      </div>
+      <div class="info-section">
+        <div class="info-section-label">How It Works</div>
+        <p>Personality traits are organized hierarchically from meta-traits down to specific facets, each with positive and negative polarities. Understanding your profile reveals natural strengths, growth edges, and the cognitive-behavioral patterns underlying daily life.</p>
+      </div>
+      <div class="info-section">
+        <div class="info-section-label">Cross-Module Influence</div>
+        <div class="info-connections">
+          <div class="info-connection">
+            <span class="conn-arrow">→</span>
+            <span class="conn-target">Values</span>
+            <span class="conn-desc">Nature shapes resonance</span>
+          </div>
+          <div class="info-connection">
+            <span class="conn-arrow">→</span>
+            <span class="conn-target">Archetypes</span>
+            <span class="conn-desc">Traits map to patterns</span>
+          </div>
+          <div class="info-connection">
+            <span class="conn-arrow">→</span>
+            <span class="conn-target">Identity</span>
+            <span class="conn-desc">Foundation of self-concept</span>
+          </div>
+          <div class="info-connection">
+            <span class="conn-arrow">→</span>
+            <span class="conn-target">Attributes</span>
+            <span class="conn-desc">Behavioral defaults per GOB</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="polarity-toggle" id="polarity-toggle-pill">
+    <div class="polarity-toggle-track">
+      <div class="polarity-toggle-ball positive-active" id="toggle-ball"></div>
+      <div class="polarity-toggle-label positive-label active" id="label-positive" onclick="togglePolarity()">✦ POSITIVE</div>
+      <div class="polarity-toggle-label negative-label" id="label-negative" onclick="togglePolarity()">✧ NEGATIVE</div>
+    </div>
+  </div>
+
+  <!-- Original CB5T content (with original toggle hidden) -->
+  <div class="header"><h1>CB5T PERSONALITY</h1><p class="subtitle">Cybernetic Big Five Theory · DeYoung · FGB-CHR</p></div>
+  <div class="zoom-controls"><button class="zoom-btn" onclick="zoomIn()">+</button><div class="zoom-level" id="zoom-level">100%</div><button class="zoom-btn" onclick="zoomOut()">−</button><button class="zoom-btn zoom-reset" onclick="resetZoom()">Reset</button></div>
+  <div class="viewport" id="viewport"><div class="canvas" id="canvas"><div class="tree-wrapper"><div class="tree-container tree-a" id="tree-a"></div><div class="tree-container tree-b hidden" id="tree-b"></div></div></div></div>
+  <div class="help-text">Ctrl+Scroll to zoom · Drag to pan · Click traits for details</div>
+  <div class="overlay" id="overlay"><div class="modal"><div class="modal-header" id="modal-header"><button class="modal-close" onclick="closeModal()">×</button><div class="modal-title" id="modal-title">Trait</div><div class="modal-meta" id="modal-meta"></div></div><div class="modal-definition"><div class="modal-section-title">Definition</div><div class="modal-definition-text" id="modal-definition-text"></div></div><div class="modal-body"><div class="modal-content"><div class="modal-section-title">Content</div><div class="modal-content-text" id="modal-content-text"></div></div><div class="modal-links" id="modal-links"><div class="modal-section-title">Links</div></div></div></div></div>
+
+  <script>
+    function toggleInfo() {
+      document.getElementById('info-panel').classList.toggle('collapsed');
+    }
+
+
+const cb5tData = [
+// META-TRAITS (L0)
+{code:"100",polarity:"A",name:"Plasticity",opposite:"Rigidity",oppositeCode:"100B",type:"meta-trait",parent:null,definition:"Tendency toward cognitive and behavioral exploration, flexibility in thought and action."},
+{code:"100",polarity:"B",name:"Rigidity",opposite:"Plasticity",oppositeCode:"100A",type:"meta-trait",parent:null,definition:"Tendency toward cognitive and behavioral inflexibility, resistance to change and novelty."},
+{code:"200",polarity:"A",name:"Stability",opposite:"Instability",oppositeCode:"200B",type:"meta-trait",parent:null,definition:"Tendency toward impulse control, cooperation, and emotional regulation."},
+{code:"200",polarity:"B",name:"Instability",opposite:"Stability",oppositeCode:"200A",type:"meta-trait",parent:null,definition:"Tendency toward lack of control, antagonism, and emotional dysregulation."},
+// DOMAINS (L1)
+{code:"110",polarity:"A",name:"Openness",opposite:"Closedness",oppositeCode:"110B",type:"domain",parent:"100A",definition:"Engagement with abstract information, ideas, and novel experiences."},
+{code:"110",polarity:"B",name:"Closedness",opposite:"Openness",oppositeCode:"110A",type:"domain",parent:"100B",definition:"Preference for concrete information, familiar experiences, and conventional thinking."},
+{code:"120",polarity:"A",name:"Extraversion",opposite:"Introversion",oppositeCode:"120B",type:"domain",parent:"100A",definition:"Engagement with social environment and reward-seeking behavior."},
+{code:"120",polarity:"B",name:"Introversion",opposite:"Extraversion",oppositeCode:"120A",type:"domain",parent:"100B",definition:"Low engagement with social environment and reward-seeking opportunities."},
+{code:"210",polarity:"A",name:"Conscientiousness",opposite:"Unconscientiousness",oppositeCode:"210B",type:"domain",parent:"200A",definition:"Organized, planful behavior in service of goals."},
+{code:"210",polarity:"B",name:"Unconscientiousness",opposite:"Conscientiousness",oppositeCode:"210A",type:"domain",parent:"200B",definition:"Lack of organization, planning, and goal-directed behavior."},
+{code:"220",polarity:"A",name:"Agreeableness",opposite:"Antagonism",oppositeCode:"220B",type:"domain",parent:"200A",definition:"Tendency toward cooperation, empathy, and harmonious social relations."},
+{code:"220",polarity:"B",name:"Antagonism",opposite:"Agreeableness",oppositeCode:"220A",type:"domain",parent:"200B",definition:"Tendency toward conflict, low empathy, and hostile social relations."},
+{code:"230",polarity:"A",name:"Emotional Stability",opposite:"Neuroticism",oppositeCode:"230B",type:"domain",parent:"200A",definition:"Stable, calm emotional state with low reactivity to stress."},
+{code:"230",polarity:"B",name:"Neuroticism",opposite:"Emotional Stability",oppositeCode:"230A",type:"domain",parent:"200B",definition:"Unstable emotional state with high reactivity to stress and threat."},
+// ASPECTS (L2)
+{code:"111",polarity:"A",name:"Intellect",opposite:"Cognitive Simplicity",oppositeCode:"111B",type:"aspect",parent:"110A",definition:"Engagement with abstract and complex information, ideas, and reasoning."},
+{code:"111",polarity:"B",name:"Cognitive Simplicity",opposite:"Intellect",oppositeCode:"111A",type:"aspect",parent:"110B",definition:"Preference for simple, concrete information and conventional thinking."},
+{code:"112",polarity:"A",name:"Openness to Experience",opposite:"Closedness to Experience",oppositeCode:"112B",type:"aspect",parent:"110A",definition:"Engagement with sensory, emotional, and experiential aspects of life."},
+{code:"112",polarity:"B",name:"Closedness to Experience",opposite:"Openness to Experience",oppositeCode:"112A",type:"aspect",parent:"110B",definition:"Preference for familiar experiences and predictable environments."},
+{code:"121",polarity:"A",name:"Enthusiasm",opposite:"Reserve",oppositeCode:"121B",type:"aspect",parent:"120A",definition:"Positive emotionality, warmth, and seeking social engagement."},
+{code:"121",polarity:"B",name:"Reserve",opposite:"Enthusiasm",oppositeCode:"121A",type:"aspect",parent:"120B",definition:"Low positive emotionality and preference for solitude."},
+{code:"122",polarity:"A",name:"Assertiveness",opposite:"Passivity",oppositeCode:"122B",type:"aspect",parent:"120A",definition:"Social dominance, confidence, and pursuit of leadership."},
+{code:"122",polarity:"B",name:"Passivity",opposite:"Assertiveness",oppositeCode:"122A",type:"aspect",parent:"120B",definition:"Social passivity and avoidance of leadership."},
+{code:"211",polarity:"A",name:"Industriousness",opposite:"Laziness",oppositeCode:"211B",type:"aspect",parent:"210A",definition:"Work ethic, achievement motivation, and sustained effort."},
+{code:"211",polarity:"B",name:"Laziness",opposite:"Industriousness",oppositeCode:"211A",type:"aspect",parent:"210B",definition:"Low work ethic and tendency to give up on goals."},
+{code:"212",polarity:"A",name:"Orderliness",opposite:"Disorderliness",oppositeCode:"212B",type:"aspect",parent:"210A",definition:"Preference for organization, structure, and detail."},
+{code:"212",polarity:"B",name:"Disorderliness",opposite:"Orderliness",oppositeCode:"212A",type:"aspect",parent:"210B",definition:"Tolerance of mess and inattention to detail."},
+{code:"221",polarity:"A",name:"Compassion",opposite:"Callousness",oppositeCode:"221B",type:"aspect",parent:"220A",definition:"Empathy, sympathy, and concern for others' welfare."},
+{code:"221",polarity:"B",name:"Callousness",opposite:"Compassion",oppositeCode:"221A",type:"aspect",parent:"220B",definition:"Low empathy and indifference to others' suffering."},
+{code:"222",polarity:"A",name:"Politeness",opposite:"Rudeness",oppositeCode:"222B",type:"aspect",parent:"220A",definition:"Respectfulness and cooperation with social norms."},
+{code:"222",polarity:"B",name:"Rudeness",opposite:"Politeness",oppositeCode:"222A",type:"aspect",parent:"220B",definition:"Disrespectfulness and comfort with conflict."},
+{code:"231",polarity:"A",name:"Low Withdrawal",opposite:"High Withdrawal",oppositeCode:"231B",type:"aspect",parent:"230A",definition:"Calm engagement with challenges, low avoidance."},
+{code:"231",polarity:"B",name:"High Withdrawal",opposite:"Low Withdrawal",oppositeCode:"231A",type:"aspect",parent:"230B",definition:"Tendency to withdraw through anxiety or avoidance."},
+{code:"232",polarity:"A",name:"Low Volatility",opposite:"High Volatility",oppositeCode:"232B",type:"aspect",parent:"230A",definition:"Stable mood and good impulse control."},
+{code:"232",polarity:"B",name:"High Volatility",opposite:"Low Volatility",oppositeCode:"232A",type:"aspect",parent:"230B",definition:"Emotional reactivity through anger or impulsivity."},
+// FACETS - 111 Intellect
+{code:"111.001",polarity:"A",name:"Intellectual Curiosity",opposite:"Incuriosity",oppositeCode:"111.001B",type:"facet",parent:"111A",definition:"Desire to learn and explore ideas."},
+{code:"111.001",polarity:"B",name:"Incuriosity",opposite:"Intellectual Curiosity",oppositeCode:"111.001A",type:"facet",parent:"111B",definition:"Lack of interest in learning."},
+{code:"111.002",polarity:"A",name:"Creativity",opposite:"Uncreativity",oppositeCode:"111.002B",type:"facet",parent:"111A",definition:"Generating novel ideas and solutions."},
+{code:"111.002",polarity:"B",name:"Uncreativity",opposite:"Creativity",oppositeCode:"111.002A",type:"facet",parent:"111B",definition:"Reliance on conventional solutions."},
+{code:"111.003",polarity:"A",name:"Abstract Thinking",opposite:"Concrete Thinking",oppositeCode:"111.003B",type:"facet",parent:"111A",definition:"Reasoning with abstract concepts."},
+{code:"111.003",polarity:"B",name:"Concrete Thinking",opposite:"Abstract Thinking",oppositeCode:"111.003A",type:"facet",parent:"111B",definition:"Preference for tangible information."},
+{code:"111.004",polarity:"A",name:"Clear Thinking",opposite:"Confused Thinking",oppositeCode:"111.004B",type:"facet",parent:"111A",definition:"Logical thinking and mental clarity."},
+{code:"111.004",polarity:"B",name:"Confused Thinking",opposite:"Clear Thinking",oppositeCode:"111.004A",type:"facet",parent:"111B",definition:"Muddled reasoning and mental fog."},
+{code:"111.005",polarity:"A",name:"Depth",opposite:"Shallowness",oppositeCode:"111.005B",type:"facet",parent:"111A",definition:"Engagement with profound ideas."},
+{code:"111.005",polarity:"B",name:"Shallowness",opposite:"Depth",oppositeCode:"111.005A",type:"facet",parent:"111B",definition:"Superficial engagement with ideas."},
+{code:"111.006",polarity:"A",name:"Philosophical",opposite:"Unphilosophical",oppositeCode:"111.006B",type:"facet",parent:"111A",definition:"Interest in existential questions."},
+{code:"111.006",polarity:"B",name:"Unphilosophical",opposite:"Philosophical",oppositeCode:"111.006A",type:"facet",parent:"111B",definition:"Lack of philosophical interest."},
+{code:"111.007",polarity:"A",name:"Rationality",opposite:"Irrationality",oppositeCode:"111.007B",type:"facet",parent:"111A",definition:"Logic and evidence-based reasoning."},
+{code:"111.007",polarity:"B",name:"Irrationality",opposite:"Rationality",oppositeCode:"111.007A",type:"facet",parent:"111B",definition:"Emotion-based reasoning."},
+{code:"111.008",polarity:"A",name:"Reflection",opposite:"Unreflectiveness",oppositeCode:"111.008B",type:"facet",parent:"111A",definition:"Deep thinking about experiences."},
+{code:"111.008",polarity:"B",name:"Unreflectiveness",opposite:"Reflection",oppositeCode:"111.008A",type:"facet",parent:"111B",definition:"Moving without deep consideration."},
+{code:"111.009",polarity:"A",name:"Introspection",opposite:"Extrospection",oppositeCode:"111.009B",type:"facet",parent:"111A",definition:"Focus on internal states."},
+{code:"111.009",polarity:"B",name:"Extrospection",opposite:"Introspection",oppositeCode:"111.009A",type:"facet",parent:"111B",definition:"Focus on external environment."},
+{code:"111.010",polarity:"A",name:"Ingenuity",opposite:"Conventionality",oppositeCode:"111.010B",type:"facet",parent:"111A",definition:"Cleverness in novel solutions."},
+{code:"111.010",polarity:"B",name:"Conventionality",opposite:"Ingenuity",oppositeCode:"111.010A",type:"facet",parent:"111B",definition:"Adherence to established methods."},
+// FACETS - 112 Openness to Experience
+{code:"112.001",polarity:"A",name:"Aesthetics",opposite:"Aesthetic Indifference",oppositeCode:"112.001B",type:"facet",parent:"112A",definition:"Appreciation of beauty and art."},
+{code:"112.001",polarity:"B",name:"Aesthetic Indifference",opposite:"Aesthetics",oppositeCode:"112.001A",type:"facet",parent:"112B",definition:"Lack of interest in beauty."},
+{code:"112.002",polarity:"A",name:"Imagination",opposite:"Literalness",oppositeCode:"112.002B",type:"facet",parent:"112A",definition:"Rich fantasy and mental imagery."},
+{code:"112.002",polarity:"B",name:"Literalness",opposite:"Imagination",oppositeCode:"112.002A",type:"facet",parent:"112B",definition:"Preference for literal facts."},
+{code:"112.003",polarity:"A",name:"Emotional Openness",opposite:"Emotional Restriction",oppositeCode:"112.003B",type:"facet",parent:"112A",definition:"Full range of emotional expression."},
+{code:"112.003",polarity:"B",name:"Emotional Restriction",opposite:"Emotional Openness",oppositeCode:"112.003A",type:"facet",parent:"112B",definition:"Suppression of emotions."},
+{code:"112.004",polarity:"A",name:"Flexibility",opposite:"Rigidity",oppositeCode:"112.004B",type:"facet",parent:"112A",definition:"Trying new activities."},
+{code:"112.004",polarity:"B",name:"Rigidity",opposite:"Flexibility",oppositeCode:"112.004A",type:"facet",parent:"112B",definition:"Fixed routines."},
+{code:"112.005",polarity:"A",name:"Values Openness",opposite:"Values Rigidity",oppositeCode:"112.005B",type:"facet",parent:"112A",definition:"Questioning and revising beliefs."},
+{code:"112.005",polarity:"B",name:"Values Rigidity",opposite:"Values Openness",oppositeCode:"112.005A",type:"facet",parent:"112B",definition:"Inflexible adherence to beliefs."},
+{code:"112.006",polarity:"A",name:"Ambiguity Tolerance",opposite:"Ambiguity Intolerance",oppositeCode:"112.006B",type:"facet",parent:"112A",definition:"Comfort with uncertainty."},
+{code:"112.006",polarity:"B",name:"Ambiguity Intolerance",opposite:"Ambiguity Tolerance",oppositeCode:"112.006A",type:"facet",parent:"112B",definition:"Need for clear answers."},
+{code:"112.007",polarity:"A",name:"Risk Tolerance",opposite:"Risk Aversion",oppositeCode:"112.007B",type:"facet",parent:"112A",definition:"Embracing uncertainty."},
+{code:"112.007",polarity:"B",name:"Risk Aversion",opposite:"Risk Tolerance",oppositeCode:"112.007A",type:"facet",parent:"112B",definition:"Preference for safety."},
+{code:"112.008",polarity:"A",name:"Growth Mindset",opposite:"Fixed Mindset",oppositeCode:"112.008B",type:"facet",parent:"112A",definition:"Belief in capacity for change."},
+{code:"112.008",polarity:"B",name:"Fixed Mindset",opposite:"Growth Mindset",oppositeCode:"112.008A",type:"facet",parent:"112B",definition:"Belief traits are unchangeable."},
+// FACETS - 121 Enthusiasm
+{code:"121.001",polarity:"A",name:"Positive Emotions",opposite:"Emotional Flatness",oppositeCode:"121.001B",type:"facet",parent:"121A",definition:"Frequent joy and excitement."},
+{code:"121.001",polarity:"B",name:"Emotional Flatness",opposite:"Positive Emotions",oppositeCode:"121.001A",type:"facet",parent:"121B",definition:"Infrequent positive emotions."},
+{code:"121.002",polarity:"A",name:"Gregariousness",opposite:"Reclusiveness",oppositeCode:"121.002B",type:"facet",parent:"121A",definition:"Preference for groups."},
+{code:"121.002",polarity:"B",name:"Reclusiveness",opposite:"Gregariousness",oppositeCode:"121.002A",type:"facet",parent:"121B",definition:"Preference for solitude."},
+{code:"121.003",polarity:"A",name:"Warmth",opposite:"Coldness",oppositeCode:"121.003B",type:"facet",parent:"121A",definition:"Friendly manner."},
+{code:"121.003",polarity:"B",name:"Coldness",opposite:"Warmth",oppositeCode:"121.003A",type:"facet",parent:"121B",definition:"Distant manner."},
+{code:"121.004",polarity:"A",name:"Friendliness",opposite:"Aloofness",oppositeCode:"121.004B",type:"facet",parent:"121A",definition:"Welcoming demeanor."},
+{code:"121.004",polarity:"B",name:"Aloofness",opposite:"Friendliness",oppositeCode:"121.004A",type:"facet",parent:"121B",definition:"Standoffish demeanor."},
+{code:"121.005",polarity:"A",name:"Sociability",opposite:"Unsociability",oppositeCode:"121.005B",type:"facet",parent:"121A",definition:"Enjoying social interaction."},
+{code:"121.005",polarity:"B",name:"Unsociability",opposite:"Sociability",oppositeCode:"121.005A",type:"facet",parent:"121B",definition:"Lack of social enjoyment."},
+{code:"121.006",polarity:"A",name:"Joyfulness",opposite:"Joylessness",oppositeCode:"121.006B",type:"facet",parent:"121A",definition:"Experiencing delight."},
+{code:"121.006",polarity:"B",name:"Joylessness",opposite:"Joyfulness",oppositeCode:"121.006A",type:"facet",parent:"121B",definition:"Absence of joy."},
+{code:"121.007",polarity:"A",name:"Vitality",opposite:"Lethargy",oppositeCode:"121.007B",type:"facet",parent:"121A",definition:"Consistent energy levels."},
+{code:"121.007",polarity:"B",name:"Lethargy",opposite:"Vitality",oppositeCode:"121.007A",type:"facet",parent:"121B",definition:"Low or fluctuating energy."},
+{code:"121.008",polarity:"A",name:"Pleasantness",opposite:"Unpleasantness",oppositeCode:"121.008B",type:"facet",parent:"121A",definition:"Cheerful demeanor."},
+{code:"121.008",polarity:"B",name:"Unpleasantness",opposite:"Pleasantness",oppositeCode:"121.008A",type:"facet",parent:"121B",definition:"Irritable demeanor."},
+// FACETS - 122 Assertiveness
+{code:"122.001",polarity:"A",name:"Dominance",opposite:"Submissiveness",oppositeCode:"122.001B",type:"facet",parent:"122A",definition:"Taking charge."},
+{code:"122.001",polarity:"B",name:"Submissiveness",opposite:"Dominance",oppositeCode:"122.001A",type:"facet",parent:"122B",definition:"Deferring to others."},
+{code:"122.002",polarity:"A",name:"Social Confidence",opposite:"Social Timidity",oppositeCode:"122.002B",type:"facet",parent:"122A",definition:"Self-assurance socially."},
+{code:"122.002",polarity:"B",name:"Social Timidity",opposite:"Social Confidence",oppositeCode:"122.002A",type:"facet",parent:"122B",definition:"Social self-doubt."},
+{code:"122.003",polarity:"A",name:"Striving",opposite:"Complacency",oppositeCode:"122.003B",type:"facet",parent:"122A",definition:"Drive to achieve."},
+{code:"122.003",polarity:"B",name:"Complacency",opposite:"Striving",oppositeCode:"122.003A",type:"facet",parent:"122B",definition:"Lack of ambition."},
+{code:"122.004",polarity:"A",name:"Decisiveness",opposite:"Indecisiveness",oppositeCode:"122.004B",type:"facet",parent:"122A",definition:"Making choices confidently."},
+{code:"122.004",polarity:"B",name:"Indecisiveness",opposite:"Decisiveness",oppositeCode:"122.004A",type:"facet",parent:"122B",definition:"Difficulty making choices."},
+{code:"122.005",polarity:"A",name:"Responsiveness",opposite:"Unresponsiveness",oppositeCode:"122.005B",type:"facet",parent:"122A",definition:"Quick to engage."},
+{code:"122.005",polarity:"B",name:"Unresponsiveness",opposite:"Responsiveness",oppositeCode:"122.005A",type:"facet",parent:"122B",definition:"Slow to engage."},
+{code:"122.006",polarity:"A",name:"Promptness",opposite:"Hesitation",oppositeCode:"122.006B",type:"facet",parent:"122A",definition:"Acting without delay."},
+{code:"122.006",polarity:"B",name:"Hesitation",opposite:"Promptness",oppositeCode:"122.006A",type:"facet",parent:"122B",definition:"Delaying action."},
+// FACETS - 211 Industriousness
+{code:"211.001",polarity:"A",name:"Achievement",opposite:"Underachievement",oppositeCode:"211.001B",type:"facet",parent:"211A",definition:"Drive to excel."},
+{code:"211.001",polarity:"B",name:"Underachievement",opposite:"Achievement",oppositeCode:"211.001A",type:"facet",parent:"211B",definition:"Lack of drive."},
+{code:"211.002",polarity:"A",name:"Self-Discipline",opposite:"Self-Indulgence",oppositeCode:"211.002B",type:"facet",parent:"211A",definition:"Controlling impulses."},
+{code:"211.002",polarity:"B",name:"Self-Indulgence",opposite:"Self-Discipline",oppositeCode:"211.002A",type:"facet",parent:"211B",definition:"Giving in to impulses."},
+{code:"211.003",polarity:"A",name:"Persistence",opposite:"Quitting",oppositeCode:"211.003B",type:"facet",parent:"211A",definition:"Continuing despite setbacks."},
+{code:"211.003",polarity:"B",name:"Quitting",opposite:"Persistence",oppositeCode:"211.003A",type:"facet",parent:"211B",definition:"Giving up easily."},
+{code:"211.004",polarity:"A",name:"Dutifulness",opposite:"Irresponsibility",oppositeCode:"211.004B",type:"facet",parent:"211A",definition:"Commitment to duties."},
+{code:"211.004",polarity:"B",name:"Irresponsibility",opposite:"Dutifulness",oppositeCode:"211.004A",type:"facet",parent:"211B",definition:"Neglecting duties."},
+{code:"211.005",polarity:"A",name:"Efficiency",opposite:"Inefficiency",oppositeCode:"211.005B",type:"facet",parent:"211A",definition:"Minimal wasted effort."},
+{code:"211.005",polarity:"B",name:"Inefficiency",opposite:"Efficiency",oppositeCode:"211.005A",type:"facet",parent:"211B",definition:"Wasting effort."},
+{code:"211.006",polarity:"A",name:"Deliberation",opposite:"Rashness",oppositeCode:"211.006B",type:"facet",parent:"211A",definition:"Careful consideration."},
+{code:"211.006",polarity:"B",name:"Rashness",opposite:"Deliberation",oppositeCode:"211.006A",type:"facet",parent:"211B",definition:"Acting hastily."},
+{code:"211.007",polarity:"A",name:"Goal Direction",opposite:"Aimlessness",oppositeCode:"211.007B",type:"facet",parent:"211A",definition:"Clear sense of purpose."},
+{code:"211.007",polarity:"B",name:"Aimlessness",opposite:"Goal Direction",oppositeCode:"211.007A",type:"facet",parent:"211B",definition:"Lack of direction."},
+{code:"211.008",polarity:"A",name:"Long-term Focus",opposite:"Short-termism",oppositeCode:"211.008B",type:"facet",parent:"211A",definition:"Prioritizing long-term goals."},
+{code:"211.008",polarity:"B",name:"Short-termism",opposite:"Long-term Focus",oppositeCode:"211.008A",type:"facet",parent:"211B",definition:"Prioritizing immediate rewards."},
+{code:"211.009",polarity:"A",name:"Purposefulness",opposite:"Purposelessness",oppositeCode:"211.009B",type:"facet",parent:"211A",definition:"Sense of meaning in actions."},
+{code:"211.009",polarity:"B",name:"Purposelessness",opposite:"Purposefulness",oppositeCode:"211.009A",type:"facet",parent:"211B",definition:"Lack of meaning."},
+{code:"211.010",polarity:"A",name:"Reliability",opposite:"Unreliability",oppositeCode:"211.010B",type:"facet",parent:"211A",definition:"Following through."},
+{code:"211.010",polarity:"B",name:"Unreliability",opposite:"Reliability",oppositeCode:"211.010A",type:"facet",parent:"211B",definition:"Inconsistent follow-through."},
+{code:"211.011",polarity:"A",name:"Competence",opposite:"Incompetence",oppositeCode:"211.011B",type:"facet",parent:"211A",definition:"Performing tasks effectively."},
+{code:"211.011",polarity:"B",name:"Incompetence",opposite:"Competence",oppositeCode:"211.011A",type:"facet",parent:"211B",definition:"Inability to perform."},
+// FACETS - 212 Orderliness
+{code:"212.001",polarity:"A",name:"Order",opposite:"Disorder",oppositeCode:"212.001B",type:"facet",parent:"212A",definition:"Preference for organization."},
+{code:"212.001",polarity:"B",name:"Disorder",opposite:"Order",oppositeCode:"212.001A",type:"facet",parent:"212B",definition:"Tolerance of chaos."},
+{code:"212.002",polarity:"A",name:"Organization",opposite:"Disorganization",oppositeCode:"212.002B",type:"facet",parent:"212A",definition:"Systematic approach."},
+{code:"212.002",polarity:"B",name:"Disorganization",opposite:"Organization",oppositeCode:"212.002A",type:"facet",parent:"212B",definition:"Haphazard approach."},
+{code:"212.003",polarity:"A",name:"Detail Orientation",opposite:"Detail Neglect",oppositeCode:"212.003B",type:"facet",parent:"212A",definition:"Attention to specifics."},
+{code:"212.003",polarity:"B",name:"Detail Neglect",opposite:"Detail Orientation",oppositeCode:"212.003A",type:"facet",parent:"212B",definition:"Inattention to specifics."},
+{code:"212.004",polarity:"A",name:"Thoroughness",opposite:"Sloppiness",oppositeCode:"212.004B",type:"facet",parent:"212A",definition:"Careful execution."},
+{code:"212.004",polarity:"B",name:"Sloppiness",opposite:"Thoroughness",oppositeCode:"212.004A",type:"facet",parent:"212B",definition:"Careless execution."},
+{code:"212.005",polarity:"A",name:"Systematic",opposite:"Haphazard",oppositeCode:"212.005B",type:"facet",parent:"212A",definition:"Structured problem approach."},
+{code:"212.005",polarity:"B",name:"Haphazard",opposite:"Systematic",oppositeCode:"212.005A",type:"facet",parent:"212B",definition:"Random problem approach."},
+{code:"212.006",polarity:"A",name:"Cautiousness",opposite:"Recklessness",oppositeCode:"212.006B",type:"facet",parent:"212A",definition:"Considering risks."},
+{code:"212.006",polarity:"B",name:"Recklessness",opposite:"Cautiousness",oppositeCode:"212.006A",type:"facet",parent:"212B",definition:"Ignoring risks."},
+// FACETS - 221 Compassion
+{code:"221.001",polarity:"A",name:"Empathy",opposite:"Callousness",oppositeCode:"221.001B",type:"facet",parent:"221A",definition:"Feeling others' emotions."},
+{code:"221.001",polarity:"B",name:"Callousness",opposite:"Empathy",oppositeCode:"221.001A",type:"facet",parent:"221B",definition:"Not feeling others' emotions."},
+{code:"221.002",polarity:"A",name:"Sympathy",opposite:"Indifference",oppositeCode:"221.002B",type:"facet",parent:"221A",definition:"Concern for misfortunes."},
+{code:"221.002",polarity:"B",name:"Indifference",opposite:"Sympathy",oppositeCode:"221.002A",type:"facet",parent:"221B",definition:"Lack of concern."},
+{code:"221.003",polarity:"A",name:"Tender-Mindedness",opposite:"Hard-Heartedness",oppositeCode:"221.003B",type:"facet",parent:"221A",definition:"Sensitivity to suffering."},
+{code:"221.003",polarity:"B",name:"Hard-Heartedness",opposite:"Tender-Mindedness",oppositeCode:"221.003A",type:"facet",parent:"221B",definition:"Hardness to suffering."},
+{code:"221.004",polarity:"A",name:"Nurturance",opposite:"Neglect",oppositeCode:"221.004B",type:"facet",parent:"221A",definition:"Caring for others."},
+{code:"221.004",polarity:"B",name:"Neglect",opposite:"Nurturance",oppositeCode:"221.004A",type:"facet",parent:"221B",definition:"Failing to care."},
+{code:"221.005",polarity:"A",name:"Altruism",opposite:"Selfishness",oppositeCode:"221.005B",type:"facet",parent:"221A",definition:"Others' welfare over self."},
+{code:"221.005",polarity:"B",name:"Selfishness",opposite:"Altruism",oppositeCode:"221.005A",type:"facet",parent:"221B",definition:"Self over others."},
+{code:"221.006",polarity:"A",name:"Helpfulness",opposite:"Unhelpfulness",oppositeCode:"221.006B",type:"facet",parent:"221A",definition:"Assisting others."},
+{code:"221.006",polarity:"B",name:"Unhelpfulness",opposite:"Helpfulness",oppositeCode:"221.006A",type:"facet",parent:"221B",definition:"Not assisting."},
+{code:"221.007",polarity:"A",name:"Understanding",opposite:"Misunderstanding",oppositeCode:"221.007B",type:"facet",parent:"221A",definition:"Comprehending perspectives."},
+{code:"221.007",polarity:"B",name:"Misunderstanding",opposite:"Understanding",oppositeCode:"221.007A",type:"facet",parent:"221B",definition:"Failing to comprehend."},
+// FACETS - 222 Politeness
+{code:"222.001",polarity:"A",name:"Compliance",opposite:"Defiance",oppositeCode:"222.001B",type:"facet",parent:"222A",definition:"Following rules."},
+{code:"222.001",polarity:"B",name:"Defiance",opposite:"Compliance",oppositeCode:"222.001A",type:"facet",parent:"222B",definition:"Resisting rules."},
+{code:"222.002",polarity:"A",name:"Modesty",opposite:"Arrogance",oppositeCode:"222.002B",type:"facet",parent:"222A",definition:"Humble self-evaluation."},
+{code:"222.002",polarity:"B",name:"Arrogance",opposite:"Modesty",oppositeCode:"222.002A",type:"facet",parent:"222B",definition:"Inflated self-evaluation."},
+{code:"222.003",polarity:"A",name:"Straightforwardness",opposite:"Manipulation",oppositeCode:"222.003B",type:"facet",parent:"222A",definition:"Honesty and directness."},
+{code:"222.003",polarity:"B",name:"Manipulation",opposite:"Straightforwardness",oppositeCode:"222.003A",type:"facet",parent:"222B",definition:"Deception for gain."},
+{code:"222.004",polarity:"A",name:"Trust",opposite:"Distrust",oppositeCode:"222.004B",type:"facet",parent:"222A",definition:"Believing good intentions."},
+{code:"222.004",polarity:"B",name:"Distrust",opposite:"Trust",oppositeCode:"222.004A",type:"facet",parent:"222B",definition:"Skepticism of intentions."},
+{code:"222.005",polarity:"A",name:"Morality",opposite:"Immorality",oppositeCode:"222.005B",type:"facet",parent:"222A",definition:"Ethical principles."},
+{code:"222.005",polarity:"B",name:"Immorality",opposite:"Morality",oppositeCode:"222.005A",type:"facet",parent:"222B",definition:"Disregard for ethics."},
+{code:"222.006",polarity:"A",name:"Respect",opposite:"Disrespect",oppositeCode:"222.006B",type:"facet",parent:"222A",definition:"Consideration for others."},
+{code:"222.006",polarity:"B",name:"Disrespect",opposite:"Respect",oppositeCode:"222.006A",type:"facet",parent:"222B",definition:"Contempt for others."},
+// FACETS - 231 Low Withdrawal
+{code:"231.001",polarity:"A",name:"Calmness",opposite:"Anxiety",oppositeCode:"231.001B",type:"facet",parent:"231A",definition:"Freedom from worry."},
+{code:"231.001",polarity:"B",name:"Anxiety",opposite:"Calmness",oppositeCode:"231.001A",type:"facet",parent:"231B",definition:"Worry and apprehension."},
+{code:"231.002",polarity:"A",name:"Contentment",opposite:"Depression",oppositeCode:"231.002B",type:"facet",parent:"231A",definition:"Satisfaction with state."},
+{code:"231.002",polarity:"B",name:"Depression",opposite:"Contentment",oppositeCode:"231.002A",type:"facet",parent:"231B",definition:"Persistent sadness."},
+{code:"231.003",polarity:"A",name:"Self-Assurance",opposite:"Self-Consciousness",oppositeCode:"231.003B",type:"facet",parent:"231A",definition:"Confidence in self."},
+{code:"231.003",polarity:"B",name:"Self-Consciousness",opposite:"Self-Assurance",oppositeCode:"231.003A",type:"facet",parent:"231B",definition:"Excessive self-awareness."},
+{code:"231.004",polarity:"A",name:"Ego Strength",opposite:"Ego Fragility",oppositeCode:"231.004B",type:"facet",parent:"231A",definition:"Robust sense of self."},
+{code:"231.004",polarity:"B",name:"Ego Fragility",opposite:"Ego Strength",oppositeCode:"231.004A",type:"facet",parent:"231B",definition:"Fragile sense of self."},
+{code:"231.005",polarity:"A",name:"Composure",opposite:"Agitation",oppositeCode:"231.005B",type:"facet",parent:"231A",definition:"Calm under pressure."},
+{code:"231.005",polarity:"B",name:"Agitation",opposite:"Composure",oppositeCode:"231.005A",type:"facet",parent:"231B",definition:"Restlessness under stress."},
+{code:"231.006",polarity:"A",name:"Resilience",opposite:"Vulnerability",oppositeCode:"231.006B",type:"facet",parent:"231A",definition:"Quick recovery."},
+{code:"231.006",polarity:"B",name:"Vulnerability",opposite:"Resilience",oppositeCode:"231.006A",type:"facet",parent:"231B",definition:"Slow recovery."},
+// FACETS - 232 Low Volatility
+{code:"232.001",polarity:"A",name:"Even-Tempered",opposite:"Hostile",oppositeCode:"232.001B",type:"facet",parent:"232A",definition:"Stable mood."},
+{code:"232.001",polarity:"B",name:"Hostile",opposite:"Even-Tempered",oppositeCode:"232.001A",type:"facet",parent:"232B",definition:"Frequent anger."},
+{code:"232.002",polarity:"A",name:"Impulse Control",opposite:"Impulsiveness",oppositeCode:"232.002B",type:"facet",parent:"232A",definition:"Resisting urges."},
+{code:"232.002",polarity:"B",name:"Impulsiveness",opposite:"Impulse Control",oppositeCode:"232.002A",type:"facet",parent:"232B",definition:"Acting on urges."},
+{code:"232.003",polarity:"A",name:"Emotional Stability",opposite:"Emotional Instability",oppositeCode:"232.003B",type:"facet",parent:"232A",definition:"Stable emotional responses."},
+{code:"232.003",polarity:"B",name:"Emotional Instability",opposite:"Emotional Stability",oppositeCode:"232.003A",type:"facet",parent:"232B",definition:"Erratic emotional responses."},
+{code:"232.004",polarity:"A",name:"Imperturbability",opposite:"Overwhelm",oppositeCode:"232.004B",type:"facet",parent:"232A",definition:"Unaffected by stress."},
+{code:"232.004",polarity:"B",name:"Overwhelm",opposite:"Imperturbability",oppositeCode:"232.004A",type:"facet",parent:"232B",definition:"Overcome by stress."},
+{code:"232.005",polarity:"A",name:"Cool-Headed",opposite:"Hot-Headed",oppositeCode:"232.005B",type:"facet",parent:"232A",definition:"Rational under pressure."},
+{code:"232.005",polarity:"B",name:"Hot-Headed",opposite:"Cool-Headed",oppositeCode:"232.005A",type:"facet",parent:"232B",definition:"Quick emotional reactions."},
+{code:"232.006",polarity:"A",name:"Poise",opposite:"Gracelessness",oppositeCode:"232.006B",type:"facet",parent:"232A",definition:"Composure in manner."},
+{code:"232.006",polarity:"B",name:"Gracelessness",opposite:"Poise",oppositeCode:"232.006A",type:"facet",parent:"232B",definition:"Awkwardness in manner."},
+{code:"232.007",polarity:"A",name:"Tranquility",opposite:"Restlessness",oppositeCode:"232.007B",type:"facet",parent:"232A",definition:"Peace and calm."},
+{code:"232.007",polarity:"B",name:"Restlessness",opposite:"Tranquility",oppositeCode:"232.007A",type:"facet",parent:"232B",definition:"State of disturbance."},
+{code:"232.008",polarity:"A",name:"Steadiness",opposite:"Unsteadiness",oppositeCode:"232.008B",type:"facet",parent:"232A",definition:"Consistent responses."},
+{code:"232.008",polarity:"B",name:"Unsteadiness",opposite:"Steadiness",oppositeCode:"232.008A",type:"facet",parent:"232B",definition:"Inconsistent responses."},
+{code:"232.009",polarity:"A",name:"Toughness",opposite:"Fragility",oppositeCode:"232.009B",type:"facet",parent:"232A",definition:"Mental strength."},
+{code:"232.009",polarity:"B",name:"Fragility",opposite:"Toughness",oppositeCode:"232.009A",type:"facet",parent:"232B",definition:"Mental weakness."},
+{code:"232.010",polarity:"A",name:"Energy Balance",opposite:"Energy Dysregulation",oppositeCode:"232.010B",type:"facet",parent:"232A",definition:"Well-regulated energy."},
+{code:"232.010",polarity:"B",name:"Energy Dysregulation",opposite:"Energy Balance",oppositeCode:"232.010A",type:"facet",parent:"232B",definition:"Poorly-regulated energy."},
+{code:"232.011",polarity:"A",name:"Moderation",opposite:"Extremism",oppositeCode:"232.011B",type:"facet",parent:"232A",definition:"Avoiding extremes."},
+{code:"232.011",polarity:"B",name:"Extremism",opposite:"Moderation",oppositeCode:"232.011A",type:"facet",parent:"232B",definition:"Tendency toward extremes."}
+];
+
+const dataMap={};cb5tData.forEach(v=>{dataMap[v.code+v.polarity]=v;});
+let currentPolarity='A';
+
+function getContentDescription(item){
+    const level = getLevel(item);
+    if(level === 0) {
+        if(item.code === '100' && item.polarity === 'A') {
+            return `<p><strong>What it means:</strong> Plasticity represents the tendency toward exploration—both cognitive (engaging with new ideas, abstract thinking) and behavioral (seeking novelty, taking risks). It reflects the brain's dopaminergic systems that drive approach behavior and openness to change.</p>
+<p><strong>The two domains:</strong> Openness (engagement with ideas and experiences) and Extraversion (engagement with social rewards and activity).</p>
+<p><strong>In practice:</strong> High Plasticity manifests as curiosity, creativity, social engagement, and comfort with change. It enables adaptation and growth but requires Stability to prevent chaos.</p>`;
+        }
+        if(item.code === '100' && item.polarity === 'B') {
+            return `<p><strong>What it means:</strong> Rigidity represents resistance to change and novelty—preference for the familiar, concrete, and conventional. While often viewed negatively, it provides necessary stability and efficiency through established patterns.</p>
+<p><strong>The two domains:</strong> Closedness (preference for familiar ideas and experiences) and Introversion (reduced engagement with social rewards).</p>
+<p><strong>Warning signs:</strong> Excessive Rigidity manifests as inability to adapt, closed-mindedness, social withdrawal, and resistance to necessary change.</p>`;
+        }
+        if(item.code === '200' && item.polarity === 'A') {
+            return `<p><strong>What it means:</strong> Stability represents the capacity for self-regulation—controlling impulses, maintaining cooperation, and managing emotions. It reflects the brain's serotonergic systems that modulate reactivity and promote social harmony.</p>
+<p><strong>The three domains:</strong> Conscientiousness (goal-directed self-control), Agreeableness (cooperative impulse control), and Emotional Stability (threat-response regulation).</p>
+<p><strong>In practice:</strong> High Stability manifests as reliability, cooperation, and emotional resilience. It enables long-term planning and social bonding but requires Plasticity to prevent stagnation.</p>`;
+        }
+        if(item.code === '200' && item.polarity === 'B') {
+            return `<p><strong>What it means:</strong> Instability represents difficulty with self-regulation—impulsivity, antagonism, and emotional reactivity. It reflects dysregulation in the systems that should modulate behavior and emotion.</p>
+<p><strong>The three domains:</strong> Unconscientiousness (poor goal pursuit), Antagonism (hostile social orientation), and Neuroticism (excessive threat sensitivity).</p>
+<p><strong>Warning signs:</strong> Excessive Instability manifests as unreliability, interpersonal conflict, anxiety, depression, and emotional volatility.</p>`;
+        }
+    }
+    if(level === 1) {
+        if(item.code === '110' && item.polarity === 'A') {
+            return `<p><strong>What it means:</strong> Openness reflects engagement with abstract information, novel ideas, and new experiences. It encompasses both intellectual exploration (Intellect) and sensory/emotional exploration (Openness to Experience).</p>
+<p><strong>Key aspects:</strong> Intellectual curiosity, creativity, aesthetic sensitivity, imagination, and willingness to question values and try new things.</p>
+<p><strong>In practice:</strong> High Openness enables learning, creativity, and personal growth. It correlates with intelligence, artistic interests, and liberal values.</p>`;
+        }
+        if(item.code === '120' && item.polarity === 'A') {
+            return `<p><strong>What it means:</strong> Extraversion reflects engagement with the social environment and sensitivity to rewards. It encompasses both positive emotionality (Enthusiasm) and social assertiveness (Assertiveness).</p>
+<p><strong>Key aspects:</strong> Warmth, gregariousness, positive emotions, social confidence, dominance, and activity level.</p>
+<p><strong>In practice:</strong> High Extraversion enables social connection, leadership, and the pursuit of goals. It correlates with happiness, career success, and social influence.</p>`;
+        }
+        if(item.code === '210' && item.polarity === 'A') {
+            return `<p><strong>What it means:</strong> Conscientiousness reflects organized, goal-directed behavior and the capacity to delay gratification. It encompasses both achievement motivation (Industriousness) and preference for order (Orderliness).</p>
+<p><strong>Key aspects:</strong> Self-discipline, dutifulness, achievement striving, deliberation, organization, and attention to detail.</p>
+<p><strong>In practice:</strong> High Conscientiousness enables academic and career success, health behaviors, and reliable relationships. It's the strongest personality predictor of life outcomes.</p>`;
+        }
+        if(item.code === '220' && item.polarity === 'A') {
+            return `<p><strong>What it means:</strong> Agreeableness reflects cooperative, empathic orientation toward others. It encompasses both emotional concern for others (Compassion) and behavioral deference (Politeness).</p>
+<p><strong>Key aspects:</strong> Empathy, sympathy, trust, modesty, compliance, and concern for others' welfare over self-interest.</p>
+<p><strong>In practice:</strong> High Agreeableness enables harmonious relationships, teamwork, and caregiving. It can conflict with assertiveness and self-advocacy when excessive.</p>`;
+        }
+        if(item.code === '230' && item.polarity === 'A') {
+            return `<p><strong>What it means:</strong> Emotional Stability reflects low reactivity to threat and stress, with effective emotion regulation. It encompasses both resistance to negative emotions (Low Withdrawal) and stable mood (Low Volatility).</p>
+<p><strong>Key aspects:</strong> Calmness, contentment, emotional resilience, stable self-esteem, and impulse control under stress.</p>
+<p><strong>In practice:</strong> High Emotional Stability enables performance under pressure, relationship stability, and general wellbeing. It's strongly related to mental health.</p>`;
+        }
+    }
+    return `<p><strong>What it means:</strong> ${item.definition}</p>`;
+}
+
+function getSiblings(item){if(!item.parent)return cb5tData.filter(v=>v.polarity===item.polarity&&!v.parent&&v.code!==item.code);return cb5tData.filter(v=>v.parent===item.parent&&(v.code+v.polarity)!==(item.code+item.polarity));}
+function getChildren(item){return cb5tData.filter(v=>v.parent===(item.code+item.polarity));}
+function getParent(item){return item.parent?dataMap[item.parent]:null;}
+function getLevel(item){if(item.type==='meta-trait')return 0;if(item.type==='domain')return 1;if(item.type==='aspect')return 2;return 3;}
+
+function buildTree(polarity){const items=cb5tData.filter(v=>v.polarity===polarity);const roots=items.filter(v=>!v.parent);const map={};items.forEach(v=>{map[v.code+v.polarity]={...v,children:[]};});items.forEach(v=>{if(v.parent&&map[v.parent])map[v.parent].children.push(map[v.code+v.polarity]);});return roots.map(r=>map[r.code+r.polarity]);}
+
+const nodeSizes=[100,80,65,42];const hGaps=[70,50,35];const vGaps=[120,100,90];const facetHGap=56;const facetVGap=52;const facetCols=3;
+
+function calcWidth(node,level){const nodeSize=nodeSizes[Math.min(level,3)];const gap=hGaps[Math.min(level,2)];if(!node.children||node.children.length===0)return nodeSize+15;if(level===2){const cols=Math.min(facetCols,node.children.length);return Math.max(nodeSize+20,cols*facetHGap+20);}let total=0;node.children.forEach(c=>{total+=calcWidth(c,level+1);});return Math.max(nodeSize+15,total+(node.children.length-1)*gap);}
+
+function positionNodes(node,level,x,y,positions,parentPos){const vGap=vGaps[Math.min(level,2)];const hGap=hGaps[Math.min(level,2)];positions.push({node,x,y,level,parentPos});if(node.children&&node.children.length>0){if(level===2){const numChildren=node.children.length;const cols=Math.min(facetCols,numChildren);const rows=Math.ceil(numChildren/cols);const gridWidth=(cols-1)*facetHGap;const startX=x-gridWidth/2;node.children.forEach((child,i)=>{const col=i%cols;const row=Math.floor(i/cols);const fx=startX+col*facetHGap;const fy=y+vGap+row*facetVGap;positions.push({node:child,x:fx,y:fy,level:3,parentPos:{x,y,level}});});}else{const childWidths=node.children.map(c=>calcWidth(c,level+1));const totalWidth=childWidths.reduce((a,b)=>a+b,0)+(node.children.length-1)*hGap;let currentX=x-totalWidth/2;node.children.forEach((child,i)=>{const childX=currentX+childWidths[i]/2;positionNodes(child,level+1,childX,y+vGap,positions,{x,y,level});currentX+=childWidths[i]+hGap;});}}}
+
+function renderTree(polarity){const containerId=`tree-${polarity.toLowerCase()}`;const container=document.getElementById(containerId);container.innerHTML='';const roots=buildTree(polarity);if(!roots.length)return;const positions=[];let totalRootWidth=0;roots.forEach(r=>{totalRootWidth+=calcWidth(r,0);});totalRootWidth+=(roots.length-1)*100;let currentX=80;roots.forEach(root=>{const rootWidth=calcWidth(root,0);positionNodes(root,0,currentX+rootWidth/2,70,positions,null);currentX+=rootWidth+100;});let minX=Infinity,maxX=-Infinity,maxY=0;positions.forEach(p=>{const r=nodeSizes[Math.min(p.level,3)]/2;const textWidth=p.level===3?60:0;minX=Math.min(minX,p.x-r-textWidth-10);maxX=Math.max(maxX,p.x+r+textWidth+10);maxY=Math.max(maxY,p.y+r+25);});const width=maxX-minX+50;const height=maxY+50;const offsetX=-minX+25;const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','tree-svg');svg.setAttribute('width',width);svg.setAttribute('height',height);const nodesDiv=document.createElement('div');nodesDiv.className='tree-nodes';nodesDiv.style.cssText=`width:${width}px;height:${height}px;position:relative;`;positions.forEach(p=>{const px=p.x+offsetX;const nodeSize=nodeSizes[Math.min(p.level,3)];if(p.parentPos){const parentX=p.parentPos.x+offsetX;const parentSize=nodeSizes[Math.min(p.parentPos.level,3)];const line=document.createElementNS('http://www.w3.org/2000/svg','path');const startY=p.parentPos.y+parentSize/2;const endY=p.y-nodeSize/2;const midY=(startY+endY)/2;line.setAttribute('d',`M ${parentX} ${startY} C ${parentX} ${midY}, ${px} ${midY}, ${px} ${endY}`);line.setAttribute('class','connection-line');svg.appendChild(line);}const nodeEl=document.createElement('div');nodeEl.className=`node polarity-${polarity.toLowerCase()} level-${p.level}`;nodeEl.style.left=(px-nodeSize/2)+'px';nodeEl.style.top=(p.y-nodeSize/2)+'px';nodeEl.dataset.code=p.node.code+p.node.polarity;const displayName=p.node.name;nodeEl.innerHTML=`<div class="circle"><span class="value-name">${displayName}</span></div>`;nodesDiv.appendChild(nodeEl);});container.style.cssText=`width:${width}px;height:${height}px;`;container.appendChild(svg);container.appendChild(nodesDiv);}
+
+function togglePolarity(){
+    const viewport = document.getElementById('viewport');
+    const oldPolarity = currentPolarity;
+    const newPolarity = oldPolarity === 'A' ? 'B' : 'A';
+    const viewportCenterX = viewport.scrollLeft + viewport.clientWidth / 2;
+    const viewportCenterY = viewport.scrollTop + viewport.clientHeight / 2;
+    const oldContainer = document.getElementById(`tree-${oldPolarity.toLowerCase()}`);
+    const oldNodes = oldContainer.querySelectorAll('.node');
+    let closestNode = null;
+    let closestDist = Infinity;
+    let closestCode = null;
+    oldNodes.forEach(node => {
+        const rect = node.getBoundingClientRect();
+        const nodeX = viewport.scrollLeft + rect.left + rect.width / 2;
+        const nodeY = viewport.scrollTop + rect.top + rect.height / 2;
+        const dist = Math.sqrt(Math.pow(nodeX - viewportCenterX, 2) + Math.pow(nodeY - viewportCenterY, 2));
+        if (dist < closestDist) { closestDist = dist; closestNode = node; closestCode = node.dataset.code; }
+    });
+    let oppositeCode = null;
+    if (closestCode) { const item = dataMap[closestCode]; if (item && item.oppositeCode) { oppositeCode = item.oppositeCode; } }
+    let offsetX = 0, offsetY = 0;
+    if (closestNode) {
+        const rect = closestNode.getBoundingClientRect();
+        const nodeX = viewport.scrollLeft + rect.left + rect.width / 2;
+        const nodeY = viewport.scrollTop + rect.top + rect.height / 2;
+        offsetX = viewportCenterX - nodeX;
+        offsetY = viewportCenterY - nodeY;
+    }
+    currentPolarity = newPolarity;
+    const ball = document.getElementById('toggle-ball');
+    const labelPos = document.getElementById('label-positive');
+    const labelNeg = document.getElementById('label-negative');
+    if (currentPolarity === 'B') {
+        ball.className = 'polarity-toggle-ball negative-active';
+        labelPos.classList.remove('active');
+        labelNeg.classList.add('active');
+    } else {
+        ball.className = 'polarity-toggle-ball positive-active';
+        labelPos.classList.add('active');
+        labelNeg.classList.remove('active');
+    }
+    document.getElementById('tree-a').classList.toggle('hidden', currentPolarity !== 'A');
+    document.getElementById('tree-b').classList.toggle('hidden', currentPolarity !== 'B');
+    requestAnimationFrame(() => {
+        if (oppositeCode) {
+            const newContainer = document.getElementById(`tree-${newPolarity.toLowerCase()}`);
+            const oppositeNode = newContainer.querySelector(`[data-code="${oppositeCode}"]`);
+            if (oppositeNode) {
+                const rect = oppositeNode.getBoundingClientRect();
+                const nodeX = viewport.scrollLeft + rect.left + rect.width / 2;
+                const nodeY = viewport.scrollTop + rect.top + rect.height / 2;
+                viewport.scrollLeft = nodeX + offsetX - viewport.clientWidth / 2;
+                viewport.scrollTop = nodeY + offsetY - viewport.clientHeight / 2;
+            }
+        }
+    });
+}
+
+let currentZoom=1;const canvas=document.getElementById('canvas');const viewport=document.getElementById('viewport');
+function updateZoom(){canvas.style.transform=`scale(${currentZoom})`;document.getElementById('zoom-level').textContent=Math.round(currentZoom*100)+'%';}
+function zoomIn(){currentZoom=Math.min(2.5,currentZoom+0.15);updateZoom();}
+function zoomOut(){currentZoom=Math.max(0.2,currentZoom-0.15);updateZoom();}
+function resetZoom(){currentZoom=1;updateZoom();}
+viewport.addEventListener('wheel',(e)=>{if(e.ctrlKey||e.metaKey){e.preventDefault();e.deltaY<0?zoomIn():zoomOut();}},{passive:false});
+
+let isDragging=false,startX,startY,scrollLeft,scrollTop;
+viewport.addEventListener('mousedown',(e)=>{if(e.target.closest('.node'))return;isDragging=true;startX=e.pageX;startY=e.pageY;scrollLeft=viewport.scrollLeft;scrollTop=viewport.scrollTop;});
+viewport.addEventListener('mouseleave',()=>isDragging=false);
+viewport.addEventListener('mouseup',()=>isDragging=false);
+viewport.addEventListener('mousemove',(e)=>{if(!isDragging)return;e.preventDefault();viewport.scrollLeft=scrollLeft-(e.pageX-startX);viewport.scrollTop=scrollTop-(e.pageY-startY);});
+
+const overlay=document.getElementById('overlay');
+function openModal(code){const item=dataMap[code];if(!item)return;const pol=item.polarity.toLowerCase();document.getElementById('modal-header').className=`modal-header polarity-${pol}`;document.getElementById('modal-title').textContent=item.name;document.getElementById('modal-meta').innerHTML=`<span class="modal-tag">${item.type}</span><span class="modal-tag">L${getLevel(item)}</span><span class="modal-tag">${item.code}${item.polarity}</span>`;document.getElementById('modal-definition-text').textContent=item.definition;document.getElementById('modal-content-text').innerHTML=getContentDescription(item);const parent=getParent(item),children=getChildren(item),siblings=getSiblings(item);let linksHtml=`<div class="modal-links-group"><div class="modal-links-label"><span class="icon">↑</span> Parent</div>`;linksHtml+=parent?`<div class="nav-link parent-link" onclick="openModal('${parent.code}${parent.polarity}')"><span class="arrow">↑</span><span>${parent.name.substring(0,12)}</span></div>`:`<div class="no-links">Root</div>`;linksHtml+=`</div><div class="modal-links-group"><div class="modal-links-label"><span class="icon">↓</span> Children</div><div class="children-container">`;if(children.length)children.slice(0,6).forEach(c=>{linksHtml+=`<div class="nav-link child-link" onclick="openModal('${c.code}${c.polarity}')"><span class="arrow">↓</span><span>${c.name.substring(0,10)}</span></div>`;});else linksHtml+=`<div class="no-links">Leaf</div>`;if(children.length>6)linksHtml+=`<div class="no-links">+${children.length-6} more</div>`;linksHtml+=`</div></div><div class="modal-links-group"><div class="modal-links-label"><span class="icon">↔</span> Siblings</div><div class="siblings-container">`;if(siblings.length)siblings.slice(0,4).forEach(s=>{linksHtml+=`<div class="nav-link sibling-link" onclick="openModal('${s.code}${s.polarity}')"><span class="arrow">↔</span><span>${s.name.substring(0,10)}</span></div>`;});else linksHtml+=`<div class="no-links">Only child</div>`;linksHtml+=`</div></div><div class="modal-links-group"><div class="modal-links-label"><span class="icon">⟷</span> Opposite</div>`;if(item.oppositeCode)linksHtml+=`<div class="nav-link opposite-link" onclick="switchToOpposite('${item.oppositeCode}')"><span class="arrow">⟷</span><span>${item.opposite}</span></div>`;linksHtml+=`</div>`;document.getElementById('modal-links').innerHTML=`<div class="modal-section-title">Links</div>`+linksHtml;overlay.classList.add('visible');}
+function switchToOpposite(code){const item=dataMap[code];if(!item)return;if(item.polarity!==currentPolarity)togglePolarity();openModal(code);}
+function closeModal(){overlay.classList.remove('visible');}
+overlay.addEventListener('click',(e)=>{if(e.target===overlay)closeModal();});
+document.addEventListener('keydown',(e)=>{if(e.key==='Escape')closeModal();});
+document.addEventListener('click',(e)=>{const node=e.target.closest('.node');if(node)openModal(node.dataset.code);});
+
+renderTree('A');
+renderTree('B');
+    
+
+    // Center viewport after render
+    setTimeout(() => {
+      const vp = document.getElementById('viewport');
+      const cv = document.getElementById('canvas');
+      const scrollX = (cv.scrollWidth - vp.clientWidth) / 2;
+      if (scrollX > 0) vp.scrollLeft = scrollX;
+    }, 100);
+  </script>
+
+</body>
+</html>

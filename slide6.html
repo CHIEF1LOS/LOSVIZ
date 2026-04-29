@@ -1,0 +1,1926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LIFEOS — Values Module</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  /* ═══════════════ LIFEOS NAV SYSTEM ═══════════════ */
+  :root {
+    --bg-deep: #0a0a0f;
+    --bg-card: rgba(15, 15, 25, 0.85);
+    --border-dim: rgba(255, 255, 255, 0.06);
+    --border-hover: rgba(255, 255, 255, 0.15);
+    --text-primary: #e8e8f0;
+    --text-secondary: rgba(255, 255, 255, 0.4);
+    --text-dim: rgba(255, 255, 255, 0.2);
+    --text-micro: rgba(255, 255, 255, 0.14);
+    --accent-core: #7b6ff0;
+    --accent-val: #e06aff;
+  }
+
+  .lifeos-nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 150;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 30px;
+    background: linear-gradient(to bottom, rgba(10, 10, 15, 0.97) 0%, rgba(10, 10, 15, 0.9) 80%, transparent 100%);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border-dim);
+  }
+
+  .lifeos-nav .nav-left {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+
+  .lifeos-nav .nav-back {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    border: 1px solid var(--border-dim);
+    color: var(--text-dim);
+    text-decoration: none;
+    transition: all 0.3s ease;
+  }
+
+  .lifeos-nav .nav-back:hover {
+    color: var(--text-primary);
+    border-color: var(--border-hover);
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .lifeos-nav .nav-back svg { width: 14px; height: 14px; }
+
+  .lifeos-nav .nav-brand {
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: var(--accent-core);
+    text-transform: uppercase;
+  }
+
+  .lifeos-nav .nav-separator { width: 1px; height: 16px; background: var(--border-dim); }
+
+  .lifeos-nav .nav-links { display: flex; gap: 4px; list-style: none; }
+
+  .lifeos-nav .nav-links li a {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 500;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    text-decoration: none;
+    padding: 6px 10px;
+    border-radius: 4px;
+    transition: all 0.3s ease;
+    position: relative;
+  }
+
+  .lifeos-nav .nav-links li a:hover { color: var(--text-secondary); background: rgba(255, 255, 255, 0.03); }
+  .lifeos-nav .nav-links li a.active { color: var(--text-primary); background: rgba(255, 255, 255, 0.04); }
+
+  .lifeos-nav .nav-links li a.active::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 16px;
+    height: 1px;
+    background: var(--accent-core);
+  }
+
+  .lifeos-nav .nav-links li:not(:last-child)::after {
+    content: '›';
+    color: var(--text-micro);
+    font-size: 14px;
+    margin-left: 4px;
+    pointer-events: none;
+  }
+
+  .lifeos-nav .nav-slide {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+  }
+
+  /* ═══════════════ BREADCRUMB ═══════════════ */
+  .lifeos-breadcrumb {
+    position: fixed;
+    top: 52px;
+    left: 30px;
+    z-index: 150;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 0;
+  }
+
+  .lifeos-breadcrumb .breadcrumb-item {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    padding: 4px 10px;
+    border: 1px solid var(--border-dim);
+    border-radius: 4px;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    background: rgba(10, 10, 15, 0.8);
+  }
+
+  .lifeos-breadcrumb .breadcrumb-item:hover { color: var(--text-secondary); border-color: rgba(255, 255, 255, 0.12); }
+  .lifeos-breadcrumb .breadcrumb-chevron { color: var(--text-micro); font-size: 10px; }
+
+  /* ═══════════════ INFO PANEL ═══════════════ */
+  .info-panel {
+    position: fixed;
+    top: 88px;
+    left: 30px;
+    z-index: 140;
+    width: 340px;
+    background: rgba(12, 12, 18, 0.92);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--border-dim);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+
+  .info-panel.collapsed .info-body { max-height: 0; padding: 0 24px; }
+  .info-panel.collapsed .info-toggle svg { transform: rotate(180deg); }
+
+  .info-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border-dim);
+    cursor: pointer;
+  }
+
+  .info-header:hover { background: rgba(255, 255, 255, 0.02); }
+
+  .info-header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .info-tag {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--accent-val);
+    padding: 3px 8px;
+    border: 1px solid rgba(224, 106, 255, 0.2);
+    border-radius: 4px;
+  }
+
+  .info-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 14px;
+    letter-spacing: 3px;
+    color: var(--text-primary);
+  }
+
+  .info-toggle {
+    color: var(--text-dim);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px;
+    transition: all 0.3s ease;
+  }
+
+  .info-toggle:hover { color: var(--text-primary); }
+  .info-toggle svg { width: 16px; height: 16px; transition: transform 0.3s ease; }
+
+  .info-body {
+    padding: 20px 24px;
+    max-height: 500px;
+    overflow-y: auto;
+    transition: all 0.4s ease;
+  }
+
+  .info-section {
+    margin-bottom: 18px;
+  }
+
+  .info-section:last-child { margin-bottom: 0; }
+
+  .info-section-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(224, 106, 255, 0.4);
+    margin-bottom: 6px;
+  }
+
+  .info-section p {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 400;
+    font-size: 13px;
+    line-height: 1.7;
+    color: rgba(255, 255, 255, 0.45);
+  }
+
+  .info-connections {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .info-connection {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--border-dim);
+  }
+
+  .info-connection .conn-arrow {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--accent-val);
+  }
+
+  .info-connection .conn-target {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-secondary);
+  }
+
+  .info-connection .conn-desc {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-left: auto;
+  }
+
+  /* ═══════════════ POLARITY TOGGLE ═══════════════ */
+  /* ═══════════════ POLARITY TOGGLE — RADIAL PILL ═══════════════ */
+  .polarity-toggle {
+    position: fixed;
+    top: 14px;
+    right: 100px;
+    z-index: 150;
+    display: flex;
+    align-items: center;
+    background: rgba(12, 12, 18, 0.92);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--border-dim);
+    border-radius: 30px;
+    padding: 3px;
+    cursor: pointer;
+    width: 200px;
+    height: 36px;
+    position: fixed;
+  }
+
+  .polarity-toggle-track {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+  }
+
+  .polarity-toggle-ball {
+    position: absolute;
+    left: 2px;
+    width: 94px;
+    height: 28px;
+    border-radius: 24px;
+    transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    pointer-events: none;
+  }
+
+  .polarity-toggle-ball.logos-active {
+    left: 2px;
+    background: rgba(52, 211, 153, 0.12);
+    border: 1px solid rgba(52, 211, 153, 0.3);
+    box-shadow: 0 0 16px rgba(52, 211, 153, 0.1), inset 0 0 10px rgba(52, 211, 153, 0.05);
+  }
+
+  .polarity-toggle-ball.chaos-active {
+    left: calc(100% - 96px);
+    background: rgba(239, 68, 68, 0.12);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    box-shadow: 0 0 16px rgba(239, 68, 68, 0.1), inset 0 0 10px rgba(239, 68, 68, 0.05);
+  }
+
+  .polarity-toggle-label {
+    flex: 1;
+    text-align: center;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    z-index: 1;
+    transition: color 0.35s ease;
+    user-select: none;
+    cursor: pointer;
+    padding: 6px 0;
+  }
+
+  .polarity-toggle-label.logos-label {
+    color: rgba(52, 211, 153, 0.3);
+  }
+
+  .polarity-toggle-label.chaos-label {
+    color: rgba(239, 68, 68, 0.3);
+  }
+
+  .polarity-toggle-label.logos-label.active {
+    color: #34d399;
+  }
+
+  .polarity-toggle-label.chaos-label.active {
+    color: #ef4444;
+  }
+
+  /* Tree section transitions */
+  .pyramid-section {
+    transition: opacity 0.4s ease, transform 0.4s ease;
+  }
+
+  .pyramid-section.hidden-tree {
+    display: none !important;
+  }
+
+  /* ═══════════════ ADJUST ORIGINAL STYLES ═══════════════ */
+  /* Push content below fixed nav */
+  .header { top: 52px !important; padding-top: 40px !important; }
+  .pyramid-labels { display: none !important; }
+  .help-text { bottom: 25px !important; }
+  .zoom-controls { bottom: 25px !important; right: 25px !important; }
+  body { background: #0a0a0f !important; }
+
+  /* ═══════════════ ORIGINAL STYLES ═══════════════ */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            background: #0d0d12;
+            min-height: 100vh;
+            color: #e0e0e0;
+            overflow: hidden;
+        }
+
+        /* Fixed Header */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            background: linear-gradient(to bottom, #0d0d12 0%, #0d0d12 70%, transparent 100%);
+            padding: 25px 20px 35px;
+            pointer-events: none;
+        }
+
+        .header > * {
+            pointer-events: auto;
+        }
+
+        h1 {
+            font-family: 'Cinzel', serif;
+            text-align: center;
+            font-size: 2.2rem;
+            font-weight: 600;
+            letter-spacing: 0.3em;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #4a9eff, #e0e0e0, #ff6b6b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            text-align: center;
+            font-style: italic;
+            color: #888;
+            font-size: 1.1rem;
+            letter-spacing: 0.1em;
+        }
+
+        /* Zoom Controls */
+        .zoom-controls {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            background: rgba(20, 20, 28, 0.9);
+            padding: 14px;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .zoom-btn {
+            width: 44px;
+            height: 44px;
+            border: 1px solid rgba(255,255,255,0.2);
+            background: rgba(255,255,255,0.05);
+            color: #e0e0e0;
+            font-size: 1.5rem;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: 'Cinzel', serif;
+        }
+
+        .zoom-btn:hover {
+            background: rgba(255,255,255,0.15);
+            border-color: rgba(255,255,255,0.3);
+        }
+
+        .zoom-level {
+            text-align: center;
+            font-size: 0.8rem;
+            color: #888;
+            padding: 5px 0;
+        }
+
+        .zoom-reset {
+            font-size: 0.75rem;
+            padding: 8px;
+            height: auto;
+        }
+
+        /* Pyramid Labels - Fixed */
+        .pyramid-labels {
+            position: fixed;
+            left: 25px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .pyramid-label {
+            font-family: 'Cinzel', serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+            letter-spacing: 0.15em;
+            padding: 12px 24px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .pyramid-label.logos {
+            background: linear-gradient(90deg, rgba(34, 139, 230, 0.2), rgba(52, 211, 153, 0.2));
+            border: 1px solid rgba(52, 211, 153, 0.4);
+            color: #34d399;
+        }
+
+        .pyramid-label.chaos {
+            background: linear-gradient(90deg, rgba(239, 68, 68, 0.2), rgba(220, 38, 127, 0.2));
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            color: #ef4444;
+        }
+
+        .pyramid-label:hover {
+            transform: scale(1.05);
+        }
+
+        /* Main Viewport */
+        .viewport {
+            width: 100vw;
+            height: 100vh;
+            overflow: auto;
+            cursor: grab;
+        }
+
+        .viewport:active {
+            cursor: grabbing;
+        }
+
+        .canvas {
+            transform-origin: 0 0;
+            transition: transform 0.1s ease-out;
+            padding: 120px 80px 80px;
+            min-width: 100vw;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .pyramids-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 80px;
+            align-items: center;
+        }
+
+        .pyramid-section {
+            text-align: center;
+            display: flex;
+            justify-content: center;
+        }
+
+        .tree-container {
+            position: relative;
+            display: inline-block;
+        }
+
+        .tree-svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .tree-nodes {
+            position: relative;
+            z-index: 2;
+        }
+
+        .node {
+            position: absolute;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .node:hover {
+            transform: scale(1.15);
+            z-index: 100;
+        }
+
+        .node.highlighted {
+            animation: pulse 1.5s ease-in-out 3;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+        }
+
+        .circle {
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 4px;
+            position: relative;
+            box-shadow: 0 6px 30px rgba(0,0,0,0.5);
+            transition: all 0.3s ease;
+        }
+
+        .node:hover .circle {
+            box-shadow: 0 10px 50px rgba(0,0,0,0.7);
+        }
+
+        /* ========== POLARITY A - Level Colors ========== */
+        
+        .polarity-a.level-0 .circle {
+            background: linear-gradient(135deg, #081820 0%, #0a2525 100%);
+            border: 4px solid #1a6060;
+            width: 130px; height: 130px;
+        }
+        .polarity-a.level-0 .circle::before {
+            content: ''; position: absolute; inset: -6px; border-radius: 50%;
+            background: linear-gradient(135deg, #1a5060, #1a6050); z-index: -1; opacity: 0.7;
+        }
+        .polarity-a.level-0 .value-name { font-size: 1.3rem; }
+
+        .polarity-a.level-1 .circle {
+            background: linear-gradient(135deg, #0c2530 0%, #0c3030 100%);
+            border: 3px solid #228080;
+            width: 110px; height: 110px;
+        }
+        .polarity-a.level-1 .circle::before {
+            content: ''; position: absolute; inset: -5px; border-radius: 50%;
+            background: linear-gradient(135deg, #226585, #228065); z-index: -1; opacity: 0.6;
+        }
+        .polarity-a.level-1 .value-name { font-size: 1.1rem; }
+
+        .polarity-a.level-2 .circle {
+            background: linear-gradient(135deg, #123845 0%, #124040 100%);
+            border: 3px solid #2a9090;
+            width: 95px; height: 95px;
+        }
+        .polarity-a.level-2 .circle::before {
+            content: ''; position: absolute; inset: -4px; border-radius: 50%;
+            background: linear-gradient(135deg, #2a80a0, #2aa080); z-index: -1; opacity: 0.55;
+        }
+        .polarity-a.level-2 .value-name { font-size: 0.95rem; }
+
+        .polarity-a.level-3 .circle {
+            background: linear-gradient(135deg, #1a4855 0%, #1a5252 100%);
+            border: 3px solid #35a5a5;
+            width: 80px; height: 80px;
+        }
+        .polarity-a.level-3 .circle::before {
+            content: ''; position: absolute; inset: -3px; border-radius: 50%;
+            background: linear-gradient(135deg, #3595b5, #35b595); z-index: -1; opacity: 0.5;
+        }
+        .polarity-a.level-3 .value-name { font-size: 0.8rem; }
+
+        /* ========== POLARITY B - Level Colors ========== */
+        
+        .polarity-b.level-0 .circle {
+            background: linear-gradient(135deg, #200808 0%, #250a15 100%);
+            border: 4px solid #601a1a;
+            width: 130px; height: 130px;
+        }
+        .polarity-b.level-0 .circle::before {
+            content: ''; position: absolute; inset: -6px; border-radius: 50%;
+            background: linear-gradient(135deg, #601a30, #602a1a); z-index: -1; opacity: 0.7;
+        }
+        .polarity-b.level-0 .value-name { font-size: 1.3rem; }
+
+        .polarity-b.level-1 .circle {
+            background: linear-gradient(135deg, #300c0c 0%, #351018 100%);
+            border: 3px solid #802222;
+            width: 110px; height: 110px;
+        }
+        .polarity-b.level-1 .circle::before {
+            content: ''; position: absolute; inset: -5px; border-radius: 50%;
+            background: linear-gradient(135deg, #802240, #903020); z-index: -1; opacity: 0.6;
+        }
+        .polarity-b.level-1 .value-name { font-size: 1.1rem; }
+
+        .polarity-b.level-2 .circle {
+            background: linear-gradient(135deg, #451212 0%, #4a1525 100%);
+            border: 3px solid #902a2a;
+            width: 95px; height: 95px;
+        }
+        .polarity-b.level-2 .circle::before {
+            content: ''; position: absolute; inset: -4px; border-radius: 50%;
+            background: linear-gradient(135deg, #902a48, #a03828); z-index: -1; opacity: 0.55;
+        }
+        .polarity-b.level-2 .value-name { font-size: 0.95rem; }
+
+        .polarity-b.level-3 .circle {
+            background: linear-gradient(135deg, #551a1a 0%, #5a1d30 100%);
+            border: 3px solid #a53535;
+            width: 80px; height: 80px;
+        }
+        .polarity-b.level-3 .circle::before {
+            content: ''; position: absolute; inset: -3px; border-radius: 50%;
+            background: linear-gradient(135deg, #a53555, #b54535); z-index: -1; opacity: 0.5;
+        }
+        .polarity-b.level-3 .value-name { font-size: 0.8rem; }
+
+        .value-name {
+            font-family: 'Cinzel', serif;
+            font-weight: 600;
+            line-height: 1.1;
+            color: #fff;
+        }
+
+        .params {
+            font-size: 0.55rem;
+            color: rgba(255,255,255,0.4);
+            font-family: 'Cormorant Garamond', serif;
+            margin-top: 2px;
+        }
+
+        .opposite-label {
+            font-size: 0.65rem;
+            color: #555;
+            margin-top: 6px;
+            text-align: center;
+            max-width: 100px;
+            line-height: 1.2;
+            font-style: italic;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            padding: 3px 8px;
+            border-radius: 4px;
+        }
+
+        .opposite-label:hover {
+            background: rgba(255,255,255,0.1);
+            transform: scale(1.1);
+        }
+
+        .polarity-a .opposite-label { color: rgba(239, 68, 68, 0.6); }
+        .polarity-a .opposite-label:hover { color: #ef4444; background: rgba(239, 68, 68, 0.15); }
+        
+        .polarity-b .opposite-label { color: rgba(52, 211, 153, 0.6); }
+        .polarity-b .opposite-label:hover { color: #34d399; background: rgba(52, 211, 153, 0.15); }
+
+        /* Connection lines */
+        .connection-line {
+            fill: none;
+            stroke-width: 2;
+            opacity: 0.4;
+        }
+
+        .pyramid-a .connection-line { stroke: #2a9090; }
+        .pyramid-b .connection-line { stroke: #902a2a; }
+
+        /* ========== OVERLAY / MODAL ========== */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(5, 5, 10, 0.88);
+            backdrop-filter: blur(10px);
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .overlay.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: linear-gradient(135deg, #12121a 0%, #0a0a12 100%);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 0;
+            max-width: 720px;
+            width: 95%;
+            max-height: 90vh;
+            overflow: hidden;
+            transform: scale(0.9) translateY(20px);
+            transition: transform 0.3s ease;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.6);
+        }
+
+        .overlay.visible .modal {
+            transform: scale(1) translateY(0);
+        }
+
+        .modal-header {
+            padding: 22px 28px 18px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            position: relative;
+        }
+
+        .modal-header.polarity-a {
+            background: linear-gradient(135deg, rgba(34, 139, 230, 0.12), rgba(52, 211, 153, 0.12));
+        }
+
+        .modal-header.polarity-b {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.12), rgba(220, 38, 127, 0.12));
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            width: 36px;
+            height: 36px;
+            border: 1px solid rgba(255,255,255,0.15);
+            background: rgba(255,255,255,0.05);
+            color: #888;
+            font-size: 1.2rem;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-close:hover {
+            background: rgba(255,255,255,0.15);
+            color: #fff;
+        }
+
+        .modal-title {
+            font-family: 'Cinzel', serif;
+            font-size: 1.6rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .modal-header.polarity-a .modal-title { color: #34d399; }
+        .modal-header.polarity-b .modal-title { color: #ef4444; }
+
+        .modal-meta {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .modal-tag {
+            font-size: 0.72rem;
+            padding: 4px 10px;
+            border-radius: 20px;
+            background: rgba(255,255,255,0.08);
+            color: #999;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        /* Definition Section (Top) */
+        .modal-definition {
+            padding: 20px 28px;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            background: rgba(0,0,0,0.15);
+        }
+
+        .modal-section-title {
+            font-family: 'Cinzel', serif;
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: #555;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            margin-bottom: 8px;
+        }
+
+        .modal-definition-text {
+            font-size: 1.05rem;
+            line-height: 1.55;
+            color: #ddd;
+        }
+
+        /* Bottom Split: Content + Links */
+        .modal-body {
+            display: flex;
+            max-height: calc(90vh - 200px);
+        }
+
+        /* Content Section (Bottom Left) */
+        .modal-content {
+            flex: 1;
+            padding: 20px 22px 24px 28px;
+            border-right: 1px solid rgba(255,255,255,0.06);
+            overflow-y: auto;
+        }
+
+        .modal-content-text {
+            font-size: 0.95rem;
+            line-height: 1.65;
+            color: #bbb;
+        }
+
+        .modal-content-text p {
+            margin-bottom: 14px;
+        }
+
+        .modal-content-text p:last-child {
+            margin-bottom: 0;
+        }
+
+        /* Links Section (Bottom Right) */
+        .modal-links {
+            width: 230px;
+            padding: 20px 22px;
+            overflow-y: auto;
+            background: rgba(0,0,0,0.1);
+        }
+
+        .modal-links-group {
+            margin-bottom: 18px;
+        }
+
+        .modal-links-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .modal-links-label {
+            font-family: 'Cinzel', serif;
+            font-size: 0.62rem;
+            font-weight: 600;
+            color: #555;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .modal-links-label .icon {
+            font-size: 0.8rem;
+            opacity: 0.6;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 10px;
+            margin: 4px 0;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.82rem;
+            color: #999;
+        }
+
+        .nav-link:hover {
+            background: rgba(255,255,255,0.1);
+            border-color: rgba(255,255,255,0.15);
+            color: #fff;
+        }
+
+        .nav-link .arrow {
+            font-size: 0.75rem;
+            opacity: 0.5;
+        }
+
+        .nav-link .code {
+            font-size: 0.62rem;
+            padding: 2px 5px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 4px;
+            color: #666;
+            font-family: monospace;
+        }
+
+        .modal-header.polarity-a ~ .modal-body .nav-link:hover,
+        .modal-header.polarity-a ~ .modal-definition + .modal-body .nav-link:hover {
+            border-color: rgba(52, 211, 153, 0.3);
+            color: #34d399;
+        }
+
+        .modal-header.polarity-b ~ .modal-body .nav-link:hover,
+        .modal-header.polarity-b ~ .modal-definition + .modal-body .nav-link:hover {
+            border-color: rgba(239, 68, 68, 0.3);
+            color: #ef4444;
+        }
+
+        .nav-link.opposite-link {
+            border-color: rgba(168, 85, 247, 0.2);
+        }
+
+        .nav-link.opposite-link:hover {
+            border-color: rgba(168, 85, 247, 0.4);
+            color: #a855f7;
+        }
+
+        .nav-link.parent-link .arrow { color: #22c55e; }
+        .nav-link.child-link .arrow { color: #3b82f6; }
+        .nav-link.sibling-link .arrow { color: #eab308; }
+
+        .no-links {
+            font-size: 0.78rem;
+            color: #444;
+            font-style: italic;
+            padding: 5px 0;
+        }
+
+        .siblings-container {
+            max-height: 100px;
+            overflow-y: auto;
+        }
+
+        .children-container {
+            max-height: 130px;
+            overflow-y: auto;
+        }
+
+        /* Icon Gallery in Content */
+        .icon-gallery {
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .icon-gallery-title {
+            font-family: 'Cinzel', serif;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #555;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 12px;
+        }
+
+        .icon-scroll {
+            display: flex;
+            gap: 12px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+            scroll-snap-type: x mandatory;
+        }
+
+        .icon-scroll::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .icon-scroll::-webkit-scrollbar-track {
+            background: rgba(255,255,255,0.05);
+            border-radius: 3px;
+        }
+
+        .icon-scroll::-webkit-scrollbar-thumb {
+            background: rgba(52, 211, 153, 0.3);
+            border-radius: 3px;
+        }
+
+        .icon-scroll::-webkit-scrollbar-thumb:hover {
+            background: rgba(52, 211, 153, 0.5);
+        }
+
+        .icon-item {
+            flex-shrink: 0;
+            scroll-snap-align: start;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .icon-item:hover {
+            transform: scale(1.05);
+        }
+
+        .icon-item img {
+            height: 140px;
+            width: auto;
+            border-radius: 8px;
+            border: 2px solid rgba(52, 211, 153, 0.3);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+        }
+
+        .icon-item:hover img {
+            border-color: rgba(52, 211, 153, 0.6);
+        }
+
+        .icon-caption {
+            font-size: 0.65rem;
+            color: #777;
+            text-align: center;
+            margin-top: 6px;
+            max-width: 120px;
+            line-height: 1.2;
+        }
+
+        /* Lightbox for full image view */
+        .lightbox {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.95);
+            z-index: 300;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .lightbox.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .lightbox img {
+            max-width: 90vw;
+            max-height: 90vh;
+            border-radius: 8px;
+            box-shadow: 0 10px 50px rgba(0,0,0,0.5);
+        }
+
+        .lightbox-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 44px;
+            height: 44px;
+            border: 1px solid rgba(255,255,255,0.2);
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            font-size: 1.5rem;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .lightbox-close:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .lightbox-caption {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #ccc;
+            font-size: 0.9rem;
+            text-align: center;
+            max-width: 80%;
+        }
+
+        /* Help Text */
+        .help-text {
+            position: fixed;
+            bottom: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 100;
+            font-size: 0.75rem;
+            color: #555;
+            background: rgba(15,15,20,0.9);
+            padding: 10px 20px;
+            border-radius: 25px;
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+    
+</style>
+</head>
+<body>
+
+  <!-- ═══ LIFEOS NAVIGATION ═══ -->
+  <nav class="lifeos-nav">
+    <div class="nav-left">
+      <a href="slide5.html" class="nav-back" title="Back">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M19 12H5M12 19l-7-7 7-7"/>
+        </svg>
+      </a>
+      <div class="nav-brand">LIFEOS</div>
+      <div class="nav-separator"></div>
+      <ul class="nav-links">
+        <li><a href="slide1.html">Overview</a></li>
+        <li><a href="slide2.html">Functions</a></li>
+        <li><a href="slide3.html">Group</a></li>
+        <li><a href="slide4.html">System</a></li>
+        <li><a href="slide5.html">Subsystem</a></li>
+        <li><a href="#" class="active">Module</a></li>
+        <li><a href="#">Submodule</a></li>
+      </ul>
+    </div>
+    <div class="nav-slide">06 / 06</div>
+  </nav>
+
+  <!-- ═══ BREADCRUMB ═══ -->
+  <div class="lifeos-breadcrumb">
+    <a class="breadcrumb-item" href="slide1.html">LIFEOS</a>
+    <span class="breadcrumb-chevron">›</span>
+    <a class="breadcrumb-item" href="slide2.html">FOB</a>
+    <span class="breadcrumb-chevron">›</span>
+    <a class="breadcrumb-item" href="slide3.html">FG</a>
+    <span class="breadcrumb-chevron">›</span>
+    <a class="breadcrumb-item" href="slide4.html">FGB</a>
+    <span class="breadcrumb-chevron">›</span>
+    <a class="breadcrumb-item" href="slide5.html">FGB-CHR</a>
+    <span class="breadcrumb-chevron">›</span>
+    <a class="breadcrumb-item" href="#">VAL</a>
+  </div>
+
+  <!-- ═══ INFO PANEL ═══ -->
+  <div class="info-panel" id="info-panel">
+    <div class="info-header" onclick="toggleInfo()">
+      <div class="info-header-left">
+        <span class="info-tag">MODULE</span>
+        <span class="info-title">VALUES</span>
+      </div>
+      <button class="info-toggle">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M18 15l-6-6-6 6"/>
+        </svg>
+      </button>
+    </div>
+    <div class="info-body">
+      <div class="info-section">
+        <div class="info-section-label">Definition</div>
+        <p>The hierarchical system of what matters most — a structured ordering from the transcendent (God, Logos) through transcendentals (Truth, Beauty, Goodness) down to applied categories. Values provide the gravitational center that orients all other character modules and life decisions.</p>
+      </div>
+      <div class="info-section">
+        <div class="info-section-label">How It Works</div>
+        <p>Values are organized as a dual-polarity tree — Logos (order, meaning) and Chaos (disorder, entropy) — with each positive value paired against its shadow opposite. Orthodox Christian icons serve as visual anchors, and daily prayer practices ground each value through multi-sensory engagement.</p>
+      </div>
+      <div class="info-section">
+        <div class="info-section-label">Cross-Module Influence</div>
+        <div class="info-connections">
+          <div class="info-connection">
+            <span class="conn-arrow">→</span>
+            <span class="conn-target">Beliefs</span>
+            <span class="conn-desc">Shapes worldview</span>
+          </div>
+          <div class="info-connection">
+            <span class="conn-arrow">→</span>
+            <span class="conn-target">Archetypes</span>
+            <span class="conn-desc">Guides development</span>
+          </div>
+          <div class="info-connection">
+            <span class="conn-arrow">→</span>
+            <span class="conn-target">Identity</span>
+            <span class="conn-desc">Defines who you are</span>
+          </div>
+          <div class="info-connection">
+            <span class="conn-arrow">→</span>
+            <span class="conn-target">Standards</span>
+            <span class="conn-desc">Sets behavioral rules</span>
+          </div>
+          <div class="info-connection">
+            <span class="conn-arrow">→</span>
+            <span class="conn-target">Priorities</span>
+            <span class="conn-desc">Weights allocation</span>
+          </div>
+          <div class="info-connection">
+            <span class="conn-arrow">→</span>
+            <span class="conn-target">Attributes</span>
+            <span class="conn-desc">Informs GOB profiles</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ ORIGINAL VALUES VISUALIZATION ═══ -->
+<!-- Fixed Header -->
+    <div class="header">
+        <h1>LIFEOS VALUES HIERARCHY</h1>
+        <p class="subtitle">The Compass — FGB-CHR Core · 16 Values</p>
+    </div>
+
+    <!-- Fixed Pyramid Labels -->
+    <div class="pyramid-labels">
+        <div class="pyramid-label logos" onclick="scrollToTree('a')">✦ LOGOS</div>
+        <div class="pyramid-label chaos" onclick="scrollToTree('b')">✧ CHAOS</div>
+    </div>
+
+    <!-- Zoom Controls -->
+    <div class="zoom-controls">
+        <button class="zoom-btn" onclick="zoomIn()">+</button>
+        <div class="zoom-level" id="zoom-level">100%</div>
+        <button class="zoom-btn" onclick="zoomOut()">−</button>
+        <button class="zoom-btn zoom-reset" onclick="resetZoom()">Reset</button>
+    </div>
+
+    <!-- Main Viewport -->
+    <div class="viewport" id="viewport">
+        <div class="canvas" id="canvas">
+            <div class="pyramids-wrapper">
+                <div class="pyramid-section pyramid-a" id="tree-section-a">
+                    <div class="tree-container" id="tree-a"></div>
+                </div>
+
+                <div class="pyramid-section pyramid-b" id="tree-section-b">
+                    <div class="tree-container" id="tree-b"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Polarity Toggle -->
+    <div class="polarity-toggle" id="polarity-toggle">
+      <div class="polarity-toggle-track">
+        <div class="polarity-toggle-ball logos-active" id="toggle-ball"></div>
+        <div class="polarity-toggle-label logos-label active" id="label-logos" onclick="switchPolarity('a')">✦ LOGOS</div>
+        <div class="polarity-toggle-label chaos-label" id="label-chaos" onclick="switchPolarity('b')">✧ CHAOS</div>
+      </div>
+    </div>
+
+    <!-- Help Text -->
+    <div class="help-text">Ctrl+Scroll to zoom · Drag to pan · Click values for details</div>
+
+    <!-- Lightbox for icons -->
+    <div class="lightbox" id="lightbox">
+        <button class="lightbox-close" onclick="closeLightbox()">×</button>
+        <img id="lightbox-img" src="" alt="">
+        <div class="lightbox-caption" id="lightbox-caption"></div>
+    </div>
+
+    <!-- Value Detail Overlay -->
+    <div class="overlay" id="overlay">
+        <div class="modal">
+            <div class="modal-header" id="modal-header">
+                <button class="modal-close" onclick="closeModal()">×</button>
+                <div class="modal-title" id="modal-title">Value Name</div>
+                <div class="modal-meta" id="modal-meta"></div>
+            </div>
+            <div class="modal-definition" id="modal-definition">
+                <div class="modal-section-title">Definition</div>
+                <div class="modal-definition-text" id="modal-definition-text"></div>
+            </div>
+            <div class="modal-body">
+                <div class="modal-content" id="modal-content">
+                    <div class="modal-section-title">Content</div>
+                    <div class="modal-content-text" id="modal-content-text"></div>
+                </div>
+                <div class="modal-links" id="modal-links">
+                    <div class="modal-section-title">Links</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+  <script>
+    // Info panel toggle
+    function toggleInfo() {
+      document.getElementById('info-panel').classList.toggle('collapsed');
+    }
+
+    // Polarity switch
+    function switchPolarity(polarity) {
+      const sectionA = document.getElementById('tree-section-a');
+      const sectionB = document.getElementById('tree-section-b');
+      const ball = document.getElementById('toggle-ball');
+      const labelLogos = document.getElementById('label-logos');
+      const labelChaos = document.getElementById('label-chaos');
+
+      if (polarity === 'a') {
+        sectionA.classList.remove('hidden-tree');
+        sectionB.classList.add('hidden-tree');
+        ball.className = 'polarity-toggle-ball logos-active';
+        labelLogos.classList.add('active');
+        labelChaos.classList.remove('active');
+      } else {
+        sectionA.classList.add('hidden-tree');
+        sectionB.classList.remove('hidden-tree');
+        ball.className = 'polarity-toggle-ball chaos-active';
+        labelLogos.classList.remove('active');
+        labelChaos.classList.add('active');
+      }
+
+      // Center viewport on tree
+      const vp = document.getElementById('viewport');
+      const cv = document.getElementById('canvas');
+      vp.scrollTop = 0;
+      setTimeout(() => {
+        const scrollX = (cv.scrollWidth - vp.clientWidth) / 2;
+        if (scrollX > 0) vp.scrollLeft = scrollX;
+        else vp.scrollLeft = 0;
+      }, 50);
+    }
+
+    // Original values script
+
+        // CORE VALUES DATA - 16 values (8 pairs)
+        const valuesData = [
+            // ===== A POLARITY =====
+            { code: "000", polarity: "A", name: "God", opposite: "Void", oppositeCode: "000B", type: "root", parent: null, 
+              definition: "The ultimate ground of being. The highest principle that organizes all existence, consciousness, and value.",
+              secondary: "As a value: Orienting life toward transcendent meaning, recognizing something greater than oneself." },
+            
+            { code: "010", polarity: "A", name: "Logos", opposite: "Chaos", oppositeCode: "010B", type: "principle", parent: "000A", 
+              definition: "Divine order, reason, and the organizing principle. The Word that transforms chaos into cosmos.",
+              secondary: "As a value: Commitment to bringing order, meaning, and structure to life through reason." },
+            
+            { code: "100", polarity: "A", name: "Truth", opposite: "Falsehood", oppositeCode: "100B", type: "transcendental", parent: "010A", 
+              definition: "The pursuit and embodiment of reality as it actually is, not as one wishes it to be.",
+              secondary: "As a value: Unwavering commitment to seeing and speaking reality clearly." },
+            
+            { code: "200", polarity: "A", name: "Beauty", opposite: "Ugliness", oppositeCode: "200B", type: "transcendental", parent: "010A", 
+              definition: "Perfect form and order. Aesthetic harmony. Excellence in execution and design.",
+              secondary: "As a value: Dedication to creating excellence and aesthetic quality in all endeavors." },
+            
+            { code: "300", polarity: "A", name: "Goodness", opposite: "Evil", oppositeCode: "300B", type: "transcendental", parent: "010A", 
+              definition: "Care for others and world. Harmony and right relationship. Creating conditions for flourishing.",
+              secondary: "As a value: Active commitment to others' wellbeing and creating positive impact." },
+            
+            { code: "140", polarity: "A", name: "Self", opposite: "Self-Deception", oppositeCode: "140B", type: "category", parent: "100A", 
+              definition: "Authentic being. Knowing and being true to oneself. Integration of all aspects.",
+              secondary: "As a value: Commitment to self-knowledge, authenticity, and integration." },
+            
+            { code: "210", polarity: "A", name: "Triumph", opposite: "Defeat", oppositeCode: "210B", type: "category", parent: "200A", 
+              definition: "Victory over challenges. Achieving the impossible through discipline and strategic action.",
+              secondary: "As a value: Orientation toward winning and overcoming obstacles through sustained effort." },
+            
+            { code: "310", polarity: "A", name: "Heaven", opposite: "Hell", oppositeCode: "310B", type: "category", parent: "300A", 
+              definition: "Building heaven on earth. Creating conditions for maximum flourishing across generations.",
+              secondary: "As a value: Commitment to creating lasting positive conditions for human thriving." },
+
+            // ===== B POLARITY =====
+            { code: "000", polarity: "B", name: "Void", opposite: "God", oppositeCode: "000A", type: "root", parent: null, 
+              definition: "Absolute nothingness, absence of being, meaning, or existence.",
+              secondary: "As anti-value: Dissolution of all meaning into emptiness." },
+            
+            { code: "010", polarity: "B", name: "Chaos", opposite: "Logos", oppositeCode: "010A", type: "principle", parent: "000B", 
+              definition: "Undifferentiated potential, disorder, the unknown.",
+              secondary: "As anti-value: Surrendering to entropy, refusing to impose meaning." },
+            
+            { code: "100", polarity: "B", name: "Falsehood", opposite: "Truth", oppositeCode: "100A", type: "transcendental", parent: "010B", 
+              definition: "Deception, lies, misrepresentation of reality.",
+              secondary: "As anti-value: Willingness to distort reality for convenience." },
+            
+            { code: "200", polarity: "B", name: "Ugliness", opposite: "Beauty", oppositeCode: "200A", type: "transcendental", parent: "010B", 
+              definition: "Disorder, poor form, aesthetic failure, mediocrity.",
+              secondary: "As anti-value: Acceptance of disorder and aesthetic degradation." },
+            
+            { code: "300", polarity: "B", name: "Evil", opposite: "Goodness", oppositeCode: "300A", type: "transcendental", parent: "010B", 
+              definition: "Malevolence, harm to others, destruction of flourishing.",
+              secondary: "As anti-value: Willingness to harm others, indifference to suffering." },
+            
+            { code: "140", polarity: "B", name: "Self-Deception", opposite: "Self", oppositeCode: "140A", type: "category", parent: "100B", 
+              definition: "Inauthenticity, performing false self, disconnection from true nature.",
+              secondary: "As anti-value: Living as a persona, hiding from self-knowledge." },
+            
+            { code: "210", polarity: "B", name: "Defeat", opposite: "Triumph", oppositeCode: "210A", type: "category", parent: "200B", 
+              definition: "Surrender to difficulty, acceptance of failure, giving up.",
+              secondary: "As anti-value: Resignation to failure, unwillingness to struggle." },
+            
+            { code: "310", polarity: "B", name: "Hell", opposite: "Heaven", oppositeCode: "310A", type: "category", parent: "300B", 
+              definition: "Creating suffering and chaos, destroying conditions for flourishing.",
+              secondary: "As anti-value: Actions that create widespread suffering." },
+        ];
+
+        // Create lookup map
+        const valuesMap = {};
+        valuesData.forEach(v => { valuesMap[v.code + v.polarity] = v; });
+
+        // Icon data for A polarity values
+        const valueIcons = {
+            "000A": [
+                { src: "Value Icons/L0_God_Ancient_of_Days__William_Blake_.jpg", caption: "Ancient of Days (William Blake)" },
+                { src: "Value Icons/L0_God_Ancient_of_Days__Urbisi__Georgia_.jpg", caption: "Ancient of Days (Urbisi, Georgia)" }
+            ],
+            "010A": [
+                { src: "Value Icons/L01_Logos_Christ_Pantocrator.jpg", caption: "Christ Pantocrator" },
+                { src: "Value Icons/L01_Logos_The_Divine_Architect.jpg", caption: "Christ the Divine Architect" }
+            ],
+            "100A": [
+                { src: "Value Icons/L2_1_Truth_-_Saint_Gabriel.jpg", caption: "Archangel Gabriel" }
+            ],
+            "200A": [
+                { src: "Value Icons/L1_2_Beauty_Anasthasis.jpg", caption: "Anastasis (The Resurrection)" }
+            ],
+            "300A": [
+                { src: "Value Icons/L1_3_Goodness_Hospitality_of_Abraham.jpg", caption: "Hospitality of Abraham (Holy Trinity)" }
+            ],
+            "140A": [
+                { src: "Value Icons/L2_1_Self.jpeg", caption: "The Transfiguration" }
+            ],
+            "210A": [
+                { src: "Value Icons/L2_2_Triumph_Saint_George.jpg", caption: "Saint George and the Dragon" }
+            ],
+            "310A": [
+                { src: "Value Icons/L1_3_Heaven-_New_Jerusalem.jpg", caption: "New Jerusalem" },
+                { src: "Value Icons/L1_3_Heaven_-_New_Jerusalem_2.jpg", caption: "Heavenly Jerusalem" }
+            ]
+        };
+
+        // Extended content descriptions
+        const contentDescriptions = {
+            "000A": "<p><strong>What it means:</strong> God represents the ultimate organizing principle of reality—the transcendent ground from which all meaning, value, and order derive. It is the highest point in the hierarchy toward which all values orient.</p><p><strong>How it manifests:</strong> Living toward God means orienting life around transcendent meaning rather than mere survival or pleasure. It manifests as reverence, humility before what is greater, and commitment to serving purposes beyond oneself.</p><p><strong>In practice:</strong> Regular contemplation of ultimate questions, alignment of daily choices with transcendent values, recognition that individual life participates in something larger.</p>",
+            
+            "000B": "<p><strong>What it means:</strong> Void represents absolute nothingness—the complete absence of being, meaning, structure, and value. It is the anti-principle that dissolves all order into entropy.</p><p><strong>How it manifests:</strong> Movement toward Void appears as nihilism, meaninglessness, and the dissolution of all organizing principles. Life loses direction and collapses into chaos or apathy.</p><p><strong>Warning signs:</strong> Persistent sense that nothing matters, inability to commit to anything, erosion of all standards and distinctions.</p>",
+            
+            "010A": "<p><strong>What it means:</strong> Logos is divine reason and order—the Word that speaks cosmos into being from chaos. It represents the principle of intelligibility, meaning, and structure that makes reality comprehensible and navigable.</p><p><strong>How it manifests:</strong> Commitment to Logos means bringing order to disorder, meaning to confusion, and structure to chaos through reason and intentional action. It's the architect's orientation toward building.</p><p><strong>In practice:</strong> Creating systems, establishing clarity, articulating vision, transforming potential into actuality through disciplined thought and action.</p>",
+            
+            "010B": "<p><strong>What it means:</strong> Chaos is undifferentiated potential—the formless void before creation, the unknown territory beyond all maps. It contains possibility but also dissolution.</p><p><strong>How it manifests:</strong> Surrendering to Chaos means abandoning the effort to create order, allowing entropy to dissolve structures, and refusing to impose meaning on experience.</p><p><strong>Warning signs:</strong> Resistance to all structure, romanticization of disorder, inability to maintain commitments or systems.</p>",
+            
+            "100A": "<p><strong>What it means:</strong> Truth is reality as it actually is—not as we wish it to be, fear it to be, or are told it is. It is the correspondence between perception/statement and actuality.</p><p><strong>How it manifests:</strong> Commitment to Truth means relentless pursuit of accurate perception and honest expression, regardless of comfort or convenience. It requires courage to see and say what is real.</p><p><strong>In practice:</strong> Seeking disconfirming evidence, questioning assumptions, speaking honestly even when difficult, calibrating beliefs to evidence.</p>",
+            
+            "100B": "<p><strong>What it means:</strong> Falsehood is the distortion or denial of reality—lies, delusions, and misrepresentations that create false maps of the territory.</p><p><strong>How it manifests:</strong> Falsehood appears as willful blindness, convenient lies, and systematic distortion of reality for comfort or manipulation.</p><p><strong>Warning signs:</strong> Avoiding uncomfortable information, lying to self or others, preferring comfortable illusions to difficult truths.</p>",
+            
+            "200A": "<p><strong>What it means:</strong> Beauty is perfect form, aesthetic harmony, and excellence in execution. It represents the transcendental quality of things well-made, well-ordered, and well-proportioned.</p><p><strong>How it manifests:</strong> Commitment to Beauty means pursuing excellence and aesthetic quality in all endeavors—not mere functionality but the elevation of form to its highest expression.</p><p><strong>In practice:</strong> Craftsmanship in work, attention to aesthetic detail, pursuit of mastery, creating things worthy of admiration.</p>",
+            
+            "200B": "<p><strong>What it means:</strong> Ugliness is disorder, poor form, aesthetic failure—the degradation of potential into mediocrity or worse.</p><p><strong>How it manifests:</strong> Ugliness appears as carelessness, acceptance of poor quality, and failure to elevate work beyond mere adequacy.</p><p><strong>Warning signs:</strong> 'Good enough' mentality, aesthetic blindness, tolerance for degraded environments and outputs.</p>",
+            
+            "300A": "<p><strong>What it means:</strong> Goodness is active care for flourishing—the moral dimension of reality that concerns right relationship, harmony, and the wellbeing of self and others.</p><p><strong>How it manifests:</strong> Commitment to Goodness means orienting action toward positive impact, considering effects on others, and creating conditions for flourishing.</p><p><strong>In practice:</strong> Ethical reflection before action, service to others, building systems that support human thriving, compassionate engagement.</p>",
+            
+            "300B": "<p><strong>What it means:</strong> Evil is malevolence, harm, and the destruction of flourishing—active or passive contribution to suffering and degradation.</p><p><strong>How it manifests:</strong> Evil appears as willingness to harm, indifference to suffering, and actions that destroy conditions for flourishing.</p><p><strong>Warning signs:</strong> Callousness, cruelty, exploitation, pleasure in others' pain, systematic disregard for wellbeing.</p>",
+            
+            "140A": "<p><strong>What it means:</strong> Self represents authentic being—knowing and living from one's true nature rather than a constructed persona. It is the integration of all aspects into coherent identity.</p><p><strong>How it manifests:</strong> Commitment to Self means investing in self-knowledge, living authentically rather than performing, and integrating shadow aspects rather than denying them.</p><p><strong>In practice:</strong> Regular introspection, honest self-assessment, alignment between inner experience and outer expression, shadow work and integration.</p>",
+            
+            "140B": "<p><strong>What it means:</strong> Self-Deception is living from a false self—a constructed persona that hides one's true nature from self and others. It is disconnection from authentic being.</p><p><strong>How it manifests:</strong> Self-Deception appears as performance of identity rather than authentic expression, avoidance of self-knowledge, and projection of disowned aspects onto others.</p><p><strong>Warning signs:</strong> Feeling like an impostor, being different people in different contexts, strong emotional reactions to feedback about self.</p>",
+            
+            "210A": "<p><strong>What it means:</strong> Triumph is victory over challenges—achieving what seemed impossible through disciplined effort, strategic thinking, and sustained action. It integrates achievement with the beauty of overcoming.</p><p><strong>How it manifests:</strong> Triumph orientation means approaching life as a series of challenges to be conquered rather than endured, with deep satisfaction in overcoming obstacles.</p><p><strong>In practice:</strong> Setting ambitious goals, persisting through difficulty, celebrating victories, learning from defeats to achieve future triumphs.</p>",
+            
+            "210B": "<p><strong>What it means:</strong> Defeat is surrender to difficulty—acceptance of failure as final rather than as feedback, giving up on challenges that could be overcome.</p><p><strong>How it manifests:</strong> Defeat orientation means expecting to lose, avoiding challenges, and accepting limitation as permanent rather than temporary.</p><p><strong>Warning signs:</strong> Learned helplessness, premature resignation, avoiding all risk, defining self by failures.</p>",
+            
+            "310A": "<p><strong>What it means:</strong> Heaven represents the creation of optimal conditions for flourishing—building systems, environments, and relationships that enable human thriving across generations.</p><p><strong>How it manifests:</strong> Commitment to Heaven means working toward lasting positive impact, considering long-term consequences, and building rather than merely consuming.</p><p><strong>In practice:</strong> Creating value that outlasts you, investing in future generations, building institutions and systems that serve human flourishing.</p>",
+            
+            "310B": "<p><strong>What it means:</strong> Hell is the creation of suffering—actions and systems that destroy conditions for flourishing and generate persistent pain for self and others.</p><p><strong>How it manifests:</strong> Hell appears as short-term extraction at the expense of long-term flourishing, creating environments of fear and suffering, destroying what enables human thriving.</p><p><strong>Warning signs:</strong> Leaving destruction in one's wake, extractive relationships, creating systems that harm those within them.</p>",
+        };
+
+        function getContentDescription(item) {
+            const key = item.code + item.polarity;
+            if (contentDescriptions[key]) return contentDescriptions[key];
+            
+            const isPositive = item.polarity === 'A';
+            if (isPositive) {
+                return `<p><strong>What it means:</strong> ${item.name} represents ${item.definition.toLowerCase()}</p><p><strong>As a value:</strong> ${item.secondary}</p><p><strong>In practice:</strong> Cultivating ${item.name.toLowerCase()} requires intentional attention and consistent practice.</p>`;
+            } else {
+                return `<p><strong>What it means:</strong> ${item.name} represents ${item.definition.toLowerCase()}</p><p><strong>As an anti-value:</strong> ${item.secondary}</p><p><strong>Warning signs:</strong> Watch for tendencies toward ${item.name.toLowerCase()} in thought patterns and behaviors.</p>`;
+            }
+        }
+
+        // Build tree structure
+        function buildTree(polarity) {
+            const items = valuesData.filter(v => v.polarity === polarity);
+            const map = {};
+            items.forEach(v => { map[v.code + v.polarity] = { ...v, children: [] }; });
+            items.forEach(v => {
+                if (v.parent && map[v.parent]) {
+                    map[v.parent].children.push(map[v.code + v.polarity]);
+                }
+            });
+            return map['000' + polarity];
+        }
+
+        // Node sizes per level (larger for this simplified version)
+        const nodeSizes = [130, 110, 95, 80];
+        const hGaps = [60, 50, 40, 30];
+        const vGaps = [160, 140, 120, 100];
+
+        function calcWidth(node, level) {
+            const nodeWidth = nodeSizes[Math.min(level, 3)];
+            const gap = hGaps[Math.min(level, 3)];
+            if (!node.children || node.children.length === 0) return nodeWidth + 20;
+            let totalChildWidth = 0;
+            node.children.forEach(child => { totalChildWidth += calcWidth(child, level + 1); });
+            totalChildWidth += (node.children.length - 1) * gap;
+            return Math.max(nodeWidth + 20, totalChildWidth);
+        }
+
+        function positionNodes(node, level, x, y, positions, parentPos) {
+            const vGap = vGaps[Math.min(level, 3)];
+            const hGap = hGaps[Math.min(level, 3)];
+            positions.push({ node, x, y, level, parentPos });
+            if (node.children && node.children.length > 0) {
+                const childWidths = node.children.map(c => calcWidth(c, level + 1));
+                const totalWidth = childWidths.reduce((a, b) => a + b, 0) + (node.children.length - 1) * hGap;
+                let currentX = x - totalWidth / 2;
+                node.children.forEach((child, i) => {
+                    const childWidth = childWidths[i];
+                    const childX = currentX + childWidth / 2;
+                    positionNodes(child, level + 1, childX, y + vGap, positions, { x, y, level });
+                    currentX += childWidth + hGap;
+                });
+            }
+        }
+
+        function renderTree(polarity) {
+            const containerId = `tree-${polarity.toLowerCase()}`;
+            const container = document.getElementById(containerId);
+            const root = buildTree(polarity);
+            if (!root) return;
+            
+            const positions = [];
+            const totalWidth = calcWidth(root, 0);
+            positionNodes(root, 0, totalWidth / 2, 80, positions, null);
+            
+            let minX = Infinity, maxX = -Infinity, maxY = 0;
+            positions.forEach(p => {
+                const r = nodeSizes[Math.min(p.level, 3)] / 2;
+                minX = Math.min(minX, p.x - r - 10);
+                maxX = Math.max(maxX, p.x + r + 10);
+                maxY = Math.max(maxY, p.y + r + 40);
+            });
+            
+            const width = maxX - minX + 30;
+            const height = maxY + 30;
+            const offsetX = -minX + 15;
+            
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svg.setAttribute('class', 'tree-svg');
+            svg.setAttribute('width', width);
+            svg.setAttribute('height', height);
+            
+            const nodesDiv = document.createElement('div');
+            nodesDiv.className = 'tree-nodes';
+            nodesDiv.style.width = width + 'px';
+            nodesDiv.style.height = height + 'px';
+            nodesDiv.style.position = 'relative';
+            
+            positions.forEach(p => {
+                const px = p.x + offsetX;
+                const nodeSize = nodeSizes[Math.min(p.level, 3)];
+                
+                if (p.parentPos) {
+                    const parentX = p.parentPos.x + offsetX;
+                    const parentSize = nodeSizes[Math.min(p.parentPos.level, 3)];
+                    const line = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                    const startY = p.parentPos.y + parentSize / 2;
+                    const endY = p.y - nodeSize / 2;
+                    const midY = (startY + endY) / 2;
+                    const d = `M ${parentX} ${startY} C ${parentX} ${midY}, ${px} ${midY}, ${px} ${endY}`;
+                    line.setAttribute('d', d);
+                    line.setAttribute('class', 'connection-line');
+                    svg.appendChild(line);
+                }
+                
+                const nodeEl = document.createElement('div');
+                nodeEl.className = `node polarity-${polarity.toLowerCase()} level-${p.level}`;
+                nodeEl.id = `node-${p.node.code}${p.node.polarity}`;
+                nodeEl.style.left = (px - nodeSize / 2) + 'px';
+                nodeEl.style.top = (p.y - nodeSize / 2) + 'px';
+                nodeEl.dataset.code = p.node.code + p.node.polarity;
+                nodeEl.dataset.oppositeCode = p.node.oppositeCode;
+                
+                nodeEl.innerHTML = `
+                    <div class="circle">
+                        <span class="value-name">${p.node.name}</span>
+                        <span class="params">${p.node.code}${p.node.polarity}</span>
+                    </div>
+                    <span class="opposite-label" data-target="${p.node.oppositeCode}">⟷ ${p.node.opposite}</span>
+                `;
+                
+                nodesDiv.appendChild(nodeEl);
+            });
+            
+            container.style.width = width + 'px';
+            container.style.height = height + 'px';
+            container.appendChild(svg);
+            container.appendChild(nodesDiv);
+        }
+
+        // ========== ZOOM ==========
+        let currentZoom = 1;
+        const minZoom = 0.4;
+        const maxZoom = 2;
+        const zoomStep = 0.15;
+        const canvas = document.getElementById('canvas');
+        const viewport = document.getElementById('viewport');
+
+        function updateZoom() {
+            canvas.style.transform = `scale(${currentZoom})`;
+            document.getElementById('zoom-level').textContent = Math.round(currentZoom * 100) + '%';
+        }
+
+        function zoomIn() { currentZoom = Math.min(maxZoom, currentZoom + zoomStep); updateZoom(); }
+        function zoomOut() { currentZoom = Math.max(minZoom, currentZoom - zoomStep); updateZoom(); }
+        function resetZoom() { currentZoom = 1; updateZoom(); }
+
+        viewport.addEventListener('wheel', (e) => {
+            if (e.ctrlKey || e.metaKey) {
+                e.preventDefault();
+                if (e.deltaY < 0) zoomIn(); else zoomOut();
+            }
+        }, { passive: false });
+
+        // ========== DRAG ==========
+        let isDragging = false;
+        let startX, startY, scrollLeft, scrollTop;
+
+        viewport.addEventListener('mousedown', (e) => {
+            if (e.target.closest('.node') || e.target.closest('.opposite-label')) return;
+            isDragging = true;
+            startX = e.pageX - viewport.offsetLeft;
+            startY = e.pageY - viewport.offsetTop;
+            scrollLeft = viewport.scrollLeft;
+            scrollTop = viewport.scrollTop;
+        });
+
+        viewport.addEventListener('mouseleave', () => { isDragging = false; });
+        viewport.addEventListener('mouseup', () => { isDragging = false; });
+        viewport.addEventListener('mousemove', (e) => {
+            if (!isDragging) return;
+            e.preventDefault();
+            viewport.scrollLeft = scrollLeft - (e.pageX - viewport.offsetLeft - startX);
+            viewport.scrollTop = scrollTop - (e.pageY - viewport.offsetTop - startY);
+        });
+
+        // ========== SCROLL TO TREE ==========
+        function scrollToTree(polarity) {
+            const section = document.getElementById(`tree-section-${polarity}`);
+            section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // ========== NAVIGATE TO OPPOSITE ==========
+        function navigateToOpposite(targetCode) {
+            const targetNode = document.getElementById(`node-${targetCode}`);
+            if (targetNode) {
+                document.querySelectorAll('.node.highlighted').forEach(n => n.classList.remove('highlighted'));
+                targetNode.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+                setTimeout(() => { targetNode.classList.add('highlighted'); }, 500);
+                setTimeout(() => { targetNode.classList.remove('highlighted'); }, 5000);
+            }
+        }
+
+        // ========== MODAL ==========
+        const overlay = document.getElementById('overlay');
+        const modalHeader = document.getElementById('modal-header');
+        const modalTitle = document.getElementById('modal-title');
+        const modalMeta = document.getElementById('modal-meta');
+        const modalDefinitionText = document.getElementById('modal-definition-text');
+        const modalContentText = document.getElementById('modal-content-text');
+        const modalLinks = document.getElementById('modal-links');
+
+        function getSiblings(item) {
+            if (!item.parent) return [];
+            return valuesData.filter(v => 
+                v.parent === item.parent && 
+                (v.code + v.polarity) !== (item.code + item.polarity)
+            );
+        }
+
+        function getChildren(item) {
+            const key = item.code + item.polarity;
+            return valuesData.filter(v => v.parent === key);
+        }
+
+        function getParent(item) {
+            if (!item.parent) return null;
+            return valuesMap[item.parent];
+        }
+
+        function getLevel(code) {
+            if (code === '000') return 0;
+            if (code === '010') return 1;
+            if (code.length === 3 && code[1] === '0' && code[2] === '0') return 2;
+            return 3;
+        }
+
+        function openModal(code) {
+            const value = valuesMap[code];
+            if (!value) return;
+
+            const polarity = value.polarity.toLowerCase();
+            modalHeader.className = `modal-header polarity-${polarity}`;
+            modalTitle.textContent = value.name;
+            
+            const level = getLevel(value.code);
+            modalMeta.innerHTML = `
+                <span class="modal-tag">${value.type}</span>
+                <span class="modal-tag">Level ${level}</span>
+                <span class="modal-tag">${value.code}${value.polarity}</span>
+            `;
+
+            modalDefinitionText.textContent = value.definition;
+            
+            // Content with optional icon gallery
+            let contentHtml = getContentDescription(value);
+            
+            // Add icon gallery for A polarity values
+            const icons = valueIcons[code];
+            if (icons && icons.length > 0) {
+                contentHtml += `
+                    <div class="icon-gallery">
+                        <div class="icon-gallery-title">Sacred Iconography</div>
+                        <div class="icon-scroll">
+                            ${icons.map(icon => `
+                                <div class="icon-item" onclick="openLightbox('${icon.src}', '${icon.caption}')">
+                                    <img src="${icon.src}" alt="${icon.caption}">
+                                    <div class="icon-caption">${icon.caption}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            modalContentText.innerHTML = contentHtml;
+
+            const parent = getParent(value);
+            const children = getChildren(value);
+            const siblings = getSiblings(value);
+            
+            let linksHtml = '';
+
+            // Parent
+            linksHtml += `<div class="modal-links-group">
+                <div class="modal-links-label"><span class="icon">↑</span> Parent</div>`;
+            if (parent) {
+                linksHtml += `<div class="nav-link parent-link" onclick="openModal('${parent.code}${parent.polarity}')">
+                    <span class="arrow">↑</span>
+                    <span>${parent.name}</span>
+                    <span class="code">${parent.code}${parent.polarity}</span>
+                </div>`;
+            } else {
+                linksHtml += `<div class="no-links">Root level</div>`;
+            }
+            linksHtml += `</div>`;
+
+            // Children
+            linksHtml += `<div class="modal-links-group">
+                <div class="modal-links-label"><span class="icon">↓</span> Children</div>
+                <div class="children-container">`;
+            if (children.length > 0) {
+                children.forEach(c => {
+                    linksHtml += `<div class="nav-link child-link" onclick="openModal('${c.code}${c.polarity}')">
+                        <span class="arrow">↓</span>
+                        <span>${c.name}</span>
+                        <span class="code">${c.code}${c.polarity}</span>
+                    </div>`;
+                });
+            } else {
+                linksHtml += `<div class="no-links">Leaf node</div>`;
+            }
+            linksHtml += `</div></div>`;
+
+            // Siblings
+            linksHtml += `<div class="modal-links-group">
+                <div class="modal-links-label"><span class="icon">↔</span> Siblings</div>
+                <div class="siblings-container">`;
+            if (siblings.length > 0) {
+                siblings.forEach(s => {
+                    linksHtml += `<div class="nav-link sibling-link" onclick="openModal('${s.code}${s.polarity}')">
+                        <span class="arrow">↔</span>
+                        <span>${s.name}</span>
+                        <span class="code">${s.code}${s.polarity}</span>
+                    </div>`;
+                });
+            } else {
+                linksHtml += `<div class="no-links">Only child</div>`;
+            }
+            linksHtml += `</div></div>`;
+
+            // Opposite
+            linksHtml += `<div class="modal-links-group">
+                <div class="modal-links-label"><span class="icon">⟷</span> Opposite (Z-axis)</div>`;
+            if (value.opposite && value.oppositeCode) {
+                linksHtml += `<div class="nav-link opposite-link" onclick="openModal('${value.oppositeCode}')">
+                    <span class="arrow">⟷</span>
+                    <span>${value.opposite}</span>
+                    <span class="code">${value.oppositeCode}</span>
+                </div>`;
+            }
+            linksHtml += `</div>`;
+
+            modalLinks.innerHTML = `<div class="modal-section-title">Links</div>` + linksHtml;
+            overlay.classList.add('visible');
+        }
+
+        function closeModal() { overlay.classList.remove('visible'); }
+
+        overlay.addEventListener('click', (e) => { if (e.target === overlay) closeModal(); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeModal(); closeLightbox(); } });
+
+        // ========== LIGHTBOX ==========
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImg = document.getElementById('lightbox-img');
+        const lightboxCaption = document.getElementById('lightbox-caption');
+
+        function openLightbox(src, caption) {
+            lightboxImg.src = src;
+            lightboxCaption.textContent = caption;
+            lightbox.classList.add('visible');
+        }
+
+        function closeLightbox() {
+            lightbox.classList.remove('visible');
+        }
+
+        lightbox.addEventListener('click', (e) => {
+            if (e.target === lightbox) closeLightbox();
+        });
+
+        // ========== EVENTS ==========
+        document.addEventListener('click', (e) => {
+            const oppositeLabel = e.target.closest('.opposite-label');
+            if (oppositeLabel) {
+                e.stopPropagation();
+                navigateToOpposite(oppositeLabel.dataset.target);
+                return;
+            }
+            const node = e.target.closest('.node');
+            if (node) openModal(node.dataset.code);
+        });
+
+        // ========== INIT ==========
+        renderTree('A');
+        renderTree('B');
+
+        // Default: show Logos, hide Chaos
+        document.getElementById('tree-section-b').classList.add('hidden-tree');
+
+        // Center viewport on tree content
+        setTimeout(() => {
+          const vp = document.getElementById('viewport');
+          const cv = document.getElementById('canvas');
+          const scrollX = (cv.scrollWidth - vp.clientWidth) / 2;
+          if (scrollX > 0) vp.scrollLeft = scrollX;
+        }, 100);
+    
+  </script>
+
+</body>
+</html>

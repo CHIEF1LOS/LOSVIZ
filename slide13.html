@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LIFEOS — Priorities Module</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep:#0a0a0f; --bg-card:rgba(15,15,25,0.85); --border-dim:rgba(255,255,255,0.06); --border-hover:rgba(255,255,255,0.15);
+    --text-primary:#e8e8f0; --text-secondary:rgba(255,255,255,0.4); --text-dim:rgba(255,255,255,0.2); --text-micro:rgba(255,255,255,0.14);
+    --accent-core:#7b6ff0; --accent-pri:#34d399;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg-deep);color:var(--text-primary);font-family:'Rajdhani',sans-serif;min-height:100vh;overflow-y:auto}
+  body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(255,255,255,0.015) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.015) 1px,transparent 1px);background-size:60px 60px;pointer-events:none;z-index:0}
+
+  .lifeos-nav{position:fixed;top:0;left:0;right:0;z-index:150;display:flex;align-items:center;justify-content:space-between;padding:14px 30px;background:rgba(10,10,15,0.97);backdrop-filter:blur(12px);border-bottom:1px solid var(--border-dim)}
+  .nav-left{display:flex;align-items:center;gap:18px}
+  .nav-back{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:6px;border:1px solid var(--border-dim);color:var(--text-dim);text-decoration:none;transition:all 0.3s}
+  .nav-back:hover{color:var(--text-primary);border-color:var(--border-hover);background:rgba(255,255,255,0.04)}
+  .nav-back svg{width:14px;height:14px}
+  .nav-brand{font-family:'Orbitron',sans-serif;font-weight:700;font-size:11px;letter-spacing:4px;color:var(--accent-core)}
+  .nav-sep{width:1px;height:16px;background:var(--border-dim)}
+  .nav-links{display:flex;gap:4px;list-style:none}
+  .nav-links li a{font-family:'Rajdhani',sans-serif;font-weight:500;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-dim);text-decoration:none;padding:6px 10px;border-radius:4px;transition:all 0.3s;position:relative}
+  .nav-links li a:hover{color:var(--text-secondary);background:rgba(255,255,255,0.03)}
+  .nav-links li a.active{color:var(--text-primary);background:rgba(255,255,255,0.04)}
+  .nav-links li a.active::after{content:'';position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:16px;height:1px;background:var(--accent-core)}
+  .nav-links li:not(:last-child)::after{content:'›';color:var(--text-micro);font-size:14px;margin-left:4px;pointer-events:none}
+  .nav-slide{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--text-dim);letter-spacing:1px}
+  .breadcrumb-bar{position:fixed;top:52px;left:30px;z-index:150;display:flex;align-items:center;gap:8px;padding:10px 0}
+  .bc-item{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-dim);padding:4px 10px;border:1px solid var(--border-dim);border-radius:4px;text-decoration:none;background:rgba(10,10,15,0.8)}
+  .bc-chev{color:var(--text-micro);font-size:10px}
+
+  main{margin-top:90px;padding:20px 40px 80px;position:relative;z-index:1;max-width:1200px;margin-left:auto;margin-right:auto}
+  .module-header{text-align:center;margin-bottom:36px;opacity:0;animation:fadeIn 0.6s ease forwards 0.15s}
+  .module-header h1{font-family:'Orbitron',sans-serif;font-weight:700;font-size:24px;letter-spacing:6px;color:var(--accent-pri);margin-bottom:8px}
+  .module-header p{font-size:14px;color:var(--text-dim);max-width:600px;margin:0 auto;line-height:1.6}
+
+  /* TWO LAYER TOGGLE */
+  .layer-toggle{display:flex;justify-content:center;gap:12px;margin-bottom:28px;opacity:0;animation:fadeIn 0.5s ease forwards 0.25s}
+  .layer-btn{font-family:'Orbitron',sans-serif;font-size:10px;font-weight:600;letter-spacing:2px;padding:10px 24px;border:1px solid var(--border-dim);border-radius:8px;background:transparent;color:var(--text-dim);cursor:pointer;transition:all 0.3s}
+  .layer-btn:hover{color:var(--text-secondary);border-color:var(--border-hover)}
+  .layer-btn.active{color:var(--accent-pri);border-color:rgba(52,211,153,0.3);background:rgba(52,211,153,0.05);box-shadow:0 0 14px rgba(52,211,153,0.06)}
+  .layer-btn .btn-sub{display:block;font-family:'Rajdhani',sans-serif;font-size:9px;font-weight:400;letter-spacing:1px;color:var(--text-dim);margin-top:2px}
+
+  .layer-view{display:none;opacity:0;animation:cardReveal 0.4s ease forwards}
+  .layer-view.visible{display:block}
+
+  /* CARDS */
+  .card{background:var(--bg-card);border:1px solid var(--border-dim);border-radius:10px;padding:20px;backdrop-filter:blur(16px);margin-bottom:16px}
+  .card-title{font-family:'Orbitron',sans-serif;font-size:11px;font-weight:600;letter-spacing:2px;color:var(--accent-pri);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+  .card-title .ct-icon{font-size:12px;opacity:0.5}
+
+  /* GENERAL PRINCIPLES */
+  .principle{display:flex;align-items:flex-start;gap:12px;padding:10px 14px;background:rgba(52,211,153,0.02);border:1px solid rgba(52,211,153,0.08);border-radius:6px;margin-bottom:6px}
+  .principle-rank{font-family:'Orbitron',sans-serif;font-size:11px;font-weight:700;color:var(--accent-pri);min-width:24px;text-align:center;padding-top:2px}
+  .principle-body{}
+  .principle-text{font-size:14px;font-weight:600;color:var(--text-secondary);margin-bottom:2px}
+  .principle-reason{font-size:11px;color:var(--text-dim);line-height:1.4}
+
+  /* SACRED MINIMUMS */
+  .minimum{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid rgba(255,255,255,0.03)}
+  .minimum:last-child{border-bottom:none}
+  .min-icon{color:rgba(239,68,68,0.5);font-size:10px}
+  .min-text{font-size:12px;color:var(--text-secondary)}
+  .min-gob{font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--text-dim);margin-left:auto;padding:2px 6px;border:1px solid var(--border-dim);border-radius:3px}
+
+  /* RESOLUTION RULES */
+  .rule{padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.03);font-size:12px;color:var(--text-secondary);line-height:1.5}
+  .rule:last-child{border-bottom:none}
+  .rule strong{color:var(--accent-pri);font-weight:600}
+
+  /* CURRENT PRIORITIES */
+  .phase-banner{display:flex;align-items:center;gap:14px;padding:16px 20px;background:rgba(52,211,153,0.04);border:1px solid rgba(52,211,153,0.12);border-radius:10px;margin-bottom:20px}
+  .phase-label{font-family:'Orbitron',sans-serif;font-size:9px;font-weight:600;letter-spacing:2px;color:var(--accent-pri);padding:4px 10px;border:1px solid rgba(52,211,153,0.25);border-radius:4px}
+  .phase-name{font-family:'Rajdhani',sans-serif;font-size:16px;font-weight:600;color:var(--text-primary)}
+  .phase-dates{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text-dim);margin-left:auto}
+
+  .priority-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+
+  /* ALLOCATION BAR */
+  .alloc-item{margin-bottom:10px}
+  .alloc-header{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+  .alloc-gob{font-family:'Orbitron',sans-serif;font-size:9px;font-weight:600;letter-spacing:1.5px;color:var(--text-secondary);min-width:70px}
+  .alloc-pct{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--accent-pri)}
+  .alloc-mode{font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:1px;padding:2px 6px;border-radius:3px;margin-left:auto}
+  .mode-max{color:rgba(52,211,153,0.6);border:1px solid rgba(52,211,153,0.15)}
+  .mode-opt{color:rgba(96,165,250,0.6);border:1px solid rgba(96,165,250,0.15)}
+  .mode-base{color:rgba(255,184,106,0.5);border:1px solid rgba(255,184,106,0.12)}
+  .mode-min{color:rgba(239,68,68,0.4);border:1px solid rgba(239,68,68,0.1)}
+  .mode-prot{color:rgba(224,106,255,0.5);border:1px solid rgba(224,106,255,0.12)}
+  .alloc-bar{height:6px;background:rgba(255,255,255,0.04);border-radius:3px;overflow:hidden}
+  .alloc-fill{height:100%;border-radius:3px;transition:width 0.6s ease}
+
+  /* ANTI-PRIORITIES */
+  .anti{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,0.03)}
+  .anti:last-child{border-bottom:none}
+  .anti-icon{color:rgba(239,68,68,0.4);font-size:10px}
+  .anti-text{font-size:12px;color:rgba(255,255,255,0.3);text-decoration:line-through;text-decoration-color:rgba(239,68,68,0.2)}
+  .anti-reason{font-size:10px;color:var(--text-dim);margin-left:auto;font-style:italic}
+
+  /* DECISION FILTER */
+  .filter-step{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.03)}
+  .filter-step:last-child{border-bottom:none}
+  .filter-num{font-family:'Orbitron',sans-serif;font-size:10px;font-weight:700;color:var(--accent-pri);min-width:20px}
+  .filter-q{font-size:13px;color:var(--text-secondary);line-height:1.4}
+  .filter-action{font-size:11px;color:var(--text-dim);margin-top:2px}
+
+  /* PHASE TRANSITION */
+  .transition{display:flex;align-items:center;gap:12px;padding:12px 16px;border:1px dashed rgba(52,211,153,0.12);border-radius:8px;background:rgba(52,211,153,0.015)}
+  .trans-label{font-family:'Share Tech Mono',monospace;font-size:9px;color:rgba(52,211,153,0.4);letter-spacing:1.5px}
+  .trans-text{font-size:12px;color:var(--text-dim)}
+  .trans-arrow{color:rgba(52,211,153,0.3)}
+
+  .cross-module{margin-top:32px;display:flex;gap:16px;flex-wrap:wrap;justify-content:center;opacity:0;animation:fadeIn 0.6s ease forwards 1s}
+  .cross-item{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:8px;background:rgba(255,255,255,0.015);border:1px solid var(--border-dim)}
+  .cross-item .ci-arrow{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--accent-pri)}
+  .cross-item .ci-target{font-size:12px;font-weight:500;color:var(--text-secondary)}
+  .cross-item .ci-desc{font-size:11px;color:var(--text-dim);margin-left:4px}
+
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  @keyframes cardReveal{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+  <nav class="lifeos-nav">
+    <div class="nav-left">
+      <a href="slide4.html" class="nav-back" title="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
+      <div class="nav-brand">LIFEOS</div><div class="nav-sep"></div>
+      <ul class="nav-links"><li><a href="slide1.html">Overview</a></li><li><a href="slide2.html">Functions</a></li><li><a href="slide3.html">Group</a></li><li><a href="slide4.html">System</a></li><li><a href="#" class="active">Subsystem</a></li></ul>
+    </div>
+    <div class="nav-slide">13 / —</div>
+  </nav>
+  <div class="breadcrumb-bar">
+    <a class="bc-item" href="slide1.html">LIFEOS</a><span class="bc-chev">›</span>
+    <a class="bc-item" href="slide2.html">FOB</a><span class="bc-chev">›</span>
+    <a class="bc-item" href="slide3.html">FG</a><span class="bc-chev">›</span>
+    <a class="bc-item" href="slide4.html">FGB</a><span class="bc-chev">›</span>
+    <a class="bc-item">PRI</a>
+  </div>
+
+  <main>
+    <div class="module-header">
+      <h1>PRIORITIES</h1>
+      <p>What gets your time, energy, and attention — a two-layer system where Character-driven principles meet phase-driven resource allocation</p>
+    </div>
+
+    <div class="layer-toggle">
+      <button class="layer-btn active" onclick="showLayer('general')">⚖ GENERAL<span class="btn-sub">CHARACTER-DRIVEN · STABLE</span></button>
+      <button class="layer-btn" onclick="showLayer('current')">◎ CURRENT<span class="btn-sub">PHASE-DRIVEN · DYNAMIC</span></button>
+    </div>
+
+    <!-- ═══ GENERAL PRIORITIES ═══ -->
+    <div class="layer-view visible" id="layer-general">
+
+      <div class="card" style="animation:cardReveal 0.5s ease forwards 0.3s">
+        <div class="card-title"><span class="ct-icon">⚖</span>PRINCIPLE HIERARCHY</div>
+        <div class="principle"><span class="principle-rank">1</span><div class="principle-body"><div class="principle-text">Truth over comfort</div><div class="principle-reason">Never choose the easy lie over the hard truth — in self-assessment, relationships, or work. Derived from VAL:TRUTH.</div></div></div>
+        <div class="principle"><span class="principle-rank">2</span><div class="principle-body"><div class="principle-text">Long-term soundness over short-term wins</div><div class="principle-reason">Invest in compounding systems rather than quick fixes. Applies to health, wealth, relationships, and learning.</div></div></div>
+        <div class="principle"><span class="principle-rank">3</span><div class="principle-body"><div class="principle-text">Depth over breadth</div><div class="principle-reason">Go deep in fewer things rather than shallow in many. Mastery requires sustained focus, not scattered attention.</div></div></div>
+        <div class="principle"><span class="principle-rank">4</span><div class="principle-body"><div class="principle-text">Excellence over speed</div><div class="principle-reason">Quality endures. Rush only when the cost of delay exceeds the cost of imperfection.</div></div></div>
+        <div class="principle"><span class="principle-rank">5</span><div class="principle-body"><div class="principle-text">Responsibility before rights</div><div class="principle-reason">Fulfill obligations first, then enjoy privileges. Build credibility through demonstrated commitment.</div></div></div>
+        <div class="principle"><span class="principle-rank">6</span><div class="principle-body"><div class="principle-text">People over systems</div><div class="principle-reason">When human needs conflict with system requirements, humans win. Systems serve people, never the reverse.</div></div></div>
+        <div class="principle"><span class="principle-rank">7</span><div class="principle-body"><div class="principle-text">Creation over consumption</div><div class="principle-reason">Default to producing over consuming. Reading, watching, browsing are inputs — the output is what matters.</div></div></div>
+      </div>
+
+      <div class="card" style="animation:cardReveal 0.5s ease forwards 0.5s">
+        <div class="card-title"><span class="ct-icon">🛡</span>SACRED MINIMUMS — NEVER VIOLATE</div>
+        <div class="minimum"><span class="min-icon">●</span><span class="min-text">7.5 hours sleep minimum — no exceptions, no negotiations</span><span class="min-gob">HLT</span></div>
+        <div class="minimum"><span class="min-icon">●</span><span class="min-text">Daily prayer / contemplative practice — even if only 10 minutes</span><span class="min-gob">SOL</span></div>
+        <div class="minimum"><span class="min-icon">●</span><span class="min-text">Never lie to partner, family, or close friends — even by omission</span><span class="min-gob">NET</span></div>
+        <div class="minimum"><span class="min-icon">●</span><span class="min-text">Weekly quality time with partner — fully present, no agenda</span><span class="min-gob">NET</span></div>
+        <div class="minimum"><span class="min-icon">●</span><span class="min-text">Physical training minimum 3x/week — non-negotiable baseline</span><span class="min-gob">HLT</span></div>
+        <div class="minimum"><span class="min-icon">●</span><span class="min-text">One full rest day per week — no productive work</span><span class="min-gob">ENT</span></div>
+        <div class="minimum"><span class="min-icon">●</span><span class="min-text">Monthly financial review — know exactly where you stand</span><span class="min-gob">FRF</span></div>
+      </div>
+
+      <div class="card" style="animation:cardReveal 0.5s ease forwards 0.7s">
+        <div class="card-title"><span class="ct-icon">⇌</span>RESOLUTION RULES — WHEN PRINCIPLES CONFLICT</div>
+        <div class="rule"><strong>Health vs. Work:</strong> Health wins. You cannot build anything from a hospital bed. Protect the foundation.</div>
+        <div class="rule"><strong>Relationships vs. Work:</strong> Relationships win on their protected time. Work wins during work blocks. Boundaries are the solution, not sacrifice.</div>
+        <div class="rule"><strong>Excellence vs. Shipping:</strong> Ship at 80% quality with a plan to iterate. Perfectionism is the shadow, not the standard. "Done and improving" beats "perfect and imaginary."</div>
+        <div class="rule"><strong>Depth vs. Opportunity:</strong> Default to depth. Only switch to breadth when the opportunity's expected value clearly exceeds current focus trajectory.</div>
+        <div class="rule"><strong>Short-term crisis vs. Long-term plan:</strong> Handle the crisis, but time-box it. Set a deadline for returning to plan. Crises are temporary; direction is permanent.</div>
+      </div>
+    </div>
+
+    <!-- ═══ CURRENT PRIORITIES ═══ -->
+    <div class="layer-view" id="layer-current">
+
+      <div class="phase-banner" style="animation:cardReveal 0.5s ease forwards 0.3s">
+        <span class="phase-label">PHASE</span>
+        <span class="phase-name">Theory Development & MVP Preparation</span>
+        <span class="phase-dates">Q4 2024 → Q2 2025</span>
+      </div>
+
+      <div class="priority-grid">
+
+        <div class="card" style="animation:cardReveal 0.5s ease forwards 0.4s">
+          <div class="card-title"><span class="ct-icon">◎</span>GOB RESOURCE ALLOCATION</div>
+          <div class="alloc-item"><div class="alloc-header"><span class="alloc-gob">PRO</span><span class="alloc-pct">45%</span><span class="alloc-mode mode-max">MAXIMIZE</span></div><div class="alloc-bar"><div class="alloc-fill" style="width:45%;background:linear-gradient(90deg,#34d399,#059669)"></div></div></div>
+          <div class="alloc-item"><div class="alloc-header"><span class="alloc-gob">SOL</span><span class="alloc-pct">15%</span><span class="alloc-mode mode-opt">OPTIMIZE</span></div><div class="alloc-bar"><div class="alloc-fill" style="width:15%;background:linear-gradient(90deg,#c78bf0,#9333ea)"></div></div></div>
+          <div class="alloc-item"><div class="alloc-header"><span class="alloc-gob">NET</span><span class="alloc-pct">12%</span><span class="alloc-mode mode-prot">PROTECT</span></div><div class="alloc-bar"><div class="alloc-fill" style="width:12%;background:linear-gradient(90deg,#60a5fa,#2563eb)"></div></div></div>
+          <div class="alloc-item"><div class="alloc-header"><span class="alloc-gob">EDU</span><span class="alloc-pct">10%</span><span class="alloc-mode mode-opt">OPTIMIZE</span></div><div class="alloc-bar"><div class="alloc-fill" style="width:10%;background:linear-gradient(90deg,#fbbf24,#d97706)"></div></div></div>
+          <div class="alloc-item"><div class="alloc-header"><span class="alloc-gob">HLT</span><span class="alloc-pct">10%</span><span class="alloc-mode mode-base">BASELINE</span></div><div class="alloc-bar"><div class="alloc-fill" style="width:10%;background:linear-gradient(90deg,#f87171,#dc2626)"></div></div></div>
+          <div class="alloc-item"><div class="alloc-header"><span class="alloc-gob">ENV</span><span class="alloc-pct">4%</span><span class="alloc-mode mode-min">MINIMIZE</span></div><div class="alloc-bar"><div class="alloc-fill" style="width:4%;background:rgba(255,255,255,0.15)"></div></div></div>
+          <div class="alloc-item"><div class="alloc-header"><span class="alloc-gob">ENT</span><span class="alloc-pct">4%</span><span class="alloc-mode mode-base">BASELINE</span></div><div class="alloc-bar"><div class="alloc-fill" style="width:4%;background:rgba(255,255,255,0.15)"></div></div></div>
+        </div>
+
+        <div class="card" style="animation:cardReveal 0.5s ease forwards 0.5s">
+          <div class="card-title"><span class="ct-icon">✕</span>ANTI-PRIORITIES — EXPLICITLY NOT DOING</div>
+          <div class="anti"><span class="anti-icon">✕</span><span class="anti-text">Social media content creation</span><span class="anti-reason">premature; theory first</span></div>
+          <div class="anti"><span class="anti-icon">✕</span><span class="anti-text">Network expansion</span><span class="anti-reason">maintain, don't grow</span></div>
+          <div class="anti"><span class="anti-icon">✕</span><span class="anti-text">Physical optimization beyond baseline</span><span class="anti-reason">maintain health, don't peak</span></div>
+          <div class="anti"><span class="anti-icon">✕</span><span class="anti-text">Side projects or freelance work</span><span class="anti-reason">all energy to LIFEOS</span></div>
+          <div class="anti"><span class="anti-icon">✕</span><span class="anti-text">Home renovation projects</span><span class="anti-reason">functional is enough for now</span></div>
+          <div class="anti"><span class="anti-icon">✕</span><span class="anti-text">New skill acquisition outside core stack</span><span class="anti-reason">depth over breadth</span></div>
+          <div class="anti"><span class="anti-icon">✕</span><span class="anti-text">Conference attendance / speaking</span><span class="anti-reason">building phase, not promoting</span></div>
+
+          <div style="margin-top:16px">
+            <div class="card-title"><span class="ct-icon">→</span>PHASE TRANSITION CRITERIA</div>
+            <div class="transition"><span class="trans-label">TRIGGER</span><span class="trans-text">Complete theoretical framework documented & validated through personal use</span></div>
+            <div class="transition" style="margin-top:6px"><span class="trans-label">NEXT →</span><span class="trans-text">MVP Development & Fundraising Phase</span><span class="trans-arrow" style="margin-left:auto">→ Rebalance PRO↑, add PRO-BIZ focus</span></div>
+          </div>
+        </div>
+
+        <div class="card full-width" style="grid-column:1/-1;animation:cardReveal 0.5s ease forwards 0.6s">
+          <div class="card-title"><span class="ct-icon">⟐</span>DECISION FILTER — WHEN OPPORTUNITIES ARISE</div>
+          <div class="filter-step"><span class="filter-num">01</span><div><div class="filter-q">Does this directly serve LIFEOS theory completion or MVP preparation?</div><div class="filter-action">→ If YES: evaluate priority and schedule. If NO: proceed to step 2.</div></div></div>
+          <div class="filter-step"><span class="filter-num">02</span><div><div class="filter-q">Does this maintain a Sacred Minimum (health, relationships, spirituality)?</div><div class="filter-action">→ If YES: do it on its protected time. If NO: proceed to step 3.</div></div></div>
+          <div class="filter-step"><span class="filter-num">03</span><div><div class="filter-q">Is this a rare, time-sensitive opportunity with outsized long-term value?</div><div class="filter-action">→ If YES: evaluate honestly (beware shiny object syndrome). If NO: decline.</div></div></div>
+          <div class="filter-step"><span class="filter-num">04</span><div><div class="filter-q">Can this be deferred to the next phase without significant loss?</div><div class="filter-action">→ If YES: add to "Next Phase" list. If NO: reassess — is it truly urgent?</div></div></div>
+          <div class="filter-step"><span class="filter-num">05</span><div><div class="filter-q">Default response to everything else:</div><div class="filter-action">→ "Not right now. I'm in a focused building phase. Let's revisit in [timeframe]."</div></div></div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="cross-module">
+      <div class="cross-item"><span class="ci-arrow">←</span><span class="ci-target">Character</span><span class="ci-desc">General principles</span></div>
+      <div class="cross-item"><span class="ci-arrow">←</span><span class="ci-target">Story</span><span class="ci-desc">Current phase drives allocation</span></div>
+      <div class="cross-item"><span class="ci-arrow">→</span><span class="ci-target">FX Execution</span><span class="ci-desc">Which goals to pursue</span></div>
+      <div class="cross-item"><span class="ci-arrow">→</span><span class="ci-target">FR Resources</span><span class="ci-desc">How to allocate time/energy</span></div>
+      <div class="cross-item"><span class="ci-arrow">→</span><span class="ci-target">Attributes</span><span class="ci-desc">Phase shapes GOB emphasis</span></div>
+    </div>
+  </main>
+
+<script>
+function showLayer(layer) {
+  document.querySelectorAll('.layer-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.layer-view').forEach(v => { v.classList.remove('visible'); v.style.animation = ''; });
+  event.currentTarget.classList.add('active');
+  const view = document.getElementById(`layer-${layer}`);
+  view.classList.add('visible');
+  view.style.animation = 'cardReveal 0.4s ease forwards';
+}
+</script>
+</body>
+</html>

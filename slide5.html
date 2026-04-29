@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LIFEOS — Character Modules</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep: #0a0a0f;
+    --bg-card: rgba(15, 15, 25, 0.85);
+    --border-dim: rgba(255, 255, 255, 0.06);
+    --border-hover: rgba(255, 255, 255, 0.15);
+    --text-primary: #e8e8f0;
+    --text-secondary: rgba(255, 255, 255, 0.4);
+    --text-dim: rgba(255, 255, 255, 0.2);
+    --text-micro: rgba(255, 255, 255, 0.14);
+    --text-definition: rgba(255, 255, 255, 0.32);
+    --accent-core: #7b6ff0;
+    --accent-val: #e06aff;
+    --accent-bel: #6ae0ff;
+    --accent-per: #4adf8b;
+    --accent-arc: #ffb86a;
+    --accent-ide: #ff6a8a;
+    --glow-val: rgba(224, 106, 255, 0.12);
+    --glow-bel: rgba(106, 224, 255, 0.12);
+    --glow-per: rgba(74, 223, 139, 0.12);
+    --glow-arc: rgba(255, 184, 106, 0.12);
+    --glow-ide: rgba(255, 106, 138, 0.12);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg-deep);
+    color: var(--text-primary);
+    font-family: 'Rajdhani', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    top: 15%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 600px;
+    height: 500px;
+    background: radial-gradient(ellipse, rgba(123, 111, 240, 0.04) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ═══════════════ NAV ═══════════════ */
+  nav {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 40px;
+    border-bottom: 1px solid var(--border-dim);
+  }
+
+  .nav-left {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .nav-back {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    border: 1px solid var(--border-dim);
+    color: var(--text-dim);
+    text-decoration: none;
+    transition: all 0.3s ease;
+    opacity: 0;
+    animation: fadeIn 0.6s ease forwards 0.15s;
+  }
+
+  .nav-back:hover {
+    color: var(--text-primary);
+    border-color: var(--border-hover);
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .nav-back svg { width: 14px; height: 14px; }
+
+  .nav-brand {
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: var(--accent-core);
+    text-transform: uppercase;
+    opacity: 0;
+    animation: fadeIn 0.6s ease forwards 0.2s;
+  }
+
+  .nav-separator { width: 1px; height: 16px; background: var(--border-dim); }
+
+  .nav-links { display: flex; gap: 4px; list-style: none; }
+
+  .nav-links li a {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 500;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    text-decoration: none;
+    padding: 6px 10px;
+    border-radius: 4px;
+    transition: all 0.3s ease;
+    position: relative;
+  }
+
+  .nav-links li a:hover { color: var(--text-secondary); background: rgba(255, 255, 255, 0.03); }
+
+  .nav-links li a.active { color: var(--text-primary); background: rgba(255, 255, 255, 0.04); }
+
+  .nav-links li a.active::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 16px;
+    height: 1px;
+    background: var(--accent-core);
+  }
+
+  .nav-links li:not(:last-child)::after {
+    content: '›';
+    color: var(--text-micro);
+    font-size: 14px;
+    margin-left: 4px;
+    pointer-events: none;
+  }
+
+  .nav-slide {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+    opacity: 0;
+    animation: fadeIn 0.6s ease forwards 0.4s;
+  }
+
+  /* ═══════════════ BREADCRUMB ═══════════════ */
+  .breadcrumb {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 16px 40px 0;
+    opacity: 0;
+    animation: fadeIn 0.5s ease forwards 0.3s;
+  }
+
+  .breadcrumb-item {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    padding: 4px 10px;
+    border: 1px solid var(--border-dim);
+    border-radius: 4px;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    cursor: pointer;
+  }
+
+  .breadcrumb-item:hover { color: var(--text-secondary); border-color: rgba(255, 255, 255, 0.12); }
+
+  .breadcrumb-chevron { color: var(--text-micro); font-size: 10px; }
+
+  /* ═══════════════ MAIN ═══════════════ */
+  main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 40px;
+    position: relative;
+    z-index: 1;
+    gap: 12px;
+  }
+
+  /* ═══════════════ CARD BASE ═══════════════ */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-dim);
+    border-radius: 12px;
+    position: relative;
+    overflow: hidden;
+    backdrop-filter: blur(20px);
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 12px;
+    padding: 1px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.06) 0%, transparent 50%, rgba(255,255,255,0.02) 100%);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  /* ═══════════════ MODULE CARDS — HORIZONTAL BARS ═══════════════ */
+  .card-module {
+    width: 620px;
+    padding: 20px 32px;
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    cursor: pointer;
+    transition: all 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    opacity: 0;
+  }
+
+  .card-module-left {
+    flex-shrink: 0;
+    min-width: 140px;
+    text-align: right;
+  }
+
+  .card-module .card-name {
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 600;
+    font-size: 16px;
+    letter-spacing: 3px;
+    color: var(--text-primary);
+    transition: all 0.35s ease;
+  }
+
+  .card-module .card-tag {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    color: var(--text-dim);
+    margin-top: 3px;
+    transition: all 0.35s ease;
+  }
+
+  .card-module-divider {
+    width: 1px;
+    height: 36px;
+    background: var(--border-dim);
+    flex-shrink: 0;
+    transition: all 0.35s ease;
+  }
+
+  .card-module .card-definition {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 400;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text-definition);
+    flex: 1;
+    transition: all 0.35s ease;
+    border-top: none;
+    padding-top: 0;
+  }
+
+  .card-module:active { transform: scale(0.99); }
+
+  /* ═══════════════ STAGGERED ENTRANCE ═══════════════ */
+  .card-val { animation: cardReveal 0.6s ease forwards 0.35s; }
+  .card-bel { animation: cardReveal 0.6s ease forwards 0.45s; }
+  .card-per { animation: cardReveal 0.6s ease forwards 0.55s; }
+  .card-arc { animation: cardReveal 0.6s ease forwards 0.65s; }
+  .card-ide { animation: cardReveal 0.6s ease forwards 0.75s; }
+
+  /* ═══════════════ VALUES HOVER ═══════════════ */
+  .card-val:hover { border-color: rgba(224, 106, 255, 0.2); background: rgba(224, 106, 255, 0.04); box-shadow: 0 0 40px var(--glow-val), inset 0 0 30px rgba(224, 106, 255, 0.02); }
+  .card-val:hover .card-name { color: var(--accent-val); }
+  .card-val:hover .card-tag { color: rgba(224, 106, 255, 0.5); }
+  .card-val:hover .card-definition { color: rgba(224, 106, 255, 0.45); }
+  .card-val:hover .card-module-divider { background: rgba(224, 106, 255, 0.2); }
+  .card-val::after { content: ''; position: absolute; left: 0; top: 50%; transform: translateY(-50%) scaleY(0); width: 2px; height: 24px; background: var(--accent-val); border-radius: 0 2px 2px 0; transition: transform 0.35s ease; }
+  .card-val:hover::after { transform: translateY(-50%) scaleY(1); box-shadow: 0 0 10px var(--glow-val); }
+
+  /* ═══════════════ BELIEFS HOVER ═══════════════ */
+  .card-bel:hover { border-color: rgba(106, 224, 255, 0.2); background: rgba(106, 224, 255, 0.04); box-shadow: 0 0 40px var(--glow-bel), inset 0 0 30px rgba(106, 224, 255, 0.02); }
+  .card-bel:hover .card-name { color: var(--accent-bel); }
+  .card-bel:hover .card-tag { color: rgba(106, 224, 255, 0.5); }
+  .card-bel:hover .card-definition { color: rgba(106, 224, 255, 0.45); }
+  .card-bel:hover .card-module-divider { background: rgba(106, 224, 255, 0.2); }
+  .card-bel::after { content: ''; position: absolute; left: 0; top: 50%; transform: translateY(-50%) scaleY(0); width: 2px; height: 24px; background: var(--accent-bel); border-radius: 0 2px 2px 0; transition: transform 0.35s ease; }
+  .card-bel:hover::after { transform: translateY(-50%) scaleY(1); box-shadow: 0 0 10px var(--glow-bel); }
+
+  /* ═══════════════ PERSONALITY HOVER ═══════════════ */
+  .card-per:hover { border-color: rgba(74, 223, 139, 0.2); background: rgba(74, 223, 139, 0.04); box-shadow: 0 0 40px var(--glow-per), inset 0 0 30px rgba(74, 223, 139, 0.02); }
+  .card-per:hover .card-name { color: var(--accent-per); }
+  .card-per:hover .card-tag { color: rgba(74, 223, 139, 0.5); }
+  .card-per:hover .card-definition { color: rgba(74, 223, 139, 0.45); }
+  .card-per:hover .card-module-divider { background: rgba(74, 223, 139, 0.2); }
+  .card-per::after { content: ''; position: absolute; left: 0; top: 50%; transform: translateY(-50%) scaleY(0); width: 2px; height: 24px; background: var(--accent-per); border-radius: 0 2px 2px 0; transition: transform 0.35s ease; }
+  .card-per:hover::after { transform: translateY(-50%) scaleY(1); box-shadow: 0 0 10px var(--glow-per); }
+
+  /* ═══════════════ ARCHETYPES HOVER ═══════════════ */
+  .card-arc:hover { border-color: rgba(255, 184, 106, 0.2); background: rgba(255, 184, 106, 0.04); box-shadow: 0 0 40px var(--glow-arc), inset 0 0 30px rgba(255, 184, 106, 0.02); }
+  .card-arc:hover .card-name { color: var(--accent-arc); }
+  .card-arc:hover .card-tag { color: rgba(255, 184, 106, 0.5); }
+  .card-arc:hover .card-definition { color: rgba(255, 184, 106, 0.45); }
+  .card-arc:hover .card-module-divider { background: rgba(255, 184, 106, 0.2); }
+  .card-arc::after { content: ''; position: absolute; left: 0; top: 50%; transform: translateY(-50%) scaleY(0); width: 2px; height: 24px; background: var(--accent-arc); border-radius: 0 2px 2px 0; transition: transform 0.35s ease; }
+  .card-arc:hover::after { transform: translateY(-50%) scaleY(1); box-shadow: 0 0 10px var(--glow-arc); }
+
+  /* ═══════════════ IDENTITY HOVER ═══════════════ */
+  .card-ide:hover { border-color: rgba(255, 106, 138, 0.2); background: rgba(255, 106, 138, 0.04); box-shadow: 0 0 40px var(--glow-ide), inset 0 0 30px rgba(255, 106, 138, 0.02); }
+  .card-ide:hover .card-name { color: var(--accent-ide); }
+  .card-ide:hover .card-tag { color: rgba(255, 106, 138, 0.5); }
+  .card-ide:hover .card-definition { color: rgba(255, 106, 138, 0.45); }
+  .card-ide:hover .card-module-divider { background: rgba(255, 106, 138, 0.2); }
+  .card-ide::after { content: ''; position: absolute; left: 0; top: 50%; transform: translateY(-50%) scaleY(0); width: 2px; height: 24px; background: var(--accent-ide); border-radius: 0 2px 2px 0; transition: transform 0.35s ease; }
+  .card-ide:hover::after { transform: translateY(-50%) scaleY(1); box-shadow: 0 0 10px var(--glow-ide); }
+
+  /* ═══════════════ ANIMATIONS ═══════════════ */
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  @keyframes cardReveal {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+  <!-- ═══ NAVIGATION ═══ -->
+  <nav>
+    <div class="nav-left">
+      <a href="slide4.html" class="nav-back" title="Back">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M19 12H5M12 19l-7-7 7-7"/>
+        </svg>
+      </a>
+      <div class="nav-brand">LIFEOS</div>
+      <div class="nav-separator"></div>
+      <ul class="nav-links">
+        <li><a href="slide1.html">Overview</a></li>
+        <li><a href="slide2.html">Functions</a></li>
+        <li><a href="slide3.html">Group</a></li>
+        <li><a href="slide4.html">System</a></li>
+        <li><a href="#" class="active">Subsystem</a></li>
+        <li><a href="#">Module</a></li>
+        <li><a href="#">Submodule</a></li>
+      </ul>
+    </div>
+    <div class="nav-slide">05 / 06</div>
+  </nav>
+
+  <!-- ═══ BREADCRUMB ═══ -->
+  <div class="breadcrumb">
+    <a class="breadcrumb-item" href="slide1.html">LIFEOS</a>
+    <span class="breadcrumb-chevron">›</span>
+    <a class="breadcrumb-item" href="slide2.html">FOB</a>
+    <span class="breadcrumb-chevron">›</span>
+    <a class="breadcrumb-item" href="slide3.html">FG</a>
+    <span class="breadcrumb-chevron">›</span>
+    <a class="breadcrumb-item" href="slide4.html">FGB</a>
+    <span class="breadcrumb-chevron">›</span>
+    <a class="breadcrumb-item" href="#">FGB-CHR</a>
+  </div>
+
+  <!-- ═══ MAIN CONTENT ═══ -->
+  <main>
+
+    <!-- Values -->
+    <div class="card card-module card-val" onclick="window.location.href='slide6.html'">
+      <div class="card-module-left">
+        <div class="card-name">Values</div>
+        <div class="card-tag">FGB-CHR-VAL</div>
+      </div>
+      <div class="card-module-divider"></div>
+      <div class="card-definition">The hierarchical system of what matters most — from the transcendent down to the practical, ordering all priorities and giving weight to every decision</div>
+    </div>
+
+    <!-- Beliefs -->
+    <div class="card card-module card-bel" onclick="window.location.href='slide9.html'">
+      <div class="card-module-left">
+        <div class="card-name">Beliefs</div>
+        <div class="card-tag">FGB-CHR-BEL</div>
+      </div>
+      <div class="card-module-divider"></div>
+      <div class="card-definition">The mental models and worldviews through which you interpret reality — what you hold to be true about yourself, others, and how the world works</div>
+    </div>
+
+    <!-- Personality -->
+    <div class="card card-module card-per" onclick="window.location.href='slide7.html'">
+      <div class="card-module-left">
+        <div class="card-name">Personality</div>
+        <div class="card-tag">FGB-CHR-CB5T</div>
+      </div>
+      <div class="card-module-divider"></div>
+      <div class="card-definition">Your innate psychological landscape mapped through the Cybernetic Big Five — the natural tendencies that shape how you perceive, engage, and respond to life</div>
+    </div>
+
+    <!-- Archetypes -->
+    <div class="card card-module card-arc" onclick="window.location.href='slide8.html'">
+      <div class="card-module-left">
+        <div class="card-name">Archetypes</div>
+        <div class="card-tag">FGB-CHR-ARC</div>
+      </div>
+      <div class="card-module-divider"></div>
+      <div class="card-definition">The deep psychological patterns you embody and develop — King, Warrior, Magician, Lover — each with shadow forms to integrate and mature expressions to cultivate</div>
+    </div>
+
+    <!-- Identity (+Standards) -->
+    <div class="card card-module card-ide" onclick="window.location.href='slide10.html'">
+      <div class="card-module-left">
+        <div class="card-name">Identity</div>
+        <div class="card-tag">FGB-CHR-IDE · STN</div>
+      </div>
+      <div class="card-module-divider"></div>
+      <div class="card-definition">The integrative self-concept — who you are, the roles you inhabit, and the behavioral standards you commit to as the operational expression of your character</div>
+    </div>
+
+  </main>
+
+  <script>
+    function navigate(target) {
+      console.log(`Navigate to: ${target}`);
+      // Future: deeper module drill-downs
+    }
+  </script>
+
+</body>
+</html>

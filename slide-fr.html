@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LIFEOS — FR Resources Group</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep: #0a0a0f;
+    --bg-card: rgba(15, 15, 25, 0.6);
+    --border-dim: rgba(255, 255, 255, 0.06);
+    --border-hover: rgba(255, 255, 255, 0.15);
+    --text-primary: #e8e8f0;
+    --text-secondary: rgba(255, 255, 255, 0.35);
+    --text-dim: rgba(255, 255, 255, 0.2);
+    --text-micro: rgba(255, 255, 255, 0.14);
+    --accent-core: #7b6ff0;
+    --accent-fr: #ffb86a;
+    --c1: #ffb86a; --c2: #f0a050; --c3: #e08840; --c4: #d07030; --c5: #c06828; --c6: #e8a048;
+    --g1: rgba(255,184,106,0.12); --g2: rgba(240,160,80,0.12); --g3: rgba(224,136,64,0.12);
+    --g4: rgba(208,112,48,0.12); --g5: rgba(192,104,40,0.12); --g6: rgba(232,160,72,0.12);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg-deep);color:var(--text-primary);font-family:'Rajdhani',sans-serif;min-height:100vh;display:flex;flex-direction:column}
+  body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(255,255,255,0.015) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.015) 1px,transparent 1px);background-size:60px 60px;pointer-events:none;z-index:0}
+
+  .lifeos-nav{position:fixed;top:0;left:0;right:0;z-index:150;display:flex;align-items:center;justify-content:space-between;padding:14px 30px;background:rgba(10,10,15,0.97);backdrop-filter:blur(12px);border-bottom:1px solid var(--border-dim)}
+  .nav-left{display:flex;align-items:center;gap:18px}
+  .nav-back{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:6px;border:1px solid var(--border-dim);color:var(--text-dim);text-decoration:none;transition:all 0.3s}
+  .nav-back:hover{color:var(--text-primary);border-color:var(--border-hover);background:rgba(255,255,255,0.04)}
+  .nav-back svg{width:14px;height:14px}
+  .nav-brand{font-family:'Orbitron',sans-serif;font-weight:700;font-size:11px;letter-spacing:4px;color:var(--accent-core)}
+  .nav-sep{width:1px;height:16px;background:var(--border-dim)}
+  .nav-links{display:flex;gap:4px;list-style:none}
+  .nav-links li a{font-family:'Rajdhani',sans-serif;font-weight:500;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-dim);text-decoration:none;padding:6px 10px;border-radius:4px;transition:all 0.3s;position:relative}
+  .nav-links li a:hover{color:var(--text-secondary);background:rgba(255,255,255,0.03)}
+  .nav-links li a.active{color:var(--text-primary);background:rgba(255,255,255,0.04)}
+  .nav-links li a.active::after{content:'';position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:16px;height:1px;background:var(--accent-core)}
+  .nav-links li:not(:last-child)::after{content:'›';color:var(--text-micro);font-size:14px;margin-left:4px;pointer-events:none}
+  .nav-slide{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--text-dim);letter-spacing:1px}
+
+  .breadcrumb{position:fixed;top:52px;left:30px;z-index:150;display:flex;align-items:center;gap:8px;padding:10px 0}
+  .breadcrumb-item{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-dim);padding:4px 10px;border:1px solid var(--border-dim);border-radius:4px;text-decoration:none;background:rgba(10,10,15,0.8)}
+  .breadcrumb-chevron{color:var(--text-micro);font-size:10px}
+
+  main{margin-top:90px;flex:1;display:flex;align-items:center;justify-content:center;padding:30px 40px;position:relative;z-index:1}
+
+  .card-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;max-width:1100px;width:100%}
+
+  .card{background:var(--bg-card);border:1px solid var(--border-dim);border-radius:14px;padding:26px 22px;cursor:pointer;transition:all 0.4s cubic-bezier(0.25,0.46,0.45,0.94);backdrop-filter:blur(16px);display:flex;flex-direction:column;position:relative;overflow:hidden;opacity:0}
+  .card::after{content:'';position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:36px;height:2px;border-radius:1px;opacity:0;transition:all 0.4s ease}
+  .card:hover{transform:translateY(-3px);border-color:var(--border-hover)}
+  .card:hover::after{opacity:1;width:50px}
+
+  .card-abbr{font-family:'Orbitron',sans-serif;font-weight:800;font-size:24px;letter-spacing:4px;color:var(--text-dim);transition:color 0.4s;margin-bottom:2px}
+  .card-technical{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:1.5px;color:var(--text-micro);transition:color 0.4s;margin-bottom:2px}
+  .card-poetic{font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:600;font-style:italic;color:rgba(255,255,255,0.10);margin-bottom:10px}
+  .card-definition{font-size:12px;line-height:1.55;color:var(--text-dim);border-top:1px solid var(--border-dim);padding-top:10px;margin-bottom:12px;flex:1;transition:all 0.4s}
+
+  .card-subs{margin-bottom:12px}
+  .card-subs-title{font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:2px;color:var(--text-micro);margin-bottom:6px}
+  .card-sub-item{display:flex;align-items:center;gap:6px;padding:3px 0;border-bottom:1px solid rgba(255,255,255,0.02)}
+  .card-sub-item:last-child{border-bottom:none}
+  .sub-code{font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--text-micro);min-width:46px}
+  .sub-name{font-size:11px;color:var(--text-dim)}
+
+  .card-action{display:flex;align-items:center;gap:6px;margin-top:auto}
+  .card-action span{font-family:'Rajdhani',sans-serif;font-size:11px;font-weight:500;letter-spacing:1px;color:var(--text-micro);transition:color 0.4s}
+  .card-action svg{width:13px;height:13px;stroke:var(--text-micro);transition:stroke 0.4s}
+
+  /* ═══ PER-CARD COLORS ═══ */
+  .card-frc{animation:cardReveal 0.7s ease forwards 0.2s}
+  .card-frf{animation:cardReveal 0.7s ease forwards 0.3s}
+  .card-fra{animation:cardReveal 0.7s ease forwards 0.4s}
+  .card-frt{animation:cardReveal 0.7s ease forwards 0.5s}
+  .card-frn{animation:cardReveal 0.7s ease forwards 0.6s}
+  .card-fri{animation:cardReveal 0.7s ease forwards 0.7s}
+
+  .card-frc:hover{box-shadow:0 0 36px var(--g1),inset 0 0 24px rgba(255,184,106,0.02)}
+  .card-frc:hover .card-abbr{color:var(--c1)} .card-frc:hover .card-technical{color:rgba(255,184,106,0.55)}
+  .card-frc:hover .card-definition{color:rgba(255,184,106,0.3);border-top-color:rgba(255,184,106,0.1)}
+  .card-frc:hover .card-action span{color:var(--c1)} .card-frc:hover .card-action svg{stroke:var(--c1)}
+  .card-frc::after{background:var(--c1)} .card-frc:hover::after{box-shadow:0 0 8px var(--g1)}
+
+  .card-frf:hover{box-shadow:0 0 36px var(--g2),inset 0 0 24px rgba(240,160,80,0.02)}
+  .card-frf:hover .card-abbr{color:var(--c2)} .card-frf:hover .card-technical{color:rgba(240,160,80,0.55)}
+  .card-frf:hover .card-definition{color:rgba(240,160,80,0.3);border-top-color:rgba(240,160,80,0.1)}
+  .card-frf:hover .card-action span{color:var(--c2)} .card-frf:hover .card-action svg{stroke:var(--c2)}
+  .card-frf::after{background:var(--c2)} .card-frf:hover::after{box-shadow:0 0 8px var(--g2)}
+
+  .card-fra:hover{box-shadow:0 0 36px var(--g3),inset 0 0 24px rgba(224,136,64,0.02)}
+  .card-fra:hover .card-abbr{color:var(--c3)} .card-fra:hover .card-technical{color:rgba(224,136,64,0.55)}
+  .card-fra:hover .card-definition{color:rgba(224,136,64,0.3);border-top-color:rgba(224,136,64,0.1)}
+  .card-fra:hover .card-action span{color:var(--c3)} .card-fra:hover .card-action svg{stroke:var(--c3)}
+  .card-fra::after{background:var(--c3)} .card-fra:hover::after{box-shadow:0 0 8px var(--g3)}
+
+  .card-frt:hover{box-shadow:0 0 36px var(--g4),inset 0 0 24px rgba(208,112,48,0.02)}
+  .card-frt:hover .card-abbr{color:var(--c4)} .card-frt:hover .card-technical{color:rgba(208,112,48,0.55)}
+  .card-frt:hover .card-definition{color:rgba(208,112,48,0.3);border-top-color:rgba(208,112,48,0.1)}
+  .card-frt:hover .card-action span{color:var(--c4)} .card-frt:hover .card-action svg{stroke:var(--c4)}
+  .card-frt::after{background:var(--c4)} .card-frt:hover::after{box-shadow:0 0 8px var(--g4)}
+
+  .card-frn:hover{box-shadow:0 0 36px var(--g5),inset 0 0 24px rgba(192,104,40,0.02)}
+  .card-frn:hover .card-abbr{color:var(--c5)} .card-frn:hover .card-technical{color:rgba(192,104,40,0.55)}
+  .card-frn:hover .card-definition{color:rgba(192,104,40,0.3);border-top-color:rgba(192,104,40,0.1)}
+  .card-frn:hover .card-action span{color:var(--c5)} .card-frn:hover .card-action svg{stroke:var(--c5)}
+  .card-frn::after{background:var(--c5)} .card-frn:hover::after{box-shadow:0 0 8px var(--g5)}
+
+  .card-fri:hover{box-shadow:0 0 36px var(--g6),inset 0 0 24px rgba(232,160,72,0.02)}
+  .card-fri:hover .card-abbr{color:var(--c6)} .card-fri:hover .card-technical{color:rgba(232,160,72,0.55)}
+  .card-fri:hover .card-definition{color:rgba(232,160,72,0.3);border-top-color:rgba(232,160,72,0.1)}
+  .card-fri:hover .card-action span{color:var(--c6)} .card-fri:hover .card-action svg{stroke:var(--c6)}
+  .card-fri::after{background:var(--c6)} .card-fri:hover::after{box-shadow:0 0 8px var(--g6)}
+
+  @keyframes cardReveal{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+  <nav class="lifeos-nav">
+    <div class="nav-left">
+      <a href="slide2.html" class="nav-back" title="Back to FOB Overview">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      </a>
+      <div class="nav-brand">LIFEOS</div>
+      <div class="nav-sep"></div>
+      <ul class="nav-links">
+        <li><a href="slide1.html">Overview</a></li>
+        <li><a href="slide2.html">Functions</a></li>
+        <li><a href="#" class="active">Group</a></li>
+      </ul>
+    </div>
+    <div class="nav-slide">FR · RESOURCES</div>
+  </nav>
+
+  <div class="breadcrumb">
+    <a class="breadcrumb-item" href="slide1.html">LIFEOS</a>
+    <span class="breadcrumb-chevron">›</span>
+    <a class="breadcrumb-item" href="slide2.html">FOB</a>
+    <span class="breadcrumb-chevron">›</span>
+    <a class="breadcrumb-item" href="#">FR</a>
+  </div>
+
+  <main>
+    <div class="card-grid">
+
+      <!-- FRC -->
+      <div class="card card-frc" onclick="navigate('frc')">
+        <div class="card-abbr">FRC</div>
+        <div class="card-technical">Capacity Management</div>
+        <div class="card-poetic">The Battery</div>
+        <div class="card-definition">Finite, renewable personal capacities that deplete and regenerate — time availability, physical and mental energy, and cognitive attention. The fuel that makes all execution possible.</div>
+        <div class="card-subs">
+          <div class="card-subs-title">SUBSYSTEMS</div>
+          <div class="card-sub-item"><span class="sub-code">FRC-TEM</span><span class="sub-name">Temporal Capacity</span></div>
+          <div class="card-sub-item"><span class="sub-code">FRC-NRG</span><span class="sub-name">Energy Management</span></div>
+          <div class="card-sub-item"><span class="sub-code">FRC-ATN</span><span class="sub-name">Attention Management</span></div>
+        </div>
+        <div class="card-action">
+          <span>Explore</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </div>
+      </div>
+
+      <!-- FRF -->
+      <div class="card card-frf" onclick="navigate('frf')">
+        <div class="card-abbr">FRF</div>
+        <div class="card-technical">Finance Management</div>
+        <div class="card-poetic">The Treasury</div>
+        <div class="card-definition">Complete financial infrastructure — income tracking, budget management, expense monitoring, investment strategy, and long-term wealth building. The economic engine that funds all life domains.</div>
+        <div class="card-subs">
+          <div class="card-subs-title">SUBSYSTEMS</div>
+          <div class="card-sub-item"><span class="sub-code">FRF-INC</span><span class="sub-name">Income</span></div>
+          <div class="card-sub-item"><span class="sub-code">FRF-BMS</span><span class="sub-name">Budget Management</span></div>
+          <div class="card-sub-item"><span class="sub-code">FRF-INV</span><span class="sub-name">Investment & Wealth</span></div>
+        </div>
+        <div class="card-action">
+          <span>Explore</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </div>
+      </div>
+
+      <!-- FRA -->
+      <div class="card card-fra" onclick="navigate('fra')">
+        <div class="card-abbr">FRA</div>
+        <div class="card-technical">Asset Management</div>
+        <div class="card-poetic">The Inventory</div>
+        <div class="card-definition">Physical and digital asset registry — tracking ownership, condition, maintenance schedules, and lifecycle management. Everything you own that enables or supports life across domains.</div>
+        <div class="card-subs">
+          <div class="card-subs-title">SUBSYSTEMS</div>
+          <div class="card-sub-item"><span class="sub-code">FRA-PHY</span><span class="sub-name">Physical Assets</span></div>
+          <div class="card-sub-item"><span class="sub-code">FRA-DIG</span><span class="sub-name">Digital Assets</span></div>
+          <div class="card-sub-item"><span class="sub-code">FRA-LCM</span><span class="sub-name">Lifecycle & Maintenance</span></div>
+        </div>
+        <div class="card-action">
+          <span>Explore</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </div>
+      </div>
+
+      <!-- FRT -->
+      <div class="card card-frt" onclick="navigate('frt')">
+        <div class="card-abbr">FRT</div>
+        <div class="card-technical">Technology Management</div>
+        <div class="card-poetic">The Toolkit</div>
+        <div class="card-definition">Hardware, software, integrations, and cybersecurity infrastructure — the technical stack that powers LIFEOS itself and supports digital life across all domains.</div>
+        <div class="card-subs">
+          <div class="card-subs-title">SUBSYSTEMS</div>
+          <div class="card-sub-item"><span class="sub-code">FRT-HWM</span><span class="sub-name">Hardware</span></div>
+          <div class="card-sub-item"><span class="sub-code">FRT-SWM</span><span class="sub-name">Software</span></div>
+          <div class="card-sub-item"><span class="sub-code">FRT-SEC</span><span class="sub-name">Security & Cybersecurity</span></div>
+        </div>
+        <div class="card-action">
+          <span>Explore</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </div>
+      </div>
+
+      <!-- FRN -->
+      <div class="card card-frn" onclick="navigate('frn')">
+        <div class="card-abbr">FRN</div>
+        <div class="card-technical">Network Management</div>
+        <div class="card-poetic">The Web</div>
+        <div class="card-definition">Contact and relationship management infrastructure — CRM for personal life. Tracking connections, social capital, relationship health, and the people-layer that underlies every life domain.</div>
+        <div class="card-subs">
+          <div class="card-subs-title">SUBSYSTEMS</div>
+          <div class="card-sub-item"><span class="sub-code">FRN-CRM</span><span class="sub-name">Contact & Relationship Mgmt</span></div>
+        </div>
+        <div class="card-action">
+          <span>Explore</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </div>
+      </div>
+
+      <!-- FRI -->
+      <div class="card card-fri" onclick="navigate('fri')">
+        <div class="card-abbr">FRI</div>
+        <div class="card-technical">Information Infrastructure</div>
+        <div class="card-poetic">The Library</div>
+        <div class="card-definition">Meta-resource infrastructure — data collection, knowledge organization, and validated wisdom protocols. Doesn't give you time, but tells you how to spend it. The system that makes every other resource intelligible and actionable.</div>
+        <div class="card-subs">
+          <div class="card-subs-title">SUBSYSTEMS</div>
+          <div class="card-sub-item"><span class="sub-code">FRI-DAT</span><span class="sub-name">Data</span></div>
+          <div class="card-sub-item"><span class="sub-code">FRI-KNO</span><span class="sub-name">Knowledge</span></div>
+          <div class="card-sub-item"><span class="sub-code">FRI-WIS</span><span class="sub-name">Wisdom</span></div>
+        </div>
+        <div class="card-action">
+          <span>Explore</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    function navigate(target) {
+      console.log(`Navigate to: ${target}`);
+    }
+  </script>
+</body>
+</html>

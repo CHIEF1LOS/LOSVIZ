@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LIFEOS — Attributes Module</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep: #0a0a0f;
+    --bg-card: rgba(15, 15, 25, 0.85);
+    --border-dim: rgba(255, 255, 255, 0.06);
+    --border-hover: rgba(255, 255, 255, 0.15);
+    --text-primary: #e8e8f0;
+    --text-secondary: rgba(255, 255, 255, 0.4);
+    --text-dim: rgba(255, 255, 255, 0.2);
+    --text-micro: rgba(255, 255, 255, 0.14);
+    --accent-core: #7b6ff0;
+    --accent-atr: #ff7b6f;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--bg-deep); color:var(--text-primary); font-family:'Rajdhani',sans-serif; min-height:100vh; overflow-y:auto; }
+  body::before { content:''; position:fixed; inset:0; background-image:linear-gradient(rgba(255,255,255,0.015) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.015) 1px,transparent 1px); background-size:60px 60px; pointer-events:none; z-index:0; }
+
+  .lifeos-nav { position:fixed; top:0; left:0; right:0; z-index:150; display:flex; align-items:center; justify-content:space-between; padding:14px 30px; background:rgba(10,10,15,0.97); backdrop-filter:blur(12px); border-bottom:1px solid var(--border-dim); }
+  .nav-left { display:flex; align-items:center; gap:18px; }
+  .nav-back { display:flex; align-items:center; justify-content:center; width:28px; height:28px; border-radius:6px; border:1px solid var(--border-dim); color:var(--text-dim); text-decoration:none; transition:all 0.3s; }
+  .nav-back:hover { color:var(--text-primary); border-color:var(--border-hover); background:rgba(255,255,255,0.04); }
+  .nav-back svg { width:14px; height:14px; }
+  .nav-brand { font-family:'Orbitron',sans-serif; font-weight:700; font-size:11px; letter-spacing:4px; color:var(--accent-core); }
+  .nav-sep { width:1px; height:16px; background:var(--border-dim); }
+  .nav-links { display:flex; gap:4px; list-style:none; }
+  .nav-links li a { font-family:'Rajdhani',sans-serif; font-weight:500; font-size:11px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-dim); text-decoration:none; padding:6px 10px; border-radius:4px; transition:all 0.3s; position:relative; }
+  .nav-links li a:hover { color:var(--text-secondary); background:rgba(255,255,255,0.03); }
+  .nav-links li a.active { color:var(--text-primary); background:rgba(255,255,255,0.04); }
+  .nav-links li a.active::after { content:''; position:absolute; bottom:0; left:50%; transform:translateX(-50%); width:16px; height:1px; background:var(--accent-core); }
+  .nav-links li:not(:last-child)::after { content:'›'; color:var(--text-micro); font-size:14px; margin-left:4px; pointer-events:none; }
+  .nav-slide { font-family:'Share Tech Mono',monospace; font-size:11px; color:var(--text-dim); letter-spacing:1px; }
+  .breadcrumb-bar { position:fixed; top:52px; left:30px; z-index:150; display:flex; align-items:center; gap:8px; padding:10px 0; }
+  .bc-item { font-family:'Share Tech Mono',monospace; font-size:10px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-dim); padding:4px 10px; border:1px solid var(--border-dim); border-radius:4px; text-decoration:none; background:rgba(10,10,15,0.8); }
+  .bc-chev { color:var(--text-micro); font-size:10px; }
+
+  main { margin-top:90px; padding:20px 40px 80px; position:relative; z-index:1; max-width:1200px; margin-left:auto; margin-right:auto; }
+
+  .module-header { text-align:center; margin-bottom:36px; opacity:0; animation:fadeIn 0.6s ease forwards 0.15s; }
+  .module-header h1 { font-family:'Orbitron',sans-serif; font-weight:700; font-size:24px; letter-spacing:6px; color:var(--accent-atr); margin-bottom:8px; }
+  .module-header p { font-size:14px; color:var(--text-dim); max-width:620px; margin:0 auto; line-height:1.6; }
+
+  /* GOB TABS */
+  .gob-tabs { display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin-bottom:28px; opacity:0; animation:fadeIn 0.5s ease forwards 0.25s; }
+  .gob-tab { font-family:'Orbitron',sans-serif; font-size:9px; font-weight:600; letter-spacing:2px; padding:8px 16px; border:1px solid var(--border-dim); border-radius:6px; background:transparent; color:var(--text-dim); cursor:pointer; transition:all 0.3s; }
+  .gob-tab:hover { color:var(--text-secondary); border-color:var(--border-hover); }
+  .gob-tab.active { color:var(--accent-atr); border-color:rgba(255,123,111,0.3); background:rgba(255,123,111,0.05); box-shadow:0 0 12px rgba(255,123,111,0.06); }
+
+  /* PROFILE CARD */
+  .profile { display:none; opacity:0; animation:cardReveal 0.4s ease forwards; }
+  .profile.visible { display:block; }
+
+  .profile-header { display:flex; align-items:center; gap:14px; margin-bottom:20px; }
+  .profile-gob { font-family:'Orbitron',sans-serif; font-size:14px; font-weight:700; letter-spacing:3px; color:var(--text-primary); }
+  .profile-code { font-family:'Share Tech Mono',monospace; font-size:10px; color:var(--accent-atr); padding:3px 8px; border:1px solid rgba(255,123,111,0.2); border-radius:4px; }
+  .profile-status { font-family:'Share Tech Mono',monospace; font-size:9px; color:var(--text-dim); margin-left:auto; }
+
+  .profile-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+
+  .section-card { background:var(--bg-card); border:1px solid var(--border-dim); border-radius:10px; padding:18px 20px; backdrop-filter:blur(16px); }
+  .section-card.full-width { grid-column:1/-1; }
+
+  .sec-title { font-family:'Orbitron',sans-serif; font-size:10px; font-weight:600; letter-spacing:2px; margin-bottom:12px; display:flex; align-items:center; gap:8px; }
+  .sec-title .sec-icon { font-size:12px; opacity:0.5; }
+
+  .sec-title.t-behav { color:var(--accent-atr); }
+  .sec-title.t-meas { color:#6ae0ff; }
+  .sec-title.t-std { color:#4adf8b; }
+  .sec-title.t-synth { color:#e06aff; }
+  .sec-title.t-shadow { color:#fbbf24; }
+  .sec-title.t-dev { color:#60a5fa; }
+
+  .attr-group { margin-bottom:12px; }
+  .attr-group-label { font-family:'Share Tech Mono',monospace; font-size:9px; letter-spacing:1.5px; color:var(--text-dim); margin-bottom:6px; text-transform:uppercase; }
+
+  .attr-item { display:flex; align-items:flex-start; gap:8px; padding:6px 0; border-bottom:1px solid rgba(255,255,255,0.03); }
+  .attr-item:last-child { border-bottom:none; }
+  .attr-bullet { color:var(--accent-atr); font-size:8px; margin-top:5px; flex-shrink:0; }
+  .attr-text { font-size:13px; line-height:1.5; color:var(--text-secondary); }
+
+  .meas-item { display:flex; align-items:center; gap:10px; padding:8px 12px; background:rgba(255,255,255,0.015); border:1px solid var(--border-dim); border-radius:6px; margin-bottom:6px; }
+  .meas-label { font-size:12px; font-weight:500; color:var(--text-secondary); flex:1; }
+  .meas-state { font-family:'Share Tech Mono',monospace; font-size:9px; padding:2px 8px; border-radius:3px; }
+  .meas-asp { color:rgba(106,224,255,0.5); border:1px solid rgba(106,224,255,0.15); }
+
+  .std-item { display:flex; align-items:center; gap:8px; padding:6px 10px; background:rgba(74,223,139,0.02); border:1px solid rgba(74,223,139,0.08); border-radius:5px; margin-bottom:4px; }
+  .std-scope { font-family:'Share Tech Mono',monospace; font-size:8px; letter-spacing:1px; padding:2px 5px; border-radius:3px; flex-shrink:0; }
+  .std-u { color:rgba(74,223,139,0.5); border:1px solid rgba(74,223,139,0.15); }
+  .std-d { color:rgba(96,165,250,0.5); border:1px solid rgba(96,165,250,0.12); }
+  .std-text { font-size:12px; color:var(--text-secondary); }
+
+  .synth-tag { display:inline-flex; align-items:center; gap:4px; padding:4px 10px; margin:2px; border:1px solid var(--border-dim); border-radius:4px; font-family:'Share Tech Mono',monospace; font-size:9px; color:var(--text-dim); }
+  .synth-tag.tv { color:rgba(224,106,255,0.5); border-color:rgba(224,106,255,0.12); }
+  .synth-tag.tp { color:rgba(74,223,139,0.5); border-color:rgba(74,223,139,0.12); }
+  .synth-tag.ta { color:rgba(255,184,106,0.5); border-color:rgba(255,184,106,0.12); }
+  .synth-tag.tb { color:rgba(106,224,255,0.5); border-color:rgba(106,224,255,0.12); }
+
+  .shadow-item { display:flex; align-items:flex-start; gap:8px; padding:6px 0; }
+  .shadow-icon { font-size:10px; margin-top:3px; }
+  .shadow-text { font-size:12px; line-height:1.4; color:rgba(251,191,36,0.5); }
+
+  .cross-module { margin-top:32px; display:flex; gap:16px; flex-wrap:wrap; justify-content:center; opacity:0; animation:fadeIn 0.6s ease forwards 1s; }
+  .cross-item { display:flex; align-items:center; gap:8px; padding:8px 14px; border-radius:8px; background:rgba(255,255,255,0.015); border:1px solid var(--border-dim); }
+  .cross-item .ci-arrow { font-family:'Share Tech Mono',monospace; font-size:10px; color:var(--accent-atr); }
+  .cross-item .ci-target { font-size:12px; font-weight:500; color:var(--text-secondary); }
+  .cross-item .ci-desc { font-size:11px; color:var(--text-dim); margin-left:4px; }
+
+  @keyframes fadeIn { from{opacity:0}to{opacity:1} }
+  @keyframes cardReveal { from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)} }
+</style>
+</head>
+<body>
+  <nav class="lifeos-nav">
+    <div class="nav-left">
+      <a href="slide4.html" class="nav-back" title="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
+      <div class="nav-brand">LIFEOS</div><div class="nav-sep"></div>
+      <ul class="nav-links"><li><a href="slide1.html">Overview</a></li><li><a href="slide2.html">Functions</a></li><li><a href="slide3.html">Group</a></li><li><a href="slide4.html">System</a></li><li><a href="#" class="active">Subsystem</a></li></ul>
+    </div>
+    <div class="nav-slide">12 / —</div>
+  </nav>
+  <div class="breadcrumb-bar">
+    <a class="bc-item" href="slide1.html">LIFEOS</a><span class="bc-chev">›</span>
+    <a class="bc-item" href="slide2.html">FOB</a><span class="bc-chev">›</span>
+    <a class="bc-item" href="slide3.html">FG</a><span class="bc-chev">›</span>
+    <a class="bc-item" href="slide4.html">FGB</a><span class="bc-chev">›</span>
+    <a class="bc-item">ATR</a>
+  </div>
+
+  <main>
+    <div class="module-header">
+      <h1>ATTRIBUTES</h1>
+      <p>How your universal Character expresses in each life domain — contextual behavioral profiles that make values, personality, and archetypes tangible and actionable per GOB</p>
+    </div>
+
+    <div class="gob-tabs" id="gob-tabs"></div>
+    <div id="profiles"></div>
+
+    <div class="cross-module">
+      <div class="cross-item"><span class="ci-arrow">←</span><span class="ci-target">Character</span><span class="ci-desc">Derives from CHR modules</span></div>
+      <div class="cross-item"><span class="ci-arrow">←</span><span class="ci-target">Identity</span><span class="ci-desc">Contextualizes self-concept</span></div>
+      <div class="cross-item"><span class="ci-arrow">→</span><span class="ci-target">FX Execution</span><span class="ci-desc">Generates goals & habits</span></div>
+      <div class="cross-item"><span class="ci-arrow">→</span><span class="ci-target">FGA Tracking</span><span class="ci-desc">Compares actual vs aspirational</span></div>
+    </div>
+  </main>
+
+<script>
+const profiles = [
+  {
+    gob: "Health", code: "GOB-HLT", status: "ACTIVE · DETAILED",
+    behavioral: [
+      { group: "PHYSICAL APPROACH", items: ["Treat the body as a system, not a machine — recovery is as important as intensity","Train with progressive overload and periodization, not random effort","Never sacrifice sleep for productivity — sleep is the foundation of all other performance","Prioritize movement quality over load; form before ego"] },
+      { group: "NUTRITIONAL PHILOSOPHY", items: ["Eat whole foods, minimize processed — simple rules over complex diets","Meal prep as a system, not a chore — batch cooking every Sunday","Hydration tracked and habituated, not left to thirst"] },
+      { group: "MENTAL HEALTH", items: ["Daily contemplative practice as non-negotiable cognitive hygiene","Therapy and coaching are maintenance, not crisis response","Monitor cognitive performance: focus, memory, mental models as trainable skills"] }
+    ],
+    measurable: [
+      { label: "Physically strong and vital", tag: "ASPIRATIONAL" },
+      { label: "Cardiovascularly resilient", tag: "ASPIRATIONAL" },
+      { label: "Consistently rested and recovered", tag: "ASPIRATIONAL" },
+      { label: "Emotionally regulated under stress", tag: "ASPIRATIONAL" },
+      { label: "Cognitively sharp and focused", tag: "ASPIRATIONAL" }
+    ],
+    standards: [
+      { scope: "U", text: "Protect 7.5+ hours sleep — no exceptions" },
+      { scope: "U", text: "Train minimum 4x/week, structured program" },
+      { scope: "D", text: "No screens 60 min before bed" },
+      { scope: "D", text: "Annual comprehensive health checkup" },
+      { scope: "D", text: "Daily 15-min contemplative practice minimum" }
+    ],
+    synthesis: [
+      { type: "tv", label: "VAL:TRUTH → Honest self-assessment of health data" },
+      { type: "tp", label: "PER:211 Industriousness → Disciplined training consistency" },
+      { type: "ta", label: "ARC:WARRIOR → Push through discomfort, respect limits" },
+      { type: "tb", label: "BEL:071 → Sleep is the foundation of all performance" }
+    ],
+    shadows: [
+      "Warrior Shadow: Pushing through injury signals; training as punishment rather than cultivation",
+      "Perfectionism: All-or-nothing thinking — missing one workout leads to abandoning the week",
+      "Intellect Override: Over-researching protocols instead of executing the basics consistently"
+    ]
+  },
+  {
+    gob: "Work & Creation", code: "GOB-PRO", status: "ACTIVE · DETAILED",
+    behavioral: [
+      { group: "COGNITIVE STYLE", items: ["Systems-first thinking: always look for the architecture before the details","First-principles reasoning over analogy — build from ground truth","Deep work blocks of 2-4 hours, ruthlessly protected from interruption","Document everything: if it's not written down, it doesn't exist"] },
+      { group: "WORK PHILOSOPHY", items: ["Ship before perfecting — iteration beats planning","Build for decades, execute in sprints — long-term vision with short-term intensity","Invisible complexity: simple user-facing, sophisticated underneath","Constraints force creativity — embrace limitations as design tools"] },
+      { group: "COMMUNICATION", items: ["Direct, evidence-based, high-density — respect the reader's time","Lead with conclusion, support with reasoning — pyramid structure","Name uncertainty explicitly; never pretend confidence you don't have"] }
+    ],
+    measurable: [
+      { label: "Highly productive with sustained deep work capacity", tag: "ASPIRATIONAL" },
+      { label: "Building a generational product that serves billions", tag: "ASPIRATIONAL" },
+      { label: "Recognized as a serious systems thinker", tag: "ASPIRATIONAL" },
+      { label: "Financially independent through value creation", tag: "ASPIRATIONAL" }
+    ],
+    standards: [
+      { scope: "U", text: "Follow through on every stated commitment" },
+      { scope: "D", text: "Minimum 3 hours deep work daily, before email" },
+      { scope: "D", text: "Weekly review of all active projects" },
+      { scope: "D", text: "Ship something every week — no silent weeks" },
+      { scope: "D", text: "Respond to team within 24 hours" }
+    ],
+    synthesis: [
+      { type: "tv", label: "VAL:LOGOS → Order emerging from chaos through architecture" },
+      { type: "tp", label: "PER:111 Intellect → Systems thinking, pattern recognition" },
+      { type: "ta", label: "ARC:MAGICIAN → Synthesizing knowledge across domains" },
+      { type: "ta", label: "ARC:KING → Building something that blesses others at scale" },
+      { type: "tb", label: "BEL:042 → Capable of building something generational" }
+    ],
+    shadows: [
+      "Magician Shadow: Over-theorizing without shipping; the map replacing the territory",
+      "Perfectionism: Endless iteration that never reaches 'done' — scope creep as avoidance",
+      "King Shadow (Tyrant): Micromanaging, inability to delegate, controlling every detail",
+      "Isolation: Deep work becomes excuse to avoid collaboration and feedback"
+    ]
+  },
+  {
+    gob: "Relationships", code: "GOB-NET", status: "ACTIVE · MODERATE",
+    behavioral: [
+      { group: "INTIMATE RELATIONSHIPS", items: ["Full presence: when with partner or family, devices are away","Vulnerability as strength — share fear and uncertainty, not just confidence","Active listening: understand before responding; reflect before reacting"] },
+      { group: "SOCIAL APPROACH", items: ["Quality over quantity — deep connections with few rather than surface with many","Loyalty is non-negotiable; stand by people through difficulty, not just success","Give more than you take — generosity as default, scorecard as exception"] },
+      { group: "PROFESSIONAL NETWORK", items: ["Lead with value: help before asking for help","Build genuine relationships, not transactional connections","Mentor actively — invest in others' growth without expecting return"] }
+    ],
+    measurable: [
+      { label: "Deeply connected and emotionally present with partner", tag: "ASPIRATIONAL" },
+      { label: "Strong family bonds with regular quality time", tag: "ASPIRATIONAL" },
+      { label: "3-5 deep friendships actively maintained", tag: "ASPIRATIONAL" },
+      { label: "Respected and trusted in professional network", tag: "ASPIRATIONAL" }
+    ],
+    standards: [
+      { scope: "U", text: "Never lie, even by omission — especially to loved ones" },
+      { scope: "U", text: "Own mistakes immediately — no defensiveness" },
+      { scope: "D", text: "Weekly dedicated quality time with partner — no agenda" },
+      { scope: "D", text: "Monthly check-in with each close friend" },
+      { scope: "D", text: "Be fully present with family — no devices during meals" }
+    ],
+    synthesis: [
+      { type: "tv", label: "VAL:GOODNESS → Serving others, creating blessing" },
+      { type: "tp", label: "PER:221 Compassion → Genuine care, not performative" },
+      { type: "ta", label: "ARC:LOVER → Deep connection, passion, presence" },
+      { type: "ta", label: "ARC:KING → Protecting and providing for those in your care" }
+    ],
+    shadows: [
+      "Warrior Shadow: Emotional unavailability disguised as 'focus'; neglecting relationships for mission",
+      "Lover Shadow (Addicted): Losing self in relationship; abandoning boundaries to keep peace",
+      "Magician Shadow: Intellectualizing emotions instead of feeling them; analyzing instead of connecting",
+      "Work Leak: Bringing professional intensity into intimate space; treating family like a project"
+    ]
+  },
+  {
+    gob: "Self & Spirituality", code: "GOB-SOL", status: "ACTIVE · DETAILED",
+    behavioral: [
+      { group: "SPIRITUAL PRACTICE", items: ["Daily contemplative prayer: morning and evening, anchored to liturgical rhythm","Icons as visual theology — encountering the divine through beauty, not just concepts","Regular confession and self-examination — not self-flagellation, but honest inventory"] },
+      { group: "PERSONAL DEVELOPMENT", items: ["Shadow integration over shadow suppression — face what's uncomfortable","Journaling as thinking tool, not diary — structured reflection that produces insight","Seek honest feedback over comfortable validation — growth requires friction"] },
+      { group: "PHILOSOPHICAL ENGAGEMENT", items: ["Read primary sources, not summaries — engage with original thinkers","Test beliefs against experience and evidence — certainty is earned, not assumed","Hold strong opinions loosely — update when evidence demands it"] }
+    ],
+    measurable: [
+      { label: "Spiritually grounded with consistent practice", tag: "ASPIRATIONAL" },
+      { label: "Self-aware with integrated shadow material", tag: "ASPIRATIONAL" },
+      { label: "Clear and articulate worldview", tag: "ASPIRATIONAL" },
+      { label: "Living with purpose aligned to values", tag: "ASPIRATIONAL" }
+    ],
+    standards: [
+      { scope: "U", text: "Daily prayer and contemplative practice — non-negotiable" },
+      { scope: "U", text: "Weekly extended reflection / journaling" },
+      { scope: "D", text: "Monthly deep self-examination" },
+      { scope: "D", text: "Quarterly spiritual direction / mentorship" }
+    ],
+    synthesis: [
+      { type: "tv", label: "VAL:GOD → Ultimate ground of being; all practice flows from this" },
+      { type: "tv", label: "VAL:TRUTH → Honest self-knowledge over comfortable illusions" },
+      { type: "ta", label: "ARC:MAGICIAN → Seeking deep knowledge, integration of opposites" },
+      { type: "tb", label: "BEL:012 Theological → God as personal and transcendent" }
+    ],
+    shadows: [
+      "Spiritual Bypassing: Using contemplation to avoid practical engagement with the world",
+      "Intellectualization: Turning spiritual practice into academic study — head without heart",
+      "Perfectionism: Impossible standards of spiritual progress; guilt over 'not enough' practice",
+      "Isolation: Using 'inner work' as excuse to withdraw from relationships and responsibilities"
+    ]
+  },
+  {
+    gob: "Knowledge & Learning", code: "GOB-EDU", status: "ACTIVE · MODERATE",
+    behavioral: [
+      { group: "LEARNING APPROACH", items: ["Spaced repetition over cramming — respect how memory actually works","Learn by building: the best way to understand a framework is to implement it","Cross-pollinate: actively seek connections between unrelated domains"] },
+      { group: "KNOWLEDGE MANAGEMENT", items: ["Capture everything; process weekly — inbox zero for ideas","Progressive summarization: raw notes → processed → distilled → applied","Knowledge is only valuable when it changes behavior or produces output"] }
+    ],
+    measurable: [
+      { label: "Continuously learning across multiple domains", tag: "ASPIRATIONAL" },
+      { label: "Knowledge base organized and retrievable", tag: "ASPIRATIONAL" },
+      { label: "Ideas consistently translated into application", tag: "ASPIRATIONAL" }
+    ],
+    standards: [
+      { scope: "D", text: "Read minimum 30 min daily — books over articles" },
+      { scope: "D", text: "Weekly knowledge processing session" },
+      { scope: "D", text: "Every concept learned must be connected to at least one existing concept" }
+    ],
+    synthesis: [
+      { type: "tp", label: "PER:111 Intellect → Deep curiosity, abstract thinking" },
+      { type: "tp", label: "PER:112 Openness → Aesthetic appreciation of elegant ideas" },
+      { type: "ta", label: "ARC:MAGICIAN → Pattern recognition across domains" },
+      { type: "tb", label: "BEL:073 Learning → Spaced repetition beats mass practice" }
+    ],
+    shadows: [
+      "Information Hoarding: Collecting knowledge as substitute for creating; consumption without production",
+      "Analysis Paralysis: Needing to 'know enough' before acting — learning as procrastination",
+      "Intellectual Arrogance: Valuing abstract knowledge over practical wisdom and embodied experience"
+    ]
+  },
+  {
+    gob: "Environment", code: "GOB-ENV", status: "BASELINE",
+    behavioral: [
+      { group: "SPACE PHILOSOPHY", items: ["Environment is a behavioral nudge system — design spaces for desired behavior","Minimalism in possessions, richness in function — every object earns its place","Ergonomics are non-negotiable: body position shapes cognitive performance"] }
+    ],
+    measurable: [
+      { label: "Home environment clean, organized, and intentionally designed", tag: "ASPIRATIONAL" },
+      { label: "Workspace optimized for deep work", tag: "ASPIRATIONAL" }
+    ],
+    standards: [
+      { scope: "D", text: "Clean workspace before starting deep work" },
+      { scope: "D", text: "Weekly home organization pass — 15 minutes minimum" }
+    ],
+    synthesis: [
+      { type: "tb", label: "BEL:032 → Environment shapes behavior more than willpower" },
+      { type: "tp", label: "PER:212 Orderliness → Structured, organized spaces" }
+    ],
+    shadows: [
+      "Control Obsession: Using environment optimization as avoidance behavior",
+      "Perfectionism: Unable to work until space is 'perfect' — environment as excuse"
+    ]
+  },
+  {
+    gob: "Play & Leisure", code: "GOB-ENT", status: "BASELINE",
+    behavioral: [
+      { group: "LEISURE PHILOSOPHY", items: ["Play is not wasted time — it's where creativity regenerates","Engage fully: be present in leisure, don't half-do it while thinking about work","Balance novelty and mastery — try new things but go deep in a few"] }
+    ],
+    measurable: [
+      { label: "Regular leisure activities that genuinely refresh", tag: "ASPIRATIONAL" },
+      { label: "At least one active hobby practiced consistently", tag: "ASPIRATIONAL" }
+    ],
+    standards: [
+      { scope: "D", text: "One full rest day per week — no productive work" },
+      { scope: "D", text: "Vacation days actually taken, not accumulated" }
+    ],
+    synthesis: [
+      { type: "ta", label: "ARC:LOVER → Joy, play, sensory engagement with life" },
+      { type: "tp", label: "PER:121 Enthusiasm → Energy for life beyond work" }
+    ],
+    shadows: [
+      "Guilt: Inability to enjoy leisure without feeling 'unproductive'",
+      "Optimization: Turning play into another performance domain — gamifying rest"
+    ]
+  }
+];
+
+const tabsEl = document.getElementById('gob-tabs');
+const profilesEl = document.getElementById('profiles');
+
+profiles.forEach((p, i) => {
+  // Tab
+  const tab = document.createElement('button');
+  tab.className = 'gob-tab' + (i === 0 ? ' active' : '');
+  tab.textContent = p.gob.toUpperCase();
+  tab.onclick = () => showProfile(i);
+  tabsEl.appendChild(tab);
+
+  // Profile
+  const div = document.createElement('div');
+  div.className = 'profile' + (i === 0 ? ' visible' : '');
+  div.id = `profile-${i}`;
+
+  let behavHtml = p.behavioral.map(g => `
+    <div class="attr-group"><div class="attr-group-label">${g.group}</div>
+    ${g.items.map(it => `<div class="attr-item"><span class="attr-bullet">●</span><span class="attr-text">${it}</span></div>`).join('')}
+    </div>`).join('');
+
+  let measHtml = p.measurable.map(m => `<div class="meas-item"><span class="meas-label">${m.label}</span><span class="meas-state meas-asp">${m.tag}</span></div>`).join('');
+
+  let stdHtml = p.standards.map(s => `<div class="std-item"><span class="std-scope ${s.scope==='U'?'std-u':'std-d'}">${s.scope==='U'?'UNIV':'DOMAIN'}</span><span class="std-text">${s.text}</span></div>`).join('');
+
+  let synthHtml = p.synthesis.map(s => `<span class="synth-tag ${s.type}">${s.label}</span>`).join('');
+
+  let shadowHtml = p.shadows.map(s => `<div class="shadow-item"><span class="shadow-icon">⚠</span><span class="shadow-text">${s}</span></div>`).join('');
+
+  div.innerHTML = `
+    <div class="profile-header">
+      <span class="profile-code">${p.code}</span>
+      <span class="profile-gob">${p.gob}</span>
+      <span class="profile-status">${p.status}</span>
+    </div>
+    <div class="profile-grid">
+      <div class="section-card">
+        <div class="sec-title t-behav"><span class="sec-icon">◆</span>BEHAVIORAL ATTRIBUTES</div>
+        ${behavHtml}
+      </div>
+      <div class="section-card">
+        <div class="sec-title t-meas"><span class="sec-icon">◇</span>MEASURABLE ATTRIBUTES</div>
+        ${measHtml}
+        <div style="margin-top:14px"><div class="sec-title t-std"><span class="sec-icon">▣</span>APPLIED STANDARDS</div>${stdHtml}</div>
+      </div>
+      <div class="section-card">
+        <div class="sec-title t-synth"><span class="sec-icon">◈</span>CHARACTER SYNTHESIS</div>
+        <p style="font-size:12px;color:var(--text-dim);margin-bottom:10px;line-height:1.5">Which CHR elements are most active in this domain:</p>
+        <div style="display:flex;flex-wrap:wrap;gap:2px">${synthHtml}</div>
+      </div>
+      <div class="section-card">
+        <div class="sec-title t-shadow"><span class="sec-icon">△</span>SHADOWS & WARNINGS</div>
+        ${shadowHtml}
+      </div>
+    </div>`;
+
+  profilesEl.appendChild(div);
+});
+
+function showProfile(idx) {
+  document.querySelectorAll('.gob-tab').forEach((t,i) => t.classList.toggle('active', i===idx));
+  document.querySelectorAll('.profile').forEach((p,i) => { p.classList.toggle('visible', i===idx); p.style.animation = i===idx ? 'cardReveal 0.4s ease forwards' : ''; });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LIFEOS — Identity Module</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep: #0a0a0f;
+    --bg-card: rgba(15, 15, 25, 0.85);
+    --border-dim: rgba(255, 255, 255, 0.06);
+    --border-hover: rgba(255, 255, 255, 0.15);
+    --text-primary: #e8e8f0;
+    --text-secondary: rgba(255, 255, 255, 0.4);
+    --text-dim: rgba(255, 255, 255, 0.2);
+    --text-micro: rgba(255, 255, 255, 0.14);
+    --accent-core: #7b6ff0;
+    --accent-ide: #e06aff;
+    --accent-ide-dim: rgba(224, 106, 255, 0.15);
+    --accent-role: #60a5fa;
+    --accent-std: #4adf8b;
+    --accent-exm: #fbbf24;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg-deep);
+    color: var(--text-primary);
+    font-family: 'Rajdhani', sans-serif;
+    min-height: 100vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ═══ NAV ═══ */
+  .lifeos-nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 150;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 30px;
+    background: rgba(10, 10, 15, 0.97);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border-dim);
+  }
+  .nav-left { display: flex; align-items: center; gap: 18px; }
+  .nav-back {
+    display: flex; align-items: center; justify-content: center;
+    width: 28px; height: 28px; border-radius: 6px;
+    border: 1px solid var(--border-dim); color: var(--text-dim);
+    text-decoration: none; transition: all 0.3s ease;
+  }
+  .nav-back:hover { color: var(--text-primary); border-color: var(--border-hover); background: rgba(255,255,255,0.04); }
+  .nav-back svg { width: 14px; height: 14px; }
+  .nav-brand { font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 11px; letter-spacing: 4px; color: var(--accent-core); }
+  .nav-sep { width: 1px; height: 16px; background: var(--border-dim); }
+  .nav-links { display: flex; gap: 4px; list-style: none; }
+  .nav-links li a { font-family: 'Rajdhani', sans-serif; font-weight: 500; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-dim); text-decoration: none; padding: 6px 10px; border-radius: 4px; transition: all 0.3s ease; position: relative; }
+  .nav-links li a:hover { color: var(--text-secondary); background: rgba(255,255,255,0.03); }
+  .nav-links li a.active { color: var(--text-primary); background: rgba(255,255,255,0.04); }
+  .nav-links li a.active::after { content: ''; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 16px; height: 1px; background: var(--accent-core); }
+  .nav-links li:not(:last-child)::after { content: '›'; color: var(--text-micro); font-size: 14px; margin-left: 4px; pointer-events: none; }
+  .nav-slide { font-family: 'Share Tech Mono', monospace; font-size: 11px; color: var(--text-dim); letter-spacing: 1px; }
+
+  .breadcrumb-bar { position: fixed; top: 52px; left: 30px; z-index: 150; display: flex; align-items: center; gap: 8px; padding: 10px 0; }
+  .bc-item { font-family: 'Share Tech Mono', monospace; font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-dim); padding: 4px 10px; border: 1px solid var(--border-dim); border-radius: 4px; text-decoration: none; background: rgba(10,10,15,0.8); transition: all 0.3s ease; }
+  .bc-item:hover { color: var(--text-secondary); border-color: rgba(255,255,255,0.12); }
+  .bc-chev { color: var(--text-micro); font-size: 10px; }
+
+  /* ═══ MAIN LAYOUT ═══ */
+  main {
+    margin-top: 90px;
+    padding: 20px 40px 80px;
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .module-header {
+    text-align: center;
+    margin-bottom: 36px;
+    opacity: 0;
+    animation: fadeIn 0.6s ease forwards 0.15s;
+  }
+  .module-header h1 {
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 700;
+    font-size: 24px;
+    letter-spacing: 6px;
+    color: var(--accent-ide);
+    margin-bottom: 8px;
+  }
+  .module-header p {
+    font-size: 14px;
+    color: var(--text-dim);
+    max-width: 560px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  /* ═══ IDENTITY LAYOUT: Core center + 3 panels ═══ */
+  .identity-layout {
+    width: 100%;
+    max-width: 1200px;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-rows: auto auto;
+    gap: 24px;
+  }
+
+  /* Core spans full width top */
+  .core-section {
+    grid-column: 1 / -1;
+    opacity: 0;
+    animation: cardReveal 0.6s ease forwards 0.3s;
+  }
+
+  .panel {
+    opacity: 0;
+    position: relative;
+  }
+  .panel-roles { animation: cardReveal 0.5s ease forwards 0.5s; }
+  .panel-standards { animation: cardReveal 0.5s ease forwards 0.65s; }
+  .panel-exemplars { animation: cardReveal 0.5s ease forwards 0.8s; }
+
+  /* ═══ CORE IDENTITY ═══ */
+  .core-card {
+    background: var(--bg-card);
+    border: 1px solid rgba(224, 106, 255, 0.12);
+    border-radius: 14px;
+    overflow: hidden;
+    backdrop-filter: blur(20px);
+    position: relative;
+  }
+  .core-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center top, rgba(224, 106, 255, 0.04) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .core-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 20px 28px;
+    border-bottom: 1px solid var(--border-dim);
+    position: relative;
+    z-index: 1;
+  }
+  .core-tag {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    color: var(--accent-ide);
+    padding: 4px 12px;
+    border: 1px solid rgba(224, 106, 255, 0.25);
+    border-radius: 4px;
+  }
+  .core-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    color: var(--text-primary);
+  }
+  .core-source {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    color: var(--text-dim);
+    margin-left: auto;
+    letter-spacing: 1px;
+  }
+
+  .core-body {
+    padding: 20px 28px 24px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 12px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .core-statement {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 16px;
+    background: rgba(224, 106, 255, 0.02);
+    border: 1px solid rgba(224, 106, 255, 0.08);
+    border-radius: 8px;
+    transition: all 0.3s ease;
+  }
+  .core-statement:hover {
+    border-color: rgba(224, 106, 255, 0.2);
+    background: rgba(224, 106, 255, 0.04);
+  }
+
+  .stmt-marker {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--accent-ide);
+    padding: 3px 0;
+    flex-shrink: 0;
+    opacity: 0.6;
+  }
+
+  .stmt-text {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  .stmt-sources {
+    display: flex;
+    gap: 4px;
+    margin-top: 6px;
+    flex-wrap: wrap;
+  }
+
+  .stmt-src {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 1px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    border: 1px solid var(--border-dim);
+    color: var(--text-dim);
+  }
+  .stmt-src.src-val { color: rgba(224, 106, 255, 0.4); border-color: rgba(224, 106, 255, 0.12); }
+  .stmt-src.src-bel { color: rgba(106, 224, 255, 0.4); border-color: rgba(106, 224, 255, 0.12); }
+  .stmt-src.src-per { color: rgba(74, 223, 139, 0.4); border-color: rgba(74, 223, 139, 0.12); }
+  .stmt-src.src-arc { color: rgba(255, 184, 106, 0.4); border-color: rgba(255, 184, 106, 0.12); }
+
+  /* ═══ COMPONENT PANELS ═══ */
+  .component-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-dim);
+    border-radius: 12px;
+    overflow: hidden;
+    backdrop-filter: blur(20px);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    transition: all 0.35s ease;
+  }
+
+  .comp-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border-dim);
+  }
+
+  .comp-tag {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    padding: 3px 8px;
+    border-radius: 4px;
+  }
+  .tag-role { color: var(--accent-role); border: 1px solid rgba(96, 165, 250, 0.2); }
+  .tag-std { color: var(--accent-std); border: 1px solid rgba(74, 223, 139, 0.2); }
+  .tag-exm { color: var(--accent-exm); border: 1px solid rgba(251, 191, 36, 0.2); }
+
+  .comp-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    color: var(--text-primary);
+  }
+
+  .comp-count {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--text-dim);
+    margin-left: auto;
+  }
+
+  .comp-desc {
+    padding: 10px 20px;
+    font-size: 11px;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.25);
+    border-bottom: 1px solid var(--border-dim);
+  }
+
+  .comp-body {
+    padding: 12px 16px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+  }
+
+  /* ═══ ROLE ITEMS ═══ */
+  .role-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    background: rgba(255, 255, 255, 0.015);
+    border: 1px solid var(--border-dim);
+    border-radius: 6px;
+    transition: all 0.3s ease;
+  }
+  .role-item:hover {
+    border-color: rgba(96, 165, 250, 0.15);
+    background: rgba(96, 165, 250, 0.02);
+  }
+
+  .role-cat {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 1.5px;
+    color: var(--accent-role);
+    padding: 2px 6px;
+    border: 1px solid rgba(96, 165, 250, 0.15);
+    border-radius: 3px;
+    flex-shrink: 0;
+    min-width: 62px;
+    text-align: center;
+  }
+
+  .role-name {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    flex: 1;
+  }
+
+  .role-link {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 8px;
+    color: var(--text-dim);
+  }
+
+  /* ═══ STANDARD ITEMS ═══ */
+  .std-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    background: rgba(255, 255, 255, 0.015);
+    border: 1px solid var(--border-dim);
+    border-radius: 6px;
+    transition: all 0.3s ease;
+  }
+  .std-item:hover {
+    border-color: rgba(74, 223, 139, 0.15);
+    background: rgba(74, 223, 139, 0.02);
+  }
+
+  .std-scope {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 1.5px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    flex-shrink: 0;
+    min-width: 52px;
+    text-align: center;
+  }
+  .scope-univ { color: var(--accent-std); border: 1px solid rgba(74, 223, 139, 0.15); }
+  .scope-role { color: rgba(96, 165, 250, 0.5); border: 1px solid rgba(96, 165, 250, 0.12); }
+
+  .std-text {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    line-height: 1.4;
+  }
+
+  /* ═══ EXEMPLAR ITEMS ═══ */
+  .exm-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    background: rgba(255, 255, 255, 0.015);
+    border: 1px solid var(--border-dim);
+    border-radius: 6px;
+    transition: all 0.3s ease;
+  }
+  .exm-item:hover {
+    border-color: rgba(251, 191, 36, 0.15);
+    background: rgba(251, 191, 36, 0.02);
+  }
+
+  .exm-avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    color: rgba(251, 191, 36, 0.7);
+    border: 1px solid rgba(251, 191, 36, 0.15);
+    background: rgba(251, 191, 36, 0.04);
+    flex-shrink: 0;
+  }
+
+  .exm-info { flex: 1; }
+  .exm-name {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 2px;
+  }
+  .exm-links {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .exm-link {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 0.5px;
+    color: var(--text-dim);
+    padding: 1px 5px;
+    border: 1px solid var(--border-dim);
+    border-radius: 3px;
+  }
+
+  /* ═══ CONNECTION LINES (SVG overlay) ═══ */
+  .connections-hint {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    padding: 8px 0 4px;
+    opacity: 0;
+    animation: fadeIn 0.6s ease forwards 0.95s;
+  }
+
+  .conn-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1px;
+    color: var(--text-dim);
+  }
+  .conn-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+  }
+  .conn-dot.dot-core { background: var(--accent-ide); box-shadow: 0 0 6px rgba(224, 106, 255, 0.3); }
+  .conn-dot.dot-role { background: var(--accent-role); box-shadow: 0 0 6px rgba(96, 165, 250, 0.3); }
+  .conn-dot.dot-std { background: var(--accent-std); box-shadow: 0 0 6px rgba(74, 223, 139, 0.3); }
+  .conn-dot.dot-exm { background: var(--accent-exm); box-shadow: 0 0 6px rgba(251, 191, 36, 0.3); }
+  .conn-arrow { color: rgba(224, 106, 255, 0.3); }
+
+  /* ═══ CROSS MODULE ═══ */
+  .cross-module {
+    width: 100%;
+    max-width: 1200px;
+    margin-top: 32px;
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+    opacity: 0;
+    animation: fadeIn 0.6s ease forwards 1.1s;
+  }
+  .cross-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 14px; border-radius: 8px;
+    background: rgba(255,255,255,0.015); border: 1px solid var(--border-dim);
+  }
+  .cross-item .ci-arrow { font-family: 'Share Tech Mono', monospace; font-size: 10px; color: var(--accent-ide); }
+  .cross-item .ci-target { font-size: 12px; font-weight: 500; color: var(--text-secondary); }
+  .cross-item .ci-desc { font-size: 11px; color: var(--text-dim); margin-left: 4px; }
+
+  /* ═══ ASPIRATIONAL BANNER ═══ */
+  .aspirational-banner {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 12px 20px;
+    border: 1px dashed rgba(224, 106, 255, 0.12);
+    border-radius: 8px;
+    background: rgba(224, 106, 255, 0.015);
+    opacity: 0;
+    animation: fadeIn 0.6s ease forwards 1s;
+  }
+  .asp-icon { font-size: 14px; opacity: 0.4; }
+  .asp-text {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    color: rgba(224, 106, 255, 0.3);
+  }
+
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes cardReveal { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+
+  <nav class="lifeos-nav">
+    <div class="nav-left">
+      <a href="slide5.html" class="nav-back" title="Back">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      </a>
+      <div class="nav-brand">LIFEOS</div>
+      <div class="nav-sep"></div>
+      <ul class="nav-links">
+        <li><a href="slide1.html">Overview</a></li>
+        <li><a href="slide2.html">Functions</a></li>
+        <li><a href="slide3.html">Group</a></li>
+        <li><a href="slide4.html">System</a></li>
+        <li><a href="slide5.html">Subsystem</a></li>
+        <li><a href="#" class="active">Module</a></li>
+        <li><a href="#">Submodule</a></li>
+      </ul>
+    </div>
+    <div class="nav-slide">10 / —</div>
+  </nav>
+
+  <div class="breadcrumb-bar">
+    <a class="bc-item" href="slide1.html">LIFEOS</a><span class="bc-chev">›</span>
+    <a class="bc-item" href="slide2.html">FOB</a><span class="bc-chev">›</span>
+    <a class="bc-item" href="slide3.html">FG</a><span class="bc-chev">›</span>
+    <a class="bc-item" href="slide4.html">FGB</a><span class="bc-chev">›</span>
+    <a class="bc-item" href="slide5.html">FGB-CHR</a><span class="bc-chev">›</span>
+    <a class="bc-item" href="#">IDE</a>
+  </div>
+
+  <main>
+    <div class="module-header">
+      <h1>IDENTITY</h1>
+      <p>Who you are at the deepest level — ontological statements derived from your values, beliefs, personality, and archetypes, expressed through roles and held to standards</p>
+    </div>
+
+    <div class="identity-layout">
+
+      <!-- ═══ CORE IDENTITY ═══ -->
+      <div class="core-section">
+        <div class="core-card">
+          <div class="core-header">
+            <span class="core-tag">CORE</span>
+            <span class="core-title">ONTOLOGICAL STATEMENTS</span>
+            <span class="core-source">DERIVED FROM VAL · BEL · PER · ARC</span>
+          </div>
+          <div class="core-body">
+
+            <div class="core-statement">
+              <span class="stmt-marker">01</span>
+              <div>
+                <div class="stmt-text">I am a servant of God and a steward of the gifts I've been given</div>
+                <div class="stmt-sources">
+                  <span class="stmt-src src-val">VAL</span>
+                  <span class="stmt-src src-arc">ARC:KING</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="core-statement">
+              <span class="stmt-marker">02</span>
+              <div>
+                <div class="stmt-text">I am a builder of systems that serve human flourishing</div>
+                <div class="stmt-sources">
+                  <span class="stmt-src src-bel">BEL:033</span>
+                  <span class="stmt-src src-arc">ARC:MAG</span>
+                  <span class="stmt-src src-per">PER:111</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="core-statement">
+              <span class="stmt-marker">03</span>
+              <div>
+                <div class="stmt-text">I am someone who pursues Truth regardless of personal cost</div>
+                <div class="stmt-sources">
+                  <span class="stmt-src src-val">VAL:TRUTH</span>
+                  <span class="stmt-src src-bel">BEL:022</span>
+                  <span class="stmt-src src-arc">ARC:WAR</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="core-statement">
+              <span class="stmt-marker">04</span>
+              <div>
+                <div class="stmt-text">I am a person of disciplined action who follows through on commitments</div>
+                <div class="stmt-sources">
+                  <span class="stmt-src src-per">PER:211</span>
+                  <span class="stmt-src src-arc">ARC:WAR</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="core-statement">
+              <span class="stmt-marker">05</span>
+              <div>
+                <div class="stmt-text">I am someone who creates beauty and meaning in everything I touch</div>
+                <div class="stmt-sources">
+                  <span class="stmt-src src-val">VAL:BEAUTY</span>
+                  <span class="stmt-src src-per">PER:112</span>
+                  <span class="stmt-src src-arc">ARC:LOV</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="core-statement">
+              <span class="stmt-marker">06</span>
+              <div>
+                <div class="stmt-text">I am a lifelong learner whose capacity for growth is unlimited</div>
+                <div class="stmt-sources">
+                  <span class="stmt-src src-bel">BEL:042</span>
+                  <span class="stmt-src src-per">PER:110</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="core-statement">
+              <span class="stmt-marker">07</span>
+              <div>
+                <div class="stmt-text">I am someone who leads by serving and elevates others through my work</div>
+                <div class="stmt-sources">
+                  <span class="stmt-src src-val">VAL:GOOD</span>
+                  <span class="stmt-src src-arc">ARC:KING</span>
+                  <span class="stmt-src src-per">PER:220</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- Connection hints -->
+      <div class="connections-hint">
+        <div class="conn-line"><span class="conn-dot dot-core"></span> Core <span class="conn-arrow">→</span> defines</div>
+        <div class="conn-line"><span class="conn-dot dot-role"></span> Roles <span class="conn-arrow">→</span> expresses</div>
+        <div class="conn-line"><span class="conn-dot dot-std"></span> Standards <span class="conn-arrow">→</span> holds</div>
+        <div class="conn-line"><span class="conn-dot dot-exm"></span> Exemplars <span class="conn-arrow">→</span> models</div>
+      </div>
+
+      <!-- ═══ ROLES ═══ -->
+      <div class="panel panel-roles">
+        <div class="component-card">
+          <div class="comp-header">
+            <span class="comp-tag tag-role">ROLES</span>
+            <span class="comp-title">CONTEXTUAL EXPRESSIONS</span>
+            <span class="comp-count">5 categories</span>
+          </div>
+          <div class="comp-desc">How Core Identity manifests across life contexts — each role is a lens through which ontological statements express in specific domains</div>
+          <div class="comp-body">
+            <div class="role-item">
+              <span class="role-cat">INTIMATE</span>
+              <span class="role-name">Husband · Father · Son</span>
+              <span class="role-link">→ CORE 01, 07</span>
+            </div>
+            <div class="role-item">
+              <span class="role-cat">PROFESS</span>
+              <span class="role-name">Founder · Builder · Leader</span>
+              <span class="role-link">→ CORE 02, 04</span>
+            </div>
+            <div class="role-item">
+              <span class="role-cat">COMMUNAL</span>
+              <span class="role-name">Mentor · Community Member</span>
+              <span class="role-link">→ CORE 07</span>
+            </div>
+            <div class="role-item">
+              <span class="role-cat">PUBLIC</span>
+              <span class="role-name">Creator · Educator · Voice</span>
+              <span class="role-link">→ CORE 03, 05</span>
+            </div>
+            <div class="role-item">
+              <span class="role-cat">TRANSCND</span>
+              <span class="role-name">Seeker · Practitioner · Witness</span>
+              <span class="role-link">→ CORE 01</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ STANDARDS ═══ -->
+      <div class="panel panel-standards">
+        <div class="component-card">
+          <div class="comp-header">
+            <span class="comp-tag tag-std">STANDARDS</span>
+            <span class="comp-title">BEHAVIORAL COMMITMENTS</span>
+            <span class="comp-count">8 active</span>
+          </div>
+          <div class="comp-desc">Non-negotiable behavioral rules that hold identity accountable — some universal, others role-specific</div>
+          <div class="comp-body">
+            <div class="std-item">
+              <span class="std-scope scope-univ">UNIV</span>
+              <span class="std-text">Never lie, even by omission</span>
+            </div>
+            <div class="std-item">
+              <span class="std-scope scope-univ">UNIV</span>
+              <span class="std-text">Follow through on every commitment made</span>
+            </div>
+            <div class="std-item">
+              <span class="std-scope scope-univ">UNIV</span>
+              <span class="std-text">Protect sleep as non-negotiable</span>
+            </div>
+            <div class="std-item">
+              <span class="std-scope scope-role">ROLE</span>
+              <span class="std-text">Be fully present with family — no devices</span>
+            </div>
+            <div class="std-item">
+              <span class="std-scope scope-role">ROLE</span>
+              <span class="std-text">Ship before perfecting</span>
+            </div>
+            <div class="std-item">
+              <span class="std-scope scope-role">ROLE</span>
+              <span class="std-text">Respond to team within 24 hours</span>
+            </div>
+            <div class="std-item">
+              <span class="std-scope scope-univ">UNIV</span>
+              <span class="std-text">Daily prayer and contemplative practice</span>
+            </div>
+            <div class="std-item">
+              <span class="std-scope scope-univ">UNIV</span>
+              <span class="std-text">Own mistakes immediately — no excuses</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ EXEMPLARS ═══ -->
+      <div class="panel panel-exemplars">
+        <div class="component-card">
+          <div class="comp-header">
+            <span class="comp-tag tag-exm">EXEMPLARS</span>
+            <span class="comp-title">ACTIVE MODELS</span>
+            <span class="comp-count">5 active</span>
+          </div>
+          <div class="comp-desc">Living and historical models who embody specific identity qualities — each linked to multiple identity components</div>
+          <div class="comp-body">
+            <div class="exm-item">
+              <div class="exm-avatar">JP</div>
+              <div class="exm-info">
+                <div class="exm-name">Jordan Peterson</div>
+                <div class="exm-links">
+                  <span class="exm-link">CORE 03</span>
+                  <span class="exm-link">ARC:MAG</span>
+                  <span class="exm-link">PER:111</span>
+                </div>
+              </div>
+            </div>
+            <div class="exm-item">
+              <div class="exm-avatar">JR</div>
+              <div class="exm-info">
+                <div class="exm-name">Jocko Willink</div>
+                <div class="exm-links">
+                  <span class="exm-link">CORE 04</span>
+                  <span class="exm-link">ARC:WAR</span>
+                  <span class="exm-link">PER:211</span>
+                </div>
+              </div>
+            </div>
+            <div class="exm-item">
+              <div class="exm-avatar">EM</div>
+              <div class="exm-info">
+                <div class="exm-name">Elon Musk</div>
+                <div class="exm-links">
+                  <span class="exm-link">CORE 02</span>
+                  <span class="exm-link">ARC:KING</span>
+                  <span class="exm-link">BEL:042</span>
+                </div>
+              </div>
+            </div>
+            <div class="exm-item">
+              <div class="exm-avatar">SA</div>
+              <div class="exm-info">
+                <div class="exm-name">St. Athanasius</div>
+                <div class="exm-links">
+                  <span class="exm-link">CORE 01</span>
+                  <span class="exm-link">CORE 03</span>
+                  <span class="exm-link">VAL:TRUTH</span>
+                </div>
+              </div>
+            </div>
+            <div class="exm-item">
+              <div class="exm-avatar">DV</div>
+              <div class="exm-info">
+                <div class="exm-name">Da Vinci</div>
+                <div class="exm-links">
+                  <span class="exm-link">CORE 05</span>
+                  <span class="exm-link">CORE 06</span>
+                  <span class="exm-link">ARC:MAG</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Aspirational placeholder -->
+      <div class="aspirational-banner">
+        <span class="asp-icon">◇</span>
+        <span class="asp-text">ASPIRATIONAL LAYER — TO BE DEVELOPED · DEVELOPMENTAL "BECOMING" STATEMENTS · GAP TRACKING</span>
+        <span class="asp-icon">◇</span>
+      </div>
+
+    </div>
+
+    <div class="cross-module">
+      <div class="cross-item"><span class="ci-arrow">←</span><span class="ci-target">Values</span><span class="ci-desc">Informs Core</span></div>
+      <div class="cross-item"><span class="ci-arrow">←</span><span class="ci-target">Beliefs</span><span class="ci-desc">Shapes worldview</span></div>
+      <div class="cross-item"><span class="ci-arrow">←</span><span class="ci-target">Personality</span><span class="ci-desc">Natural tendencies</span></div>
+      <div class="cross-item"><span class="ci-arrow">←</span><span class="ci-target">Archetypes</span><span class="ci-desc">Deep patterns</span></div>
+      <div class="cross-item"><span class="ci-arrow">→</span><span class="ci-target">Attributes</span><span class="ci-desc">Per-GOB expression</span></div>
+    </div>
+  </main>
+
+</body>
+</html>

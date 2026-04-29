@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LIFEOS — The Life Matrix</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep:#0a0a0f;
+    --border-dim:rgba(255,255,255,0.06);
+    --border-hover:rgba(255,255,255,0.15);
+    --text-primary:#e8e8f0;
+    --text-secondary:rgba(255,255,255,0.4);
+    --text-dim:rgba(255,255,255,0.2);
+    --text-micro:rgba(255,255,255,0.14);
+    --accent-core:#7b6ff0;
+    --accent-fgl:#e06aff;
+    --c-gob:#4a9eff;
+    --c-fx:#6ae0ff;
+    --c-fr:#ffb86a;
+    --c-fg:#e06aff;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg-deep);color:var(--text-primary);font-family:'Rajdhani',sans-serif;min-height:100vh;overflow:auto}
+  body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(255,255,255,0.015) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.015) 1px,transparent 1px);background-size:60px 60px;pointer-events:none;z-index:0}
+
+  .lifeos-nav{position:fixed;top:0;left:0;right:0;z-index:150;display:flex;align-items:center;justify-content:space-between;padding:14px 30px;background:rgba(10,10,15,0.97);backdrop-filter:blur(12px);border-bottom:1px solid var(--border-dim)}
+  .nav-left{display:flex;align-items:center;gap:18px}
+  .nav-back{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:6px;border:1px solid var(--border-dim);color:var(--text-dim);text-decoration:none;transition:all 0.3s}
+  .nav-back:hover{color:var(--text-primary);border-color:var(--border-hover);background:rgba(255,255,255,0.04)}
+  .nav-back svg{width:14px;height:14px}
+  .nav-brand{font-family:'Orbitron',sans-serif;font-weight:700;font-size:11px;letter-spacing:4px;color:var(--accent-core)}
+  .nav-sep{width:1px;height:16px;background:var(--border-dim)}
+  .nav-links{display:flex;gap:4px;list-style:none}
+  .nav-links li a{font-family:'Rajdhani',sans-serif;font-weight:500;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-dim);text-decoration:none;padding:6px 10px;border-radius:4px;transition:all 0.3s;position:relative}
+  .nav-links li a:hover{color:var(--text-secondary);background:rgba(255,255,255,0.03)}
+  .nav-links li a.active{color:var(--text-primary);background:rgba(255,255,255,0.04)}
+  .nav-slide{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--text-dim);letter-spacing:1px}
+  .breadcrumb-bar{position:fixed;top:52px;left:30px;z-index:150;display:flex;align-items:center;gap:8px;padding:10px 0}
+  .bc-item{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-dim);padding:4px 10px;border:1px solid var(--border-dim);border-radius:4px;text-decoration:none;background:rgba(10,10,15,0.8)}
+  .bc-chev{color:var(--text-micro);font-size:10px}
+
+  main{margin-top:88px;padding:20px 30px 60px;position:relative;z-index:1}
+
+  .module-header{text-align:center;margin-bottom:28px;opacity:0;animation:fadeIn 0.6s ease forwards 0.15s}
+  .module-header h1{font-family:'Orbitron',sans-serif;font-weight:700;font-size:22px;letter-spacing:6px;color:var(--accent-fgl);margin-bottom:6px}
+  .module-header p{font-size:13px;color:var(--text-dim);max-width:640px;margin:0 auto;line-height:1.6}
+
+  /* ═══ MATRIX ═══ */
+  .matrix-wrap{overflow-x:auto;opacity:0;animation:fadeIn 0.6s ease forwards 0.3s}
+
+  .matrix{display:grid;gap:0;width:100%;min-width:900px}
+
+  /* HEADER ROW — FOBs */
+  .fob-corner{grid-row:1;grid-column:1;display:flex;align-items:flex-end;justify-content:flex-end;padding:8px 12px 10px;border-bottom:2px solid rgba(255,255,255,0.08);border-right:2px solid rgba(255,255,255,0.08);position:relative}
+  .fob-corner::after{content:'GOBs →';position:absolute;bottom:10px;right:14px;font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--text-micro);letter-spacing:1px}
+  .fob-corner::before{content:'FOBs ↓';position:absolute;top:10px;left:14px;font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--text-micro);letter-spacing:1px}
+
+  .fob-group-header{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:6px 4px 8px;border-bottom:2px solid rgba(255,255,255,0.08);position:relative}
+  .fob-group-header .fg-label{font-family:'Orbitron',sans-serif;font-size:8px;font-weight:600;letter-spacing:2px;padding:3px 8px;border-radius:3px;margin-bottom:3px}
+  .fob-group-header .fg-name{font-family:'Rajdhani',sans-serif;font-size:10px;font-weight:500;color:var(--text-dim);text-align:center}
+
+  .fg-fx .fg-label{color:var(--c-fx);border:1px solid rgba(106,224,255,0.2)}
+  .fg-fr .fg-label{color:var(--c-fr);border:1px solid rgba(255,184,106,0.2)}
+  .fg-fg .fg-label{color:var(--c-fg);border:1px solid rgba(224,106,255,0.2)}
+
+  /* GOB ROW HEADERS */
+  .gob-header{display:flex;align-items:center;gap:8px;padding:8px 12px;border-right:2px solid rgba(255,255,255,0.08);position:relative;cursor:pointer;transition:background 0.2s}
+  .gob-header:hover{background:rgba(74,158,255,0.03)}
+  .gob-header.hl{background:rgba(74,158,255,0.06)}
+  .gob-code{font-family:'Share Tech Mono',monospace;font-size:9px;color:rgba(74,158,255,0.4);min-width:28px}
+  .gob-name{font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:600;color:var(--text-secondary);white-space:nowrap}
+  .gob-header.hl .gob-name{color:var(--text-primary)}
+
+  /* CELLS */
+  .cell{display:flex;align-items:center;justify-content:center;padding:4px;border:1px solid rgba(255,255,255,0.02);transition:all 0.2s;cursor:pointer;position:relative;min-height:36px}
+  .cell:hover{background:rgba(224,106,255,0.06);border-color:rgba(224,106,255,0.12)}
+  .cell.hl-row{background:rgba(74,158,255,0.03)}
+  .cell.hl-col{background:rgba(224,106,255,0.03)}
+  .cell.hl-both{background:rgba(224,106,255,0.08);border-color:rgba(224,106,255,0.15)}
+
+  .cell-dot{width:6px;height:6px;border-radius:50%;opacity:0.25;transition:all 0.2s}
+  .cell:hover .cell-dot{opacity:0.7;transform:scale(1.5)}
+  .cell.hl-both .cell-dot{opacity:0.8;transform:scale(1.4)}
+
+  .dot-fx{background:var(--c-fx)}
+  .dot-fr{background:var(--c-fr)}
+  .dot-fg{background:var(--c-fg)}
+
+  /* TOOLTIP */
+  .mtip{position:fixed;z-index:200;background:rgba(12,12,18,0.95);border:1px solid rgba(224,106,255,0.2);border-radius:8px;padding:10px 14px;pointer-events:none;opacity:0;transition:opacity 0.15s;backdrop-filter:blur(12px);max-width:260px}
+  .mtip.vis{opacity:1}
+  .mtip-title{font-family:'Orbitron',sans-serif;font-size:10px;font-weight:600;letter-spacing:1px;color:var(--text-primary);margin-bottom:3px}
+  .mtip-code{font-family:'Share Tech Mono',monospace;font-size:9px;color:rgba(224,106,255,0.5);margin-bottom:5px}
+  .mtip-desc{font-size:11px;line-height:1.4;color:var(--text-secondary)}
+
+  /* LEGEND */
+  .legend{display:flex;justify-content:center;gap:20px;margin-top:20px;opacity:0;animation:fadeIn 0.6s ease forwards 0.5s}
+  .legend-item{display:flex;align-items:center;gap:6px;font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--text-dim)}
+  .legend-dot{width:8px;height:8px;border-radius:50%;opacity:0.6}
+
+  /* STATS BAR */
+  .stats{display:flex;justify-content:center;gap:30px;margin-top:16px;padding:12px 0;border-top:1px solid var(--border-dim);opacity:0;animation:fadeIn 0.6s ease forwards 0.6s}
+  .stat{text-align:center}
+  .stat-val{font-family:'Orbitron',sans-serif;font-size:16px;font-weight:700;color:var(--accent-fgl)}
+  .stat-label{font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:2px;color:var(--text-dim);margin-top:2px}
+
+  .cross-module{margin-top:24px;display:flex;gap:14px;flex-wrap:wrap;justify-content:center;opacity:0;animation:fadeIn 0.6s ease forwards 0.7s}
+  .cross-item{display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:8px;background:rgba(255,255,255,0.015);border:1px solid var(--border-dim)}
+  .cross-item .ci-arrow{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--accent-fgl)}
+  .cross-item .ci-target{font-size:11px;font-weight:500;color:var(--text-secondary)}
+
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+</style>
+</head>
+<body>
+  <nav class="lifeos-nav">
+    <div class="nav-left">
+      <a href="slide3.html" class="nav-back" title="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
+      <div class="nav-brand">LIFEOS</div><div class="nav-sep"></div>
+      <ul class="nav-links"><li><a href="slide1.html">Overview</a></li><li><a href="slide2.html">Functions</a></li><li><a href="slide3.html">Group</a></li><li><a href="#" class="active">Matrix</a></li></ul>
+    </div>
+    <div class="nav-slide">FGL · LIFE MATRIX</div>
+  </nav>
+  <div class="breadcrumb-bar">
+    <a class="bc-item" href="slide1.html">LIFEOS</a><span class="bc-chev">›</span>
+    <a class="bc-item" href="slide2.html">FOB</a><span class="bc-chev">›</span>
+    <a class="bc-item" href="slide3.html">FG</a><span class="bc-chev">›</span>
+    <a class="bc-item">FGL</a>
+  </div>
+
+  <main>
+    <div class="module-header">
+      <h1>THE LIFE MATRIX</h1>
+      <p>Every intersection of a life domain (GOB) with an operational function (FOB) creates a unique cell — the complete map of where effort, resources, and governance are directed across all of human life.</p>
+    </div>
+
+    <div class="matrix-wrap"><div class="matrix" id="matrix"></div></div>
+
+    <div class="mtip" id="mtip">
+      <div class="mtip-title" id="mt-title"></div>
+      <div class="mtip-code" id="mt-code"></div>
+      <div class="mtip-desc" id="mt-desc"></div>
+    </div>
+
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:var(--c-fx)"></div>FX — EXECUTION</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--c-fr)"></div>FR — RESOURCES</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--c-fg)"></div>FG — GOVERNANCE</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--c-gob)"></div>GOB — DOMAINS</div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="stat-val" id="stat-gobs">0</div><div class="stat-label">GOB ROWS</div></div>
+      <div class="stat"><div class="stat-val" id="stat-fobs">0</div><div class="stat-label">FOB COLUMNS</div></div>
+      <div class="stat"><div class="stat-val" id="stat-cells">0</div><div class="stat-label">INTERSECTIONS</div></div>
+    </div>
+
+    <div class="cross-module">
+      <div class="cross-item"><span class="ci-arrow">←</span><span class="ci-target">GOBs define WHAT domains exist</span></div>
+      <div class="cross-item"><span class="ci-arrow">←</span><span class="ci-target">FOBs define HOW systems operate</span></div>
+      <div class="cross-item"><span class="ci-arrow">=</span><span class="ci-target">Each cell = tagged allocation of function to domain</span></div>
+    </div>
+  </main>
+
+<script>
+const gobs = [
+  { code: "HLT", name: "Health", subs: [
+    { code: "HLT-PHY", name: "Physical Health" },
+    { code: "HLT-EMO", name: "Emotional Health" },
+    { code: "HLT-MEN", name: "Mental Health" }
+  ]},
+  { code: "PRO", name: "Work, Vocation & Creation", subs: [
+    { code: "PRO-EMP", name: "Career & Employment" },
+    { code: "PRO-BIZ", name: "Business & Entrepreneurship" },
+    { code: "PRO-CRE", name: "Creative Expression" },
+    { code: "PRO-LED", name: "Service & Leadership" }
+  ]},
+  { code: "EDU", name: "Knowledge & Learning", subs: [
+    { code: "EDU-ACD", name: "Formal Education" },
+    { code: "EDU-SKL", name: "Skill Acquisition" },
+    { code: "EDU-INT", name: "Intellectual Exploration" }
+  ]},
+  { code: "SOL", name: "Self, Identity & Spirituality", subs: [
+    { code: "SOL-DEV", name: "Personal Development" },
+    { code: "SOL-PHI", name: "Values, Meaning & Philosophy" },
+    { code: "SOL-SPT", name: "Transcendence & Spiritual Practice" },
+    { code: "SOL-TIM", name: "Time & Legacy Orientation" }
+  ]},
+  { code: "NET", name: "Relationships & Social Life", subs: [
+    { code: "NET-ROM", name: "Romantic Partnership" },
+    { code: "NET-FAM", name: "Family" },
+    { code: "NET-COM", name: "Friends & Community" },
+    { code: "NET-PRO", name: "Professional Network" }
+  ]},
+  { code: "ENV", name: "Environment & Habitat", subs: [
+    { code: "ENV-HOM", name: "Home Environment" },
+    { code: "ENV-WRK", name: "Workspace" },
+    { code: "ENV-NAT", name: "Nature" },
+    { code: "ENV-MOB", name: "Mobility & Travel" }
+  ]},
+  { code: "ENT", name: "Play, Leisure & Recreation", subs: [
+    { code: "ENT-GAM", name: "Games & Sports" },
+    { code: "ENT-HOB", name: "Hobbies & Crafts" },
+    { code: "ENT-OUT", name: "Outdoor Adventures" },
+    { code: "ENT-MED", name: "Leisure & Media" }
+  ]}
+];
+
+const fobs = [
+  { group: "FX", groupName: "Execution", color: "fx", subs: [
+    { code: "FXP", name: "Projects & Goals" },
+    { code: "FXT", name: "Tasks & Habits" },
+    { code: "FXC", name: "Communication" }
+  ]},
+  { group: "FR", groupName: "Resources", color: "fr", subs: [
+    { code: "FRC", name: "Capacity" },
+    { code: "FRF", name: "Finances" },
+    { code: "FRA", name: "Assets" },
+    { code: "FRT", name: "Technologies" },
+    { code: "FRN", name: "Network" },
+    { code: "FRI", name: "Information" }
+  ]},
+  { group: "FG", groupName: "Governance", color: "fg", subs: [
+    { code: "FGB", name: "Behavioral" },
+    { code: "FGL", name: "Ontological" }
+  ]}
+];
+
+// Flatten
+const allGobRows = [];
+gobs.forEach(g => { allGobRows.push({ code: g.code, name: g.name, isParent: true }); g.subs.forEach(s => allGobRows.push({ code: s.code, name: s.name, isParent: false })); });
+const allFobCols = [];
+fobs.forEach(f => f.subs.forEach(s => allFobCols.push({ code: s.code, name: s.name, group: f.group, color: f.color })));
+
+const totalRows = allGobRows.length + 2; // +1 header + 1 fob-group row
+const totalCols = allFobCols.length + 1; // +1 for gob header col
+
+const grid = document.getElementById('matrix');
+grid.style.gridTemplateColumns = `180px repeat(${allFobCols.length}, 1fr)`;
+grid.style.gridTemplateRows = `50px 40px repeat(${allGobRows.length}, 36px)`;
+
+// Corner cell
+const corner = document.createElement('div');
+corner.className = 'fob-corner';
+corner.style.gridRow = '1 / 3';
+corner.style.gridColumn = '1';
+grid.appendChild(corner);
+
+// FOB group headers (row 1)
+let colIdx = 2;
+fobs.forEach(f => {
+  const span = f.subs.length;
+  const gh = document.createElement('div');
+  gh.className = `fob-group-header fg-${f.color}`;
+  gh.style.gridRow = '1';
+  gh.style.gridColumn = `${colIdx} / ${colIdx + span}`;
+  gh.innerHTML = `<span class="fg-label">${f.group}</span><span class="fg-name">${f.groupName}</span>`;
+  grid.appendChild(gh);
+  colIdx += span;
+});
+
+// FOB sub headers (row 2)
+allFobCols.forEach((f, i) => {
+  const sh = document.createElement('div');
+  sh.className = 'fob-group-header';
+  sh.style.gridRow = '2';
+  sh.style.gridColumn = `${i + 2}`;
+  sh.style.borderBottom = '2px solid rgba(255,255,255,0.08)';
+  sh.style.padding = '2px 2px 6px';
+  sh.style.justifyContent = 'center';
+  sh.innerHTML = `<span style="font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:1px;color:var(--text-dim)">${f.code}</span>`;
+  sh.dataset.col = i;
+  sh.addEventListener('mouseenter', () => highlightCol(i));
+  sh.addEventListener('mouseleave', clearHighlights);
+  grid.appendChild(sh);
+});
+
+// GOB rows + cells
+allGobRows.forEach((g, ri) => {
+  const rowNum = ri + 3;
+
+  // GOB header
+  const gh = document.createElement('div');
+  gh.className = 'gob-header';
+  gh.style.gridRow = `${rowNum}`;
+  gh.style.gridColumn = '1';
+  gh.dataset.row = ri;
+  if (g.isParent) {
+    gh.style.borderTop = '1px solid rgba(74,158,255,0.08)';
+    gh.innerHTML = `<span class="gob-code" style="font-weight:700;color:rgba(74,158,255,0.6)">${g.code}</span><span class="gob-name" style="font-weight:700;color:var(--text-primary)">${g.name}</span>`;
+  } else {
+    gh.style.paddingLeft = '24px';
+    gh.innerHTML = `<span class="gob-code">${g.code}</span><span class="gob-name">${g.name}</span>`;
+  }
+  gh.addEventListener('mouseenter', () => highlightRow(ri));
+  gh.addEventListener('mouseleave', clearHighlights);
+  grid.appendChild(gh);
+
+  // Cells
+  allFobCols.forEach((f, ci) => {
+    const cell = document.createElement('div');
+    cell.className = 'cell';
+    cell.style.gridRow = `${rowNum}`;
+    cell.style.gridColumn = `${ci + 2}`;
+    cell.dataset.row = ri;
+    cell.dataset.col = ci;
+
+    if (g.isParent) cell.style.borderTop = '1px solid rgba(74,158,255,0.04)';
+
+    const dot = document.createElement('div');
+    dot.className = `cell-dot dot-${f.color}`;
+    cell.appendChild(dot);
+
+    cell.addEventListener('mouseenter', (e) => {
+      highlightRow(ri);
+      highlightCol(ci);
+      cell.classList.add('hl-both');
+      showTip(e, g, f);
+    });
+    cell.addEventListener('mouseleave', () => {
+      clearHighlights();
+      hideTip();
+    });
+
+    grid.appendChild(cell);
+  });
+});
+
+// Stats
+document.getElementById('stat-gobs').textContent = allGobRows.length;
+document.getElementById('stat-fobs').textContent = allFobCols.length;
+document.getElementById('stat-cells').textContent = allGobRows.length * allFobCols.length;
+
+// Highlight functions
+function highlightRow(ri) {
+  document.querySelectorAll(`.gob-header[data-row="${ri}"]`).forEach(el => el.classList.add('hl'));
+  document.querySelectorAll(`.cell[data-row="${ri}"]`).forEach(el => el.classList.add('hl-row'));
+}
+function highlightCol(ci) {
+  document.querySelectorAll(`.cell[data-col="${ci}"]`).forEach(el => el.classList.add('hl-col'));
+}
+function clearHighlights() {
+  document.querySelectorAll('.hl,.hl-row,.hl-col,.hl-both').forEach(el => el.classList.remove('hl','hl-row','hl-col','hl-both'));
+}
+
+// Tooltip
+const descriptions = {
+  'FXP': 'projects, goals, and milestones',
+  'FXT': 'tasks, habits, and routines',
+  'FXC': 'processes, SOPs, and protocols',
+  'FRC': 'time, energy, and attention capacity',
+  'FRF': 'budgets, expenses, and income',
+  'FRA': 'physical and digital assets',
+  'FRT': 'hardware, software, and tech infrastructure',
+  'FRN': 'contacts, relationships, and social capital',
+  'FRI': 'knowledge, data, and wisdom',
+  'FGB': 'values, standards, and behavioral rules',
+  'FGL': 'ontological structure and domain definitions'
+};
+
+function showTip(e, gob, fob) {
+  const tt = document.getElementById('mtip');
+  document.getElementById('mt-title').textContent = `${gob.name} × ${fob.name}`;
+  document.getElementById('mt-code').textContent = `${gob.code} × ${fob.code}`;
+  document.getElementById('mt-desc').textContent = `What ${descriptions[fob.code] || fob.name.toLowerCase()} are allocated to ${gob.name}?`;
+  tt.style.left = (e.clientX + 14) + 'px';
+  tt.style.top = (e.clientY - 8) + 'px';
+  tt.classList.add('vis');
+}
+function hideTip() { document.getElementById('mtip').classList.remove('vis'); }
+</script>
+</body>
+</html>

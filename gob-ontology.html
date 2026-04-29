@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LIFEOS — Universal Ontology of Life</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep: #0a0a0f;
+    --bg-card: rgba(15, 15, 25, 0.85);
+    --bg-col: rgba(12, 12, 20, 0.7);
+    --border-dim: rgba(255, 255, 255, 0.06);
+    --border-hover: rgba(255, 255, 255, 0.15);
+    --border-active: rgba(224, 106, 255, 0.35);
+    --text-primary: #e8e8f0;
+    --text-secondary: rgba(255, 255, 255, 0.4);
+    --text-dim: rgba(255, 255, 255, 0.2);
+    --text-micro: rgba(255, 255, 255, 0.14);
+    --accent-core: #7b6ff0;
+    --accent-gob: #e06aff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg-deep);
+    color: var(--text-primary);
+    font-family: 'Rajdhani', sans-serif;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ═══ NAV ═══ */
+  .lifeos-nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 150;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 30px;
+    background: rgba(10, 10, 15, 0.97);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border-dim);
+  }
+  .nav-left { display: flex; align-items: center; gap: 18px; }
+  .nav-back {
+    display: flex; align-items: center; justify-content: center;
+    width: 28px; height: 28px; border-radius: 6px;
+    border: 1px solid var(--border-dim); color: var(--text-dim);
+    text-decoration: none; transition: all 0.3s ease;
+  }
+  .nav-back:hover { color: var(--text-primary); border-color: var(--border-hover); background: rgba(255,255,255,0.04); }
+  .nav-back svg { width: 14px; height: 14px; }
+  .nav-brand { font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 11px; letter-spacing: 4px; color: var(--accent-core); }
+  .nav-sep { width: 1px; height: 16px; background: var(--border-dim); }
+  .nav-links { display: flex; gap: 4px; list-style: none; }
+  .nav-links li a { font-family: 'Rajdhani', sans-serif; font-weight: 500; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-dim); text-decoration: none; padding: 6px 10px; border-radius: 4px; transition: all 0.3s ease; position: relative; }
+  .nav-links li a:hover { color: var(--text-secondary); background: rgba(255,255,255,0.03); }
+  .nav-links li a.active { color: var(--text-primary); background: rgba(255,255,255,0.04); }
+  .nav-links li a.active::after { content: ''; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 16px; height: 1px; background: var(--accent-core); }
+  .nav-links li:not(:last-child)::after { content: '›'; color: var(--text-micro); font-size: 14px; margin-left: 4px; pointer-events: none; }
+  .nav-slide { font-family: 'Share Tech Mono', monospace; font-size: 11px; color: var(--text-dim); letter-spacing: 1px; }
+
+  .breadcrumb-bar { position: fixed; top: 52px; left: 30px; z-index: 150; display: flex; align-items: center; gap: 8px; padding: 10px 0; }
+  .bc-item { font-family: 'Share Tech Mono', monospace; font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-dim); padding: 4px 10px; border: 1px solid var(--border-dim); border-radius: 4px; text-decoration: none; background: rgba(10,10,15,0.8); transition: all 0.3s ease; }
+  .bc-item:hover { color: var(--text-secondary); border-color: rgba(255,255,255,0.12); }
+  .bc-chev { color: var(--text-micro); font-size: 10px; }
+
+  /* ═══ EXPLORER LAYOUT ═══ */
+  .explorer {
+    margin-top: 82px;
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+    position: relative;
+    z-index: 1;
+  }
+
+  .column {
+    min-width: 220px;
+    max-width: 280px;
+    border-right: 1px solid var(--border-dim);
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-col);
+    flex-shrink: 0;
+    overflow: hidden;
+    transition: opacity 0.3s ease;
+  }
+
+  .column.hidden { display: none; }
+
+  .col-header {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border-dim);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    background: rgba(10, 10, 15, 0.5);
+  }
+
+  .col-label {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    color: var(--accent-gob);
+    padding: 3px 8px;
+    border: 1px solid rgba(224, 106, 255, 0.2);
+    border-radius: 4px;
+  }
+
+  .col-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    color: var(--text-secondary);
+  }
+
+  .col-count {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    color: var(--text-dim);
+    margin-left: auto;
+  }
+
+  .col-items {
+    flex: 1;
+    overflow-y: auto;
+    padding: 6px 0;
+  }
+  .col-items::-webkit-scrollbar { width: 4px; }
+  .col-items::-webkit-scrollbar-track { background: transparent; }
+  .col-items::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 2px; }
+
+  .col-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+    border-left: 2px solid transparent;
+  }
+
+  .col-item:hover {
+    background: rgba(224, 106, 255, 0.03);
+  }
+
+  .col-item.selected {
+    background: rgba(224, 106, 255, 0.05);
+    border-left-color: var(--accent-gob);
+  }
+
+  .col-item .item-code {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    color: rgba(224, 106, 255, 0.4);
+    min-width: 30px;
+  }
+
+  .col-item .item-name {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    flex: 1;
+    line-height: 1.3;
+  }
+
+  .col-item.selected .item-name { color: var(--text-primary); }
+
+  .col-item .item-arrow {
+    font-size: 10px;
+    color: var(--text-micro);
+    transition: color 0.2s ease;
+  }
+
+  .col-item.selected .item-arrow { color: var(--accent-gob); }
+  .col-item.leaf .item-arrow { visibility: hidden; }
+
+  /* ═══ DETAIL PANEL ═══ */
+  .detail-panel {
+    flex: 1;
+    overflow-y: auto;
+    padding: 30px 40px;
+    background: var(--bg-deep);
+  }
+
+  .detail-panel.empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .detail-empty {
+    text-align: center;
+  }
+
+  .detail-empty h2 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 5px;
+    color: var(--accent-gob);
+    margin-bottom: 10px;
+  }
+
+  .detail-empty p {
+    font-size: 13px;
+    color: var(--text-dim);
+    max-width: 400px;
+    line-height: 1.6;
+  }
+
+  .detail-empty .version-tag {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: rgba(224, 106, 255, 0.3);
+    margin-top: 12px;
+    letter-spacing: 2px;
+  }
+
+  .detail-content { display: none; }
+  .detail-content.visible { display: block; }
+
+  .detail-path {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+
+  .detail-path .path-seg {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: var(--text-dim);
+    padding: 3px 8px;
+    border: 1px solid var(--border-dim);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .detail-path .path-seg:hover { color: var(--accent-gob); border-color: rgba(224, 106, 255, 0.2); }
+  .detail-path .path-chev { color: var(--text-micro); font-size: 10px; }
+
+  .detail-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    color: var(--text-primary);
+    margin-bottom: 6px;
+  }
+
+  .detail-code {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: rgba(224, 106, 255, 0.5);
+    letter-spacing: 2px;
+    margin-bottom: 20px;
+  }
+
+  .detail-desc {
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--text-secondary);
+    max-width: 600px;
+    margin-bottom: 28px;
+  }
+
+  .detail-children-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    color: rgba(224, 106, 255, 0.4);
+    margin-bottom: 12px;
+  }
+
+  .detail-children {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .detail-child {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    background: rgba(255,255,255,0.015);
+    border: 1px solid var(--border-dim);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    min-width: 180px;
+  }
+  .detail-child:hover {
+    border-color: rgba(224, 106, 255, 0.2);
+    background: rgba(224, 106, 255, 0.03);
+  }
+  .detail-child .dc-name { font-size: 12px; font-weight: 500; color: var(--text-secondary); }
+  .detail-child .dc-count { font-family: 'Share Tech Mono', monospace; font-size: 9px; color: var(--text-dim); margin-left: auto; }
+
+  /* ═══ SCROLLBAR ═══ */
+  .detail-panel::-webkit-scrollbar { width: 5px; }
+  .detail-panel::-webkit-scrollbar-track { background: transparent; }
+  .detail-panel::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+  <nav class="lifeos-nav">
+    <div class="nav-left">
+      <a href="slide1.html" class="nav-back" title="Back to Overview">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      </a>
+      <div class="nav-brand">LIFEOS</div>
+      <div class="nav-sep"></div>
+      <ul class="nav-links">
+        <li><a href="slide1.html">Overview</a></li>
+        <li><a href="#" class="active">GOBs</a></li>
+        <li><a href="slide2.html">FOBs</a></li>
+      </ul>
+    </div>
+    <div class="nav-slide">ONTOLOGY v5.02</div>
+  </nav>
+
+  <div class="breadcrumb-bar" id="breadcrumb-bar">
+    <a class="bc-item" href="slide1.html">LIFEOS</a><span class="bc-chev">›</span>
+    <a class="bc-item">GOBs</a>
+  </div>
+
+  <div class="explorer">
+    <!-- Column 0: GOB Domains -->
+    <div class="column" id="col-0">
+      <div class="col-header">
+        <span class="col-label">L0</span>
+        <span class="col-title">DOMAINS</span>
+        <span class="col-count" id="col-0-count"></span>
+      </div>
+      <div class="col-items" id="col-0-items"></div>
+    </div>
+
+    <!-- Column 1 -->
+    <div class="column hidden" id="col-1">
+      <div class="col-header">
+        <span class="col-label">L1</span>
+        <span class="col-title" id="col-1-title">CATEGORIES</span>
+        <span class="col-count" id="col-1-count"></span>
+      </div>
+      <div class="col-items" id="col-1-items"></div>
+    </div>
+
+    <!-- Column 2 -->
+    <div class="column hidden" id="col-2">
+      <div class="col-header">
+        <span class="col-label">L2</span>
+        <span class="col-title" id="col-2-title">SUBCATEGORIES</span>
+        <span class="col-count" id="col-2-count"></span>
+      </div>
+      <div class="col-items" id="col-2-items"></div>
+    </div>
+
+    <!-- Column 3 -->
+    <div class="column hidden" id="col-3">
+      <div class="col-header">
+        <span class="col-label">L3</span>
+        <span class="col-title" id="col-3-title">ITEMS</span>
+        <span class="col-count" id="col-3-count"></span>
+      </div>
+      <div class="col-items" id="col-3-items"></div>
+    </div>
+
+    <!-- Detail panel -->
+    <div class="detail-panel empty" id="detail-panel">
+      <div class="detail-empty" id="detail-empty">
+        <h2>UNIVERSAL ONTOLOGY</h2>
+        <p>The complete taxonomy of human life — every domain you inhabit, every category of experience, every area where effort can be directed.</p>
+        <div class="version-tag">GOBs v5.02 EXPANDED · 7 DOMAINS</div>
+      </div>
+      <div class="detail-content" id="detail-content">
+        <div class="detail-path" id="detail-path"></div>
+        <div class="detail-title" id="detail-title"></div>
+        <div class="detail-code" id="detail-code"></div>
+        <div class="detail-desc" id="detail-desc"></div>
+        <div class="detail-children-title" id="detail-children-title"></div>
+        <div class="detail-children" id="detail-children"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+const GOB_TREE = [
+  { id: "HLT", name: "Health", code: "1000", children: [
+    { id: "HLT-PHY", name: "Physical Health", children: [
+      { id: "HLT-PHY-FIT", name: "Fitness", children: [
+        { id: "f1", name: "Strength" }, { id: "f2", name: "Endurance" }, { id: "f3", name: "Mobility" }, { id: "f4", name: "Coordination" }, { id: "f5", name: "Posture" }
+      ]},
+      { id: "HLT-PHY-BOD", name: "Body Composition", children: [
+        { id: "b1", name: "Weight Management" }, { id: "b2", name: "Fat/Lean Ratio" }
+      ]},
+      { id: "HLT-PHY-SLP", name: "Sleep & Recovery", children: [
+        { id: "s1", name: "Sleep Hygiene" }, { id: "s2", name: "Active Recovery" }, { id: "s3", name: "Massage / Physio" }
+      ]},
+      { id: "HLT-PHY-SOM", name: "Somatic Care", children: [
+        { id: "sm1", name: "Posture Work" }, { id: "sm2", name: "Ergonomics" }, { id: "sm3", name: "Injury Rehab" }
+      ]},
+      { id: "HLT-PHY-HC", name: "Health Care", children: [
+        { id: "hc1", name: "Preventative Care" }, { id: "hc2", name: "Treatment" }
+      ]},
+      { id: "HLT-PHY-NUT", name: "Nutrition", children: [
+        { id: "n1", name: "Macronutrients" }, { id: "n2", name: "Meal Planning" }, { id: "n3", name: "Supplementation" }
+      ]}
+    ]},
+    { id: "HLT-EMO", name: "Emotional Health", children: [
+      { id: "HLT-EMO-REG", name: "Emotional Regulation", children: [
+        { id: "er1", name: "EQ" }, { id: "er2", name: "Coping Tools" }
+      ]},
+      { id: "HLT-EMO-STR", name: "Stress Management", children: [
+        { id: "st1", name: "Breathing" }, { id: "st2", name: "Relaxation Methods" }
+      ]},
+      { id: "HLT-EMO-POS", name: "Positive Affect Cultivation", children: [
+        { id: "pa1", name: "Gratitude" }, { id: "pa2", name: "Joy Practices" }
+      ]},
+      { id: "HLT-EMO-RES", name: "Resilience Building", children: [
+        { id: "re1", name: "Bounceback Speed" }, { id: "re2", name: "Anti-Fragility" }
+      ]},
+      { id: "HLT-EMO-SOC", name: "Social-Emotional Hygiene", children: [
+        { id: "se1", name: "Boundaries" }, { id: "se2", name: "Media Diet" }
+      ]}
+    ]},
+    { id: "HLT-MEN", name: "Mental Health", children: [
+      { id: "HLT-MEN-COG", name: "Cognitive Performance", children: [
+        { id: "cp1", name: "Focus" }, { id: "cp2", name: "Memory" }, { id: "cp3", name: "Mental Models" }
+      ]},
+      { id: "HLT-MEN-MIN", name: "Mindfulness & Meditation" },
+      { id: "HLT-MEN-THR", name: "Therapy & Counselling", children: [
+        { id: "th1", name: "CBT" }, { id: "th2", name: "Coaching" }
+      ]},
+      { id: "HLT-MEN-TRA", name: "Trauma Healing", children: [
+        { id: "tr1", name: "Psychological Safety" }, { id: "tr2", name: "Self Talk" }, { id: "tr3", name: "Environment Cues" }
+      ]}
+    ]}
+  ]},
+  { id: "PRO", name: "Work, Vocation & Creation", code: "2000", children: [
+    { id: "PRO-EMP", name: "Career & Employment", children: [
+      { id: "pe1", name: "Skill Mastery & Accreditation" }, { id: "pe2", name: "Professional Growth Roadmap" }, { id: "pe3", name: "Performance & Recognition" }, { id: "pe4", name: "Income Optimisation" }
+    ]},
+    { id: "PRO-BIZ", name: "Business & Entrepreneurship", children: [
+      { id: "pb1", name: "Venture Ideation & Validation" }, { id: "pb2", name: "Innovation Pipeline" }, { id: "pb3", name: "Scaling & Ops Excellence" }, { id: "pb4", name: "Exit & Succession Strategies" }
+    ]},
+    { id: "PRO-CRE", name: "Creative Expression", children: [
+      { id: "pc1", name: "Artistic Craft Development" }, { id: "pc2", name: "Creative Project Pipeline" }, { id: "pc3", name: "Audience Engagement & Sharing" }
+    ]},
+    { id: "PRO-LED", name: "Service & Leadership", children: [
+      { id: "pl1", name: "People Management" }, { id: "pl2", name: "Coaching & Teaching" }, { id: "pl3", name: "Philanthropic or Pro-Bono Work" }
+    ]}
+  ]},
+  { id: "EDU", name: "Knowledge & Learning", code: "3000", children: [
+    { id: "EDU-ACD", name: "Formal Education", children: [
+      { id: "ea1", name: "Degrees & Diplomas" }, { id: "ea2", name: "Certification & Licences" }, { id: "ea3", name: "Academic Research & Publishing" }
+    ]},
+    { id: "EDU-SKL", name: "Skill Acquisition", children: [
+      { id: "es1", name: "Hard Skills", children: [
+        { id: "hs1", name: "Coding" }, { id: "hs2", name: "Data" }, { id: "hs3", name: "Carpentry" }
+      ]},
+      { id: "es2", name: "Soft Skills & Communication" },
+      { id: "es3", name: "Language Learning" }
+    ]},
+    { id: "EDU-INT", name: "Intellectual Exploration", children: [
+      { id: "ei1", name: "Critical Thinking & Logic" }, { id: "ei2", name: "Reading & Media Digestion" }, { id: "ei3", name: "Idea Synthesis & Debate" }, { id: "ei4", name: "Lifelong Curiosity Projects" }
+    ]}
+  ]},
+  { id: "SOL", name: "Self, Identity & Spirituality", code: "4000", children: [
+    { id: "SOL-DEV", name: "Personal Development", children: [
+      { id: "sd1", name: "Self Awareness", children: [
+        { id: "sa1", name: "Strengths" }, { id: "sa2", name: "Shadow" }
+      ]},
+      { id: "sd2", name: "Habit & Character Shaping" },
+      { id: "sd3", name: "Confidence & Self-Esteem" }
+    ]},
+    { id: "SOL-PHI", name: "Values, Meaning & Philosophy", children: [
+      { id: "sp1", name: "Value Crystallisation" }, { id: "sp2", name: "Life Vision / Purpose Statement" }, { id: "sp3", name: "Ethical Frameworks & Moral Reasoning" }, { id: "sp4", name: "Philosophy Study / Worldview Building" }
+    ]},
+    { id: "SOL-SPT", name: "Transcendence & Spiritual Practice", children: [
+      { id: "ss1", name: "Meditation / Contemplative Prayer" }, { id: "ss2", name: "Peak-Experience Engineering", children: [
+        { id: "pe_1", name: "Flow" }, { id: "pe_2", name: "Retreats" }
+      ]},
+      { id: "ss3", name: "Rituals & Symbolism" }
+    ]},
+    { id: "SOL-TIM", name: "Time & Legacy Orientation", children: [
+      { id: "tl1", name: "Past Integration & Narrative" }, { id: "tl2", name: "Present-Moment Rituals" }, { id: "tl3", name: "Future Legacy & Estate Planning" },
+      { id: "tl4", name: "Journaling" }, { id: "tl5", name: "Gratitude Logs" }, { id: "tl6", name: "Impact Projects" }, { id: "tl7", name: "Will" }
+    ]}
+  ]},
+  { id: "NET", name: "Relationships & Social Life", code: "5000", children: [
+    { id: "NET-ROM", name: "Romantic Partnership", children: [
+      { id: "nr1", name: "Partnership Quality" }, { id: "nr2", name: "Intimacy & Emotional Connection" }, { id: "nr3", name: "Conflict Navigation" }, { id: "nr4", name: "Relationship Growth Plans" }
+    ]},
+    { id: "NET-FAM", name: "Family", children: [
+      { id: "nf1", name: "Parenting / Caregiving" }, { id: "nf2", name: "Family Bonding Rituals" }, { id: "nf3", name: "Elder Support" }
+    ]},
+    { id: "NET-COM", name: "Friends & Community", children: [
+      { id: "nc1", name: "Social Circle Curation" }, { id: "nc2", name: "Community Involvement" }, { id: "nc3", name: "Social Events & Traditions" }
+    ]},
+    { id: "NET-PRO", name: "Professional Network", children: [
+      { id: "np1", name: "Mentorship & Sponsorship" }, { id: "np2", name: "Collaboration & Partnerships" }, { id: "np3", name: "Reputation & Influence" }
+    ]},
+    { id: "NET-PET", name: "Companion Animals", children: [
+      { id: "pet1", name: "Pet Care & Bonding" }
+    ]}
+  ]},
+  { id: "ENV", name: "Environment & Habitat", code: "6000", children: [
+    { id: "ENV-HOM", name: "Home Environment", children: [
+      { id: "eh1", name: "Living-Space Design" }, { id: "eh2", name: "Organisation" }
+    ]},
+    { id: "ENV-WRK", name: "Workspace", children: [
+      { id: "ew1", name: "Ergonomics" }, { id: "ew2", name: "Digital Workspace Hygiene" }, { id: "ew3", name: "Ambient Factors" }
+    ]},
+    { id: "ENV-NAT", name: "Nature", children: [
+      { id: "en1", name: "Green-Space Access" }, { id: "en2", name: "Gardening / Plant Care" }
+    ]},
+    { id: "ENV-MOB", name: "Mobility & Travel", children: [
+      { id: "em1", name: "Commuting Setup" }, { id: "em2", name: "Vehicles & Licences" }, { id: "em3", name: "Residency" }
+    ]}
+  ]},
+  { id: "ENT", name: "Play, Leisure & Recreation", code: "7000", children: [
+    { id: "ENT-GAM", name: "Games & Sports", children: [
+      { id: "eg1", name: "Physical Sports" }, { id: "eg2", name: "Casual Games" }, { id: "eg3", name: "Esports" }
+    ]},
+    { id: "ENT-HOB", name: "Hobbies & Crafts", children: [
+      { id: "ehb1", name: "DIY" }, { id: "ehb2", name: "Collecting & Curating" }, { id: "ehb3", name: "Performing Arts" }
+    ]},
+    { id: "ENT-OUT", name: "Outdoor Adventures", children: [
+      { id: "eo1", name: "Hiking" }, { id: "eo2", name: "Diving" }, { id: "eo3", name: "Thrill Experiences", children: [
+        { id: "tx1", name: "Skydiving" }, { id: "tx2", name: "Racing" }
+      ]}
+    ]},
+    { id: "ENT-VAC", name: "Vacations & Trips" },
+    { id: "ENT-MED", name: "Leisure & Media Consumption", children: [
+      { id: "lm1", name: "Books, Films, Series" }, { id: "lm2", name: "Music & Concerts" }, { id: "lm3", name: "Mindful Idleness / Doing Nothing" }
+    ]}
+  ]}
+];
+
+// Build flat lookup
+const nodeMap = {};
+function indexTree(nodes, parent, depth) {
+  nodes.forEach(n => {
+    n.depth = depth;
+    n.parent = parent;
+    n._children = n.children || [];
+    nodeMap[n.id] = n;
+    if (n.children) indexTree(n.children, n, depth + 1);
+  });
+}
+indexTree(GOB_TREE, null, 0);
+
+// State
+const selectedPerCol = [null, null, null, null];
+
+function countDescendants(node) {
+  if (!node._children || !node._children.length) return 0;
+  let c = node._children.length;
+  node._children.forEach(ch => c += countDescendants(ch));
+  return c;
+}
+
+function renderColumn(colIndex, items, parentName) {
+  const col = document.getElementById(`col-${colIndex}`);
+  const itemsEl = document.getElementById(`col-${colIndex}-items`);
+  const countEl = document.getElementById(`col-${colIndex}-count`);
+  if (colIndex > 0) {
+    document.getElementById(`col-${colIndex}-title`).textContent = parentName || '';
+  }
+
+  col.classList.remove('hidden');
+  countEl.textContent = items.length;
+  itemsEl.innerHTML = '';
+
+  items.forEach(item => {
+    const div = document.createElement('div');
+    const hasKids = item._children && item._children.length > 0;
+    div.className = 'col-item' + (hasKids ? '' : ' leaf');
+    div.dataset.id = item.id;
+
+    const codeText = item.code || item.id;
+    div.innerHTML = `
+      <span class="item-code">${codeText.length > 8 ? '' : codeText}</span>
+      <span class="item-name">${item.name}</span>
+      <span class="item-arrow">›</span>
+    `;
+
+    div.addEventListener('click', () => selectItem(colIndex, item));
+    itemsEl.appendChild(div);
+  });
+}
+
+function selectItem(colIndex, item) {
+  // Update selection state
+  selectedPerCol[colIndex] = item;
+
+  // Clear deeper columns
+  for (let i = colIndex + 1; i <= 3; i++) {
+    selectedPerCol[i] = null;
+    document.getElementById(`col-${i}`).classList.add('hidden');
+  }
+
+  // Highlight in current column
+  const items = document.getElementById(`col-${colIndex}-items`).children;
+  Array.from(items).forEach(el => el.classList.toggle('selected', el.dataset.id === item.id));
+
+  // Show children in next column
+  if (item._children && item._children.length > 0 && colIndex < 3) {
+    renderColumn(colIndex + 1, item._children, item.name);
+  }
+
+  // Update detail panel
+  showDetail(item);
+}
+
+function showDetail(item) {
+  document.getElementById('detail-empty').style.display = 'none';
+  const content = document.getElementById('detail-content');
+  content.classList.add('visible');
+  document.getElementById('detail-panel').classList.remove('empty');
+
+  // Build path
+  const path = [];
+  let cur = item;
+  while (cur) { path.unshift(cur); cur = cur.parent; }
+
+  const pathEl = document.getElementById('detail-path');
+  pathEl.innerHTML = '<span class="path-seg" onclick="resetExplorer()">GOBs</span>';
+  path.forEach((p, i) => {
+    pathEl.innerHTML += `<span class="path-chev">›</span><span class="path-seg" onclick="navigateToNode('${p.id}')">${p.name}</span>`;
+  });
+
+  document.getElementById('detail-title').textContent = item.name;
+  document.getElementById('detail-code').textContent = item.code || item.id;
+
+  // Description placeholder
+  const childCount = item._children ? item._children.length : 0;
+  const descCount = countDescendants(item);
+  let desc = '';
+  if (childCount > 0) {
+    desc = `Contains ${childCount} direct categories and ${descCount} total items in the hierarchy. Click subcategories in the columns to explore deeper, or click children below.`;
+  } else {
+    desc = `Leaf node — this is a specific area of life where effort, goals, and practices can be directed. Connect to FOB systems for execution, resources, and governance.`;
+  }
+  document.getElementById('detail-desc').textContent = desc;
+
+  // Children
+  const childrenEl = document.getElementById('detail-children');
+  const childrenTitle = document.getElementById('detail-children-title');
+  if (childCount > 0) {
+    childrenTitle.textContent = `CONTAINS ${childCount} ITEMS`;
+    childrenTitle.style.display = 'block';
+    childrenEl.innerHTML = '';
+    item._children.forEach(ch => {
+      const div = document.createElement('div');
+      div.className = 'detail-child';
+      const subCount = ch._children ? ch._children.length : 0;
+      div.innerHTML = `<span class="dc-name">${ch.name}</span><span class="dc-count">${subCount > 0 ? subCount + ' items' : 'leaf'}</span>`;
+      div.addEventListener('click', () => navigateToNode(ch.id));
+      childrenEl.appendChild(div);
+    });
+  } else {
+    childrenTitle.style.display = 'none';
+    childrenEl.innerHTML = '';
+  }
+}
+
+function navigateToNode(id) {
+  const node = nodeMap[id];
+  if (!node) return;
+
+  // Build ancestry path
+  const ancestry = [];
+  let cur = node;
+  while (cur) { ancestry.unshift(cur); cur = cur.parent; }
+
+  // Reset and replay selection
+  resetExplorer(true);
+
+  // Re-render and select each level
+  ancestry.forEach((anc, i) => {
+    if (i === 0) {
+      // Select in col-0
+      selectItem(0, anc);
+    } else {
+      selectItem(i, anc);
+    }
+  });
+}
+
+function resetExplorer(silent) {
+  for (let i = 1; i <= 3; i++) {
+    selectedPerCol[i] = null;
+    document.getElementById(`col-${i}`).classList.add('hidden');
+  }
+  selectedPerCol[0] = null;
+  const items = document.getElementById('col-0-items').children;
+  Array.from(items).forEach(el => el.classList.remove('selected'));
+
+  if (!silent) {
+    document.getElementById('detail-empty').style.display = '';
+    document.getElementById('detail-content').classList.remove('visible');
+    document.getElementById('detail-panel').classList.add('empty');
+  }
+}
+
+// Init
+renderColumn(0, GOB_TREE, 'GOBs');
+document.getElementById('col-0-count').textContent = GOB_TREE.length;
+</script>
+
+</body>
+</html>
